@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #0d0d0d;
+  --color-ink-2: #121212;
+  --color-ink-3: #171717;
+  --color-lamp: #f6a53a;
+  --color-ember: #e03024;
+  --font-display: 'DM Serif Text', Georgia, serif;
+  --font-logo: 'Danfo', 'DM Serif Text', serif;
+  --font-satoshi: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+}
+
+:root {
+  --ink: #0d0d0d;
+  --ink-3: #171717;
+  --lamp: #f6a53a;
+  --ember: #e03024;
+}
+
+@property --border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ink);
+  color: #fff;
+  font-family: var(--font-satoshi);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--ember);
+  color: #fff;
+}
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* film grain overlay */
+.grain::after {
+  content: '';
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6, end) infinite;
+  position: absolute;
+  inset: -50%;
+}
+@keyframes grain {
+  0% { transform: translate(0) }
+  20% { transform: translate(-6%, 4%) }
+  40% { transform: translate(4%, -8%) }
+  60% { transform: translate(-10%, -2%) }
+  80% { transform: translate(8%, 6%) }
+  to { transform: translate(0) }
+}
+
+/* gold sweep across highlighted words */
+.text-shimmer {
+  background: linear-gradient(100deg, #fff 0%, #fff 35%, var(--lamp) 50%, #fff 65%, #fff 100%);
+  color: transparent;
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 5s ease-in-out infinite;
+  /* background-clip:text only paints inside the box, so extend it to cover
+     italic descenders (g, y) and the right-hand overhang, without shifting layout */
+  padding: 0 0.12em 0.22em 0;
+  margin: 0 -0.12em -0.22em 0;
+}
+@keyframes shimmer {
+  0% { background-position: 120% 0 }
+  60%, to { background-position: -120% 0 }
+}
+
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #ffffff73;
+}
+
+/* rotating conic border on the experience card */
+.spin-border {
+  background:
+    linear-gradient(var(--ink-3), var(--ink-3)) padding-box,
+    conic-gradient(from var(--border-angle), transparent 0deg, transparent 250deg, var(--lamp) 300deg, var(--ember) 340deg, transparent 360deg) border-box;
+  border: 1px solid transparent;
+  animation: border-spin 6s linear infinite;
+}
+@keyframes border-spin {
+  to { --border-angle: 360deg }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain::after,
+  .text-shimmer,
+  .spin-border { animation: none }
+}
