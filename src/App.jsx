@@ -21,6 +21,7 @@ import {
   TiltCard,
   VelocityMarquee,
   img,
+  phoneClip,
   jumpTo,
   rand,
   scrollToTarget,
@@ -572,7 +573,7 @@ function Phones({ images, title }) {
           alt={i === 1 ? `${title} screens` : ''}
           loading="lazy"
           className={`absolute w-[34%] max-w-[230px] drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-[32%] ${PHONE_POSITIONS[i]}`}
-          style={{ transitionDelay: `${i * 40}ms` }}
+          style={{ transitionDelay: `${i * 40}ms`, ...phoneClip(src) }}
         />
       ))}
     </div>

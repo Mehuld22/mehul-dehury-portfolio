@@ -86,7 +86,7 @@ export const work = {
       description: 'Woodpicker’s is an innovative app that lets you easily purchase wood customized to your preferred type and dimensions.',
       href: 'https://www.figma.com/design/yL7m0RCJEz8L1aLTxqzJO0/Woodpicker-s-Design-File?node-id=0-1&t=lHcPXG5EOyznj7rV-1',
       kind: 'phones',
-      images: ['wood-1.png', 'wood-2.png', 'wood-3.png'],
+      images: ['wp-welcome.png', 'wp-home.png', 'wp-product.png'],
       tint: '#c0793a',
       tags: ['e-commerce', 'mobile app'],
     },

@@ -15,6 +15,7 @@ import {
   TiltCard,
   VelocityMarquee,
   img,
+  phoneClip,
   useReady,
 } from './motion.jsx'
 
@@ -147,7 +148,7 @@ function CaseHero({ study, index, total }) {
               initial={{ opacity: 0, y: 120, rotate: 0 }}
               animate={ready ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 1.3, ease: EASE_OUT, delay: 0.5 + Math.abs(i - 1) * 0.15 }}
-              style={i === 1 ? undefined : { scale: fan }}
+              style={{ ...phoneClip(src), ...(i === 1 ? {} : { scale: fan }) }}
             />
           ))}
         </motion.div>
@@ -560,16 +561,16 @@ function System({ study }) {
             <div className="flex items-start justify-between gap-6">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">typeface</p>
-                <p className="mt-2 text-5xl font-semibold tracking-tight" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+                <p className="mt-2 text-5xl font-semibold tracking-tight" style={{ fontFamily: s.font.family }}>
                   {s.font.name}
                 </p>
               </div>
-              <span className="text-7xl font-bold leading-none" style={{ fontFamily: 'Inter, system-ui, sans-serif', color: study.tint }}>
+              <span className="text-7xl font-bold leading-none" style={{ fontFamily: s.font.family, color: study.tint }}>
                 Aa
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">{s.font.note}</p>
-            <div className="mt-10 flex items-end justify-between gap-2 border-t border-white/10 pt-6" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+            <div className="mt-10 flex items-end justify-between gap-2 border-t border-white/10 pt-6" style={{ fontFamily: s.font.family }}>
               {s.scale.map((px, i) => (
                 <motion.span
                   key={px}
@@ -584,10 +585,10 @@ function System({ study }) {
                 </motion.span>
               ))}
             </div>
-            <div className="mt-6 grid grid-cols-3 gap-2" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+            <div className="mt-6 grid grid-cols-3 gap-2" style={{ fontFamily: s.font.family }}>
               {s.weights.map((w, i) => (
-                <span key={w} className="rounded-xl px-3 py-3 text-center text-sm text-white" style={{ background: study.brand, fontWeight: 600 + i * 100 }}>
-                  {w}
+                <span key={w.label} className="rounded-xl px-3 py-3 text-center text-sm text-white" style={{ background: study.brand, fontWeight: w.weight }}>
+                  {w.label}
                 </span>
               ))}
             </div>
@@ -637,7 +638,7 @@ function System({ study }) {
 function Screens({ study }) {
   const s = study.screens
   return (
-    <Section index="12" label="final designs" heading={s.heading} className="bg-ink-2">
+    <Section index="12" label="final designs" heading={s.heading} sub={s.sub} className="bg-ink-2">
       <div className="mt-16 grid gap-14 md:grid-cols-3 md:gap-6">
         {s.items.map((item, i) => (
           <FadeUp key={item.image} delay={i * 0.12} amount={0.2}>
@@ -651,6 +652,7 @@ function Screens({ study }) {
                 <img
                   src={img(item.image)}
                   alt={`${study.title} — ${item.title} screen`}
+                  style={phoneClip(item.image)}
                   loading="lazy"
                   className="relative mx-auto w-full max-w-[260px] translate-y-6 drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0"
                 />
