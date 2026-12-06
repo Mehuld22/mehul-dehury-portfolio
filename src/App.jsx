@@ -21,14 +21,17 @@ import {
   TiltCard,
   VelocityMarquee,
   img,
+  jumpTo,
   rand,
   scrollToTarget,
   useReady,
 } from './motion.jsx'
+import CaseStudy from './CaseStudy.jsx'
+import { caseStudies } from './caseStudies.js'
 
 /* ============================== header ============================== */
 
-function Header() {
+function Header({ onCase }) {
   const ready = useReady()
   const { scrollY } = useScroll()
   const [hidden, setHidden] = useState(false)
@@ -59,6 +62,7 @@ function Header() {
           aria-label="Mehul Dehury — back to top"
           className="font-logo text-2xl leading-none"
           onClick={(e) => {
+            if (onCase) return
             e.preventDefault()
             scrollToTarget(0)
           }}
@@ -75,6 +79,7 @@ function Header() {
               className="group relative rounded-full px-4 py-2 text-sm text-white/70 transition-colors hover:text-white"
               onPointerEnter={() => setHovered(i)}
               onClick={(e) => {
+                if (onCase) return
                 e.preventDefault()
                 scrollToTarget(item.href)
               }}
@@ -499,16 +504,16 @@ function ProjectCard({ project, index, total, progress }) {
   const mediaY = useTransform(enter, [0, 1], [140, 0])
   const mediaTilt = useTransform(enter, [0, 1], [18, 0])
   const glowScale = useTransform(enter, [0, 1], [0.6, 1])
+  const hasCase = Boolean(caseStudies[project.slug])
+  const linkProps = hasCase ? { href: `#/work/${project.slug}` } : { href: project.href, target: '_blank', rel: 'noreferrer' }
 
   return (
     <div ref={ref} className="sticky top-0 flex h-[100svh] items-center justify-center py-6 md:py-10">
       <motion.a
-        href={project.href}
-        target="_blank"
-        rel="noreferrer"
+        {...linkProps}
         data-cursor="view"
         data-cursor-label="view"
-        aria-label={`${project.title} — view project`}
+        aria-label={`${project.title} — ${hasCase ? 'read case study' : 'view project'}`}
         className="group relative flex h-[min(84svh,700px)] w-full origin-top flex-col overflow-hidden rounded-[28px] border border-white/10 bg-ink-3 md:flex-row md:rounded-[36px]"
         style={{ scale, top: index * 14 }}
       >
@@ -536,7 +541,7 @@ function ProjectCard({ project, index, total, progress }) {
             <p className="mt-4 line-clamp-3 max-w-md text-sm leading-relaxed text-white/75 md:line-clamp-none md:text-base">{project.description}</p>
           </div>
           <span className="inline-flex w-fit items-center gap-3 rounded-full border border-white/15 py-2 pl-5 pr-2 text-sm font-medium transition-colors duration-500 group-hover:border-white group-hover:bg-white group-hover:text-black">
-            <RollText text="view project" />
+            <RollText text={hasCase ? 'read case study' : 'view project'} />
             <span className="grid size-8 place-items-center rounded-full bg-white text-black transition-all duration-500 group-hover:rotate-45 group-hover:bg-black group-hover:text-white">
               <ArrowUpRight className="size-4" />
             </span>
@@ -874,9 +879,42 @@ function Footer() {
 
 /* ============================== page ============================== */
 
+/* ============================== routing ============================== */
+
+const caseSlugFromHash = () => {
+  const m = window.location.hash.match(/^#\/work\/([\w-]+)/)
+  return m && caseStudies[m[1]] ? m[1] : null
+}
+
+/** Tiny hash router: `#/work/<slug>` shows a case study, any other hash is the home page (and scrolls to that section). */
+function useCaseRoute() {
+  const [slug, setSlug] = useState(caseSlugFromHash)
+  const pendingAnchor = useRef(null)
+  useEffect(() => {
+    const onHash = () => {
+      const next = caseSlugFromHash()
+      const hash = window.location.hash
+      pendingAnchor.current = next ? 'top' : hash && hash !== '#top' ? hash : 'top'
+      setSlug(next)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  useEffect(() => {
+    const target = pendingAnchor.current
+    if (!target) return
+    pendingAnchor.current = null
+    // wait a frame so the new page is laid out before jumping
+    requestAnimationFrame(() => jumpTo(target === 'top' ? 0 : target))
+  }, [slug])
+  return slug
+}
+
 export default function App() {
   const [ready, setReady] = useState(false)
   const onDone = useCallback(() => setReady(true), [])
+  const caseSlug = useCaseRoute()
+  const caseIndex = caseSlug ? C.work.projects.findIndex((p) => p.slug === caseSlug) : -1
   return (
     <MotionConfig reducedMotion="user">
       <ReadyContext.Provider value={ready}>
@@ -884,16 +922,22 @@ export default function App() {
         <Preloader onDone={onDone} />
         <Cursor />
         <ScrollProgress />
-        <Header />
-        <main className="bg-ink text-white">
-          <Hero />
-          <Approach />
-          <Clients />
-          <Experience />
-          <Work />
-          <Services />
-          <Education />
-          <Contact />
+        <Header onCase={Boolean(caseSlug)} />
+        <main key={caseSlug ?? 'home'} className="bg-ink text-white">
+          {caseSlug ? (
+            <CaseStudy study={caseStudies[caseSlug]} index={caseIndex} total={C.work.projects.length} />
+          ) : (
+            <>
+              <Hero />
+              <Approach />
+              <Clients />
+              <Experience />
+              <Work />
+              <Services />
+              <Education />
+              <Contact />
+            </>
+          )}
         </main>
         <Footer />
       </ReadyContext.Provider>

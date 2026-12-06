@@ -46,6 +46,15 @@ export function scrollToTarget(target) {
   else document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' })
 }
 
+/** Jump without animation (used when switching pages). */
+export function jumpTo(target) {
+  const el = typeof target === 'string' ? document.querySelector(target) : null
+  const dest = typeof target === 'number' ? target : el ? el : 0
+  if (lenisInstance) lenisInstance.scrollTo(dest, { immediate: true, force: true })
+  else if (typeof dest === 'number') window.scrollTo(0, dest)
+  else dest.scrollIntoView()
+}
+
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
