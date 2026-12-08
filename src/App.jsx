@@ -250,7 +250,9 @@ function Hero() {
                 <path id="circle-path" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
               </defs>
               <text fontSize="9.2" letterSpacing="3.6" fill="currentColor" className="uppercase">
-                <textPath href="#circle-path">scroll • explore • design • scroll •</textPath>
+                <textPath href="#circle-path" textLength="238.5" lengthAdjust="spacing">
+                  scroll • explore • design •
+                </textPath>
               </text>
             </motion.svg>
             <span className="grid size-12 place-items-center rounded-full bg-white text-black transition-transform duration-500 group-hover:scale-110">
