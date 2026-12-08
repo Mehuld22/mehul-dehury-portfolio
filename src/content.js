@@ -41,7 +41,7 @@ export const work = {
     id: 'work',
     label: 'case studies',
     heading: 'pixels with purpose',
-    sub: 'two products taken end to end — the research, the strategy and the screens that came out of it.',
+    sub: 'three projects taken end to end — the research, the strategy and the screens that came out of it.',
     projects: [
       {
         slug: 'premium-ullu',
@@ -62,6 +62,16 @@ export const work = {
         images: ['wp-welcome.png', 'wp-home.png', 'wp-product.png'],
         tint: '#c0793a',
         tags: ['e-commerce', 'mobile app'],
+      },
+      {
+        slug: 'nyay-setu',
+        title: 'nyay setu',
+        description: 'Field research with families of undertrials at Saket court and Tihar, and a redesign of the eCourts Services app tested through a cognitive walkthrough.',
+        href: '#/work/nyay-setu',
+        kind: 'phones',
+        images: ['ecourts-find-after.jpg', 'ecourts-home-after.jpg', 'ecourts-cases-saved.jpg'],
+        tint: '#8fb0ff',
+        tags: ['ux research', 'app redesign'],
       },
     ],
   },

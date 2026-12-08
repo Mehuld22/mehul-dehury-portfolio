@@ -534,4 +534,277 @@ export const premiumUllu = {
   },
 }
 
-export const caseStudies = { woodpickers, 'premium-ullu': premiumUllu }
+// Combines two projects: "Nyay Setu" (field research at Saket District Court and Tihar,
+// for families of undertrials) and a heuristic redesign of the eCourts Services app (iOS v4.1.2).
+// The cognitive walkthrough is an expert review using the research persona, not a usability test.
+export const nyaySetu = {
+  slug: 'nyay-setu',
+  title: 'nyay setu',
+  tagline: 'the court, in plain words',
+  intro:
+    'field research with families of undertrials at saket court and tihar, and a redesign of the ecourts services app — tested, step by step, through the eyes of the people the research met.',
+  tint: '#8fb0ff',
+  brand: '#14213D',
+  tones: ['#8fb0ff', '#f4d27a', '#5b7be0', '#9fdcb0'],
+  hero: ['ecourts-find-after.jpg', 'ecourts-home-after.jpg', 'ecourts-cases-saved.jpg'],
+  meta: [
+    { label: 'role', value: 'ux research, heuristic review & ui design' },
+    { label: 'type', value: 'service design · app redesign' },
+    { label: 'platform', value: 'ios & android' },
+    { label: 'tools', value: 'figma, field interviews' },
+    { label: 'year', value: '2026' },
+  ],
+  links: {},
+
+  overview: {
+    heading: 'who is the court actually for?',
+    highlight: ['court', 'for?'],
+    body: [
+      'Two pieces of work, one question. Nyay Setu began at Saket District Court and Tihar Jail, talking to the families of undertrials, legal aid lawyers and court staff about what it takes to follow a criminal case when nobody in the family has been to court before.',
+      'The research kept pointing at the same tool: eCourts Services, the official app every family is told to use. So the second project audited it against Nielsen’s ten heuristics and redesigned ten screens. A cognitive walkthrough then put the old and new app in the hands of Savitri, the research’s primary persona, to see whether the redesign actually answers what the fieldwork found.',
+    ],
+  },
+
+  problem: {
+    heading: 'six stages, and a family left guessing at each',
+    sub: 'the journey map from nyay setu: what happens to a family from the night of the arrest to the verdict.',
+    journey: [
+      { step: 'arrest', pain: 'no one explains what happens next, which police station, or that free legal aid exists — the dlsa helpline 15100 is rarely known.' },
+      { step: 'remand', pain: 'the family reaches saket, a complex of 128 courtrooms across three blocks, and four of the five we followed went to the wrong block.' },
+      { step: 'custody', pain: 'tihar visits run on set days and need proof of relation; every family we met had made two or more wasted trips.' },
+      { step: 'bail', pain: 'the bail order is the most confusing document in the case. legal aid lawyers spend 10–20 minutes explaining a single one.' },
+      { step: 'hearing', pain: 'case status codes like senp, sw and nad mean nothing to a family, so they phone the lawyer every week to ask.' },
+      { step: 'verdict', pain: 'with 60–70% of hearings adjourned, cases drag on for years and families lose track of what is still pending.' },
+    ],
+  },
+
+  method: {
+    heading: 'two methods, one thread',
+    body: 'nyay setu used interviews, court and prison visits, desk research and affinity mapping. the ecourts redesign captured nine screens of the live ios app (v4.1.2), rated every issue against nielsen’s ten heuristics on a 0–4 severity scale, then ran a cognitive walkthrough on the old and new designs. the work set out to answer:',
+    questions: [
+      'where does a first-time family get lost between the arrest and the verdict?',
+      'which documents and terms do they need someone else to explain?',
+      'does the official app help them, or add another layer to decode?',
+      'can a redesign make the first step obvious for someone who reads hindi slowly?',
+    ],
+    stats: [
+      { value: 5, label: 'families followed' },
+      { value: 6, label: 'usability issues rated' },
+      { value: 10, label: 'screens redesigned' },
+    ],
+  },
+
+  stakeholders: {
+    heading: 'the people around a case',
+    sub: 'families come first; everyone else either holds information they need or spends time translating it for them.',
+    groups: [
+      { name: 'first-time litigants', need: 'to know what happens next, where to go and what each document says — in their own language.' },
+      { name: 'undertrial families', need: 'visit days, the right gate, the right papers, and a way to follow hearings without calling the lawyer.' },
+      { name: 'legal aid lawyers (dlsa)', need: 'less time re-explaining bail orders and dates, so they can take on more cases.' },
+      { name: 'court staff & paralegals', need: 'fewer people asking for directions and case numbers at the counter.' },
+      { name: 'police & prison', need: 'families who arrive with the right documents on the right day.' },
+      { name: 'ngos & judges', need: 'groups like daksh, hrln and tiss want access to justice to be measurable; judges want fewer avoidable adjournments.' },
+    ],
+  },
+
+  landscape: {
+    label: 'secondary research',
+    heading: 'the scale of waiting',
+    sub: 'desk research set the stakes before the fieldwork began.',
+    items: [
+      { year: '77%', title: 'are undertrials', body: 'of the prisoners in delhi have not been convicted of anything — they are waiting for trial.' },
+      { year: '13k+', title: 'in a jail built for 6,250', body: 'tihar holds more than twice its capacity, which is why visits are rationed by day and by ward.' },
+      { year: '128', title: 'courtrooms at saket', body: 'spread across three blocks; the legal services office is on the ground floor of block b.' },
+      { year: '60–70%', title: 'hearings adjourned', body: 'most hearings are pushed to another date, so undertrials can wait two to three years for a verdict.' },
+    ],
+    note: 'figures gathered from public reports for the nyay setu research; field numbers come from our own small sample of five families and three legal aid lawyers.',
+  },
+
+  insights: {
+    heading: 'five things the fieldwork made obvious',
+    sub: 'each finding became an opportunity area — and three of them pointed straight at the ecourts app.',
+    rows: [
+      { stat: '4/5', finding: 'families went to the wrong block at saket.', meaning: 'the court building itself is the first barrier, long before any legal step.', decision: 'show the court, block and floor with the case — and reuse that location everywhere instead of asking again.' },
+      { stat: '10–20m', finding: 'is how long a lawyer spends explaining one bail order.', meaning: 'legal documents are written for lawyers; families need them read out to them.', decision: 'plain-language help next to every legal term, in six languages.' },
+      { stat: '5/5', finding: 'families made two or more wasted trips to tihar.', meaning: 'visit rules (days, relation proof) are scattered and only learnt by failing.', decision: 'a visit guide with days and documents, linked from the case itself.' },
+      { stat: '3/3', finding: 'lawyers would share a dlsa-backed guide on whatsapp.', meaning: 'trust travels through legal aid, not app stores.', decision: 'make every screen shareable and keep dlsa contacts one tap away.' },
+      { stat: '0/5', finding: 'could explain what “senp” means on their case status.', meaning: 'ecourts shows the data but not what it means, so families phone the lawyer weekly.', decision: 'decode every status into a plain sentence and show the next date first.' },
+    ],
+  },
+
+  archetypes: {
+    heading: 'who we designed for',
+    sub: 'two personas from the interviews. savitri is the one the walkthrough follows.',
+    answerLabel: 'what the app must do',
+    items: [
+      { name: 'savitri devi, 42', from: 'domestic worker · govindpuri', goal: 'follow her husband’s case (ipc 304a, held in tihar no. 8) and visit him without losing another day’s wage.', friction: 'reads hindi slowly and no english; a redmi 9a, whatsapp voice notes, never used ecourts.', answer: 'start with one obvious action, speak hindi, and explain the court slip she already holds.' },
+      { name: 'mohammed irfan, 55', from: 'retired tailor · okhla', goal: 'know when his son’s next hearing is and what was decided at the last one.', friction: 'reads urdu, not english; his son used to operate the phone for him.', answer: 'urdu support, big clear targets and a saved case that updates itself.' },
+    ],
+  },
+
+  audit: {
+    heading: 'six problems in the official app',
+    sub: 'an expert review of ecourts services (ios v4.1.2), rated 0–4 for severity against nielsen’s ten heuristics.',
+    items: [
+      { title: 'repeated location dropdowns', severity: 4, body: 'state, district, complex and court are asked for again on every screen.', change: 'court type and location set once at the top; one court list.', heuristics: [3, 5, 6] },
+      { title: 'overloaded home', severity: 3, body: 'cnr search, qr, six service tiles, three help tiles and a stray “b2” on one flat page.', change: 'find my case first; services as a described list.', heuristics: [2, 8] },
+      { title: 'unexplained legal terms', severity: 3, body: 'nine search types — fir, act, caveat — with no explanation.', change: 'plain-language help and six languages.', heuristics: [2, 10] },
+      { title: 'cause list friction', severity: 3, body: 'four required fields; civil and criminal buttons that look disabled.', change: 'civil / criminal toggle, a details list and one action.', heuristics: [3, 5] },
+      { title: 'silent empty state', severity: 3, body: 'my cases shows one grey line; import is hidden in the side menu.', change: 'an explanation plus find a case and import.', heuristics: [1, 9] },
+      { title: 'flat menu', severity: 2, body: 'ten items in one list, with a hand icon for help.', change: 'four groups, with the court type shown inline.', heuristics: [4, 6] },
+    ],
+    note: 'kept from the original: the four-tab navigation, qr scan, court type and import / export.',
+  },
+
+  whyApp: {
+    label: 'design principles',
+    pillars: ['one clear start', 'plain language', 'choose once', 'show status'],
+    highlight: ['one', 'clear', 'start', 'plain', 'language', 'choose', 'once', 'show', 'status'],
+    body: 'four principles drawn from both projects: one clear start on every screen, plain language before legal language, choose your court once and never again, and always show status — what was saved, when it was updated, what happens next.',
+  },
+
+  system: {
+    heading: 'design specification',
+    sub: 'a calm, official palette that still feels approachable, with colour reserved for case status.',
+    font: {
+      name: 'Inter',
+      family: "'Inter', system-ui, sans-serif",
+      note: 'a highly legible sans with wide language support, set large with generous tap targets for people new to smartphones.',
+    },
+    scale: [24, 18, 16, 14, 12],
+    weights: [
+      { label: 'regular', weight: 400 },
+      { label: 'medium', weight: 500 },
+      { label: 'semibold', weight: 600 },
+    ],
+    colors: [
+      { group: 'brand', hex: '#14213D', name: 'navy' },
+      { group: 'brand', hex: '#1D4ED8', name: 'royal blue' },
+      { group: 'surface', hex: '#F6F5F1', name: 'mist' },
+      { group: 'surface', hex: '#FFFFFF', name: 'white' },
+      { group: 'status', hex: '#FEF3C7', name: 'pending' },
+      { group: 'status', hex: '#DCFCE7', name: 'disposed' },
+    ],
+    principles: ['hindi', 'english', 'punjabi', 'bengali', 'marathi', 'urdu'],
+  },
+
+  compare: {
+    heading: 'before & after',
+    sub: 'four of the ten redesigned screens, against the live app they replace.',
+    items: [
+      { title: 'home: one clear starting point', before: 'ecourts-home-before.jpg', after: ['ecourts-home-after.jpg'], was: ['cnr search, qr, six service tiles and three help tiles on one flat page', 'stray “b2” text and two disclaimer links', 'court type visible only in the header title'], now: ['a find my case card with cnr and qr up front', 'high courts / district courts / both on the page', 'services as a list, each with a one-line description', 'language switch in the top bar'] },
+      { title: 'find my case: guided and validated', before: 'ecourts-find-before.jpg', after: ['ecourts-find-after.jpg'], was: ['nine search types in one icon grid', 'fir number, act and caveat with no explanation', 'state and district dropdowns before any choice'], now: ['fir, cnr and case number as one segmented control', 'plain help: “16-character code on your court slip or order”', 'a live “16 of 16 characters” check', 'a larger captcha with a new button'] },
+      { title: 'cause list: set it up once', before: 'ecourts-cause-before.jpg', after: ['ecourts-cause-after.jpg', 'ecourts-cause-list.jpg'], was: ['four required fields before anything happens', 'civil and criminal buttons that look disabled', 'court complex and court chosen again on every visit'], now: ['civil / criminal as a clear toggle', 'complex, court and date with a today tag', 'one action: view cause list', 'your case flagged “in my cases”'] },
+      { title: 'my cases: guidance instead of silence', before: 'ecourts-cases-before.jpg', after: ['ecourts-cases-empty.jpg', 'ecourts-cases-saved.jpg'], was: ['one grey line: “my cases related to district court”', 'no explanation and no action', 'import reachable only from the side menu'], now: ['“no saved cases yet” explains the tab', 'find a case and import saved cases buttons', 'cards with date, court and status', 'updated time and refresh all'] },
+    ],
+  },
+
+  walkthrough: {
+    heading: 'walking it through as savitri',
+    sub: 'a cognitive walkthrough: for every step of three real tasks, the same four questions, asked of the old app and the redesign.',
+    persona: 'savitri has the court slip her husband’s legal aid lawyer gave her. she reads hindi slowly, has never used ecourts, and wants three things: find the case, know if it is listed today, and keep following it.',
+    questions: [
+      { short: 'goal', text: 'will she try to do the right thing here?' },
+      { short: 'notice', text: 'will she notice the control that does it?' },
+      { short: 'connect', text: 'will she link that control to what she wants?' },
+      { short: 'feedback', text: 'will she see that it worked?' },
+    ],
+    tasks: [
+      {
+        title: 'find her husband’s case',
+        goal: 'look up the case from the number printed on her court slip.',
+        before: 'ecourts-find-before.jpg',
+        after: 'ecourts-find-after.jpg',
+        steps: [
+          {
+            action: 'switch the app to hindi',
+            old: { marks: ['pass', 'fail', 'fail', 'fail'], note: 'the app is english-only, so there is nothing to find.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'the 文A switch sits in the top bar of every screen.' },
+          },
+          {
+            action: 'find where to search',
+            old: { marks: ['pass', 'pass', 'fail', 'pass'], note: '“search by cnr number” is at the top, but nothing says the cnr is the number on her slip.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'a find my case card: “use your cnr, case number or party name… find it on your case papers.”' },
+          },
+          {
+            action: 'type the 16-character number',
+            old: { marks: ['pass', 'pass', 'pass', 'fail'], note: 'no hint about length or format; a typo shows up only after the search fails.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'plain help under the field and a live “16 of 16 characters” check.' },
+          },
+          {
+            action: 'read the result',
+            old: { marks: ['pass', 'pass', 'fail', 'fail'], note: 'status codes like senp are shown raw — none of the five families could explain them.' },
+            new: { marks: ['pass', 'pass', 'risk', 'risk'], note: 'not one of the ten redesigned screens. the next step is a plain-language status decoder from nyay setu.' },
+          },
+        ],
+      },
+      {
+        title: 'check if it is listed today',
+        goal: 'see whether the case is on today’s cause list before travelling to saket.',
+        before: 'ecourts-cause-before.jpg',
+        after: 'ecourts-cause-list.jpg',
+        steps: [
+          {
+            action: 'open the cause list',
+            old: { marks: ['risk', 'pass', 'risk', 'pass'], note: 'it has its own tab, but “cause list” is court jargon she has never heard.' },
+            new: { marks: ['risk', 'risk', 'risk', 'pass'], note: 'cause list is not in the new tab bar — an open question the walkthrough surfaced.' },
+          },
+          {
+            action: 'choose the court and date',
+            old: { marks: ['risk', 'pass', 'fail', 'fail'], note: 'four required fields; she has to know the court complex and court number, and type the date by hand.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'the court chosen once is remembered; the date defaults to today with a today tag.' },
+          },
+          {
+            action: 'pick criminal',
+            old: { marks: ['pass', 'fail', 'pass', 'fail'], note: 'the civil and criminal buttons are grey and look disabled.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'a clear civil / criminal toggle with the active side filled.' },
+          },
+          {
+            action: 'spot her case in the list',
+            old: { marks: ['pass', 'pass', 'fail', 'fail'], note: 'the list has no link to cases she follows, so she has to recognise her case number by eye.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: '“court 14 · 4 cases listed”, with her case flagged in my cases.' },
+          },
+        ],
+      },
+      {
+        title: 'keep following the case',
+        goal: 'save the case so the next hearing date is there without calling the lawyer.',
+        before: 'ecourts-cases-before.jpg',
+        after: 'ecourts-cases-saved.jpg',
+        steps: [
+          {
+            action: 'open my cases',
+            old: { marks: ['pass', 'pass', 'pass', 'fail'], note: 'the tab opens to one grey line and nothing else.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: '“no saved cases yet — save a case to follow its hearing dates here.”' },
+          },
+          {
+            action: 'add her case',
+            old: { marks: ['pass', 'fail', 'fail', 'fail'], note: 'there is no action on the screen; import lives in the side menu.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'find a case and import saved cases, right under the explanation.' },
+          },
+          {
+            action: 'check what happens next',
+            old: { marks: ['pass', 'fail', 'fail', 'fail'], note: 'nothing to check — the case was never saved.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'a card with the next date, court and a pending chip, plus “updated 16 nov, 10:42”.' },
+          },
+        ],
+      },
+    ],
+    note: 'an expert walkthrough i ran using the research persona — not a test with real users. the validation plan below is how these marks get checked.',
+  },
+
+  reflection: {
+    heading: 'reflection & next steps',
+    highlight: ['explain', 'plain'],
+    learned:
+      'the research said families don’t need more data — they need someone to explain it. walking the redesign through as savitri showed where it does that, and where it still doesn’t: the screens got simpler, but the words on a case status still need translating into plain language.',
+    next: [
+      { title: 'test with 5–8 people', body: 'run the three walkthrough tasks with first-time litigants and measure success, time, errors and sus.' },
+      { title: 'decode the status', body: 'bring the nyay setu status decoder into the case result: senp, sw and nad as plain sentences.' },
+      { title: 'put cause list back', body: 'the walkthrough found it missing from the new tab bar; test a home shortcut against a fifth tab.' },
+      { title: 'fix the small slips', body: 'the example text says “pnr” instead of cnr, the court complex appears twice, and contrast is still unmeasured.' },
+    ],
+  },
+}
+
+export const caseStudies = { woodpickers, 'premium-ullu': premiumUllu, 'nyay-setu': nyaySetu }

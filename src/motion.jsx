@@ -33,7 +33,8 @@ export const img = (name) => `${import.meta.env.BASE_URL}img/${name}`
 
 // Figma's exported phone mockups (wp-*) come out with opaque square corners;
 // clip them to the bezel's own curve (58px on a 388×828 device) so the corners are transparent.
-export const phoneClip = (name) => (name.startsWith('wp-') ? { borderRadius: '14.95% / 7.005%' } : undefined)
+export const phoneClip = (name) =>
+  name.startsWith('wp-') ? { borderRadius: '14.95% / 7.005%' } : name.startsWith('ecourts-') ? { borderRadius: '9% / 4%' } : undefined
 
 /* ---------------- intro / preloader state ---------------- */
 

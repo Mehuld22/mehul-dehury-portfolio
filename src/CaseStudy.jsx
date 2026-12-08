@@ -452,7 +452,7 @@ function Archetypes({ study, n }) {
   const a = study.archetypes
   return (
     <Section index={n} label="archetypes" heading={a.heading} sub={a.sub} className="bg-ink-2">
-      <div className="mt-14 grid gap-4 md:grid-cols-3">
+      <div className={clsx('mt-14 grid gap-4', a.items.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3')}>
         {a.items.map((p, i) => (
           <FadeUp key={p.name} delay={i * 0.12} className="h-full">
             <TiltCard className="flex h-full flex-col rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-8">
@@ -809,6 +809,314 @@ function Canvas({ study, n }) {
   )
 }
 
+/* ============================== heuristic audit ============================== */
+
+const HEURISTICS = [
+  'visibility of system status',
+  'match with the real world',
+  'user control and freedom',
+  'consistency and standards',
+  'error prevention',
+  'recognition over recall',
+  'flexibility and efficiency',
+  'minimalist design',
+  'recovering from errors',
+  'help and documentation',
+]
+
+function Audit({ study, n }) {
+  const a = study.audit
+  return (
+    <Section index={n} label="heuristic review" heading={a.heading} sub={a.sub} className="bg-ink-2">
+      <ul className="mt-14 border-b border-white/10">
+        {a.items.map((it, i) => (
+          <motion.li
+            key={it.title}
+            className="grid gap-4 border-t border-white/10 py-7 md:grid-cols-[120px_1.1fr_1fr_220px] md:items-start md:gap-8"
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.9, ease: EASE_OUT, delay: (i % 3) * 0.05 }}
+          >
+            <div>
+              <div className="flex gap-1" aria-label={`severity ${it.severity} of 4`}>
+                {[1, 2, 3, 4].map((k) => (
+                  <motion.span
+                    key={k}
+                    className="h-2 w-6 origin-left rounded-full"
+                    style={{ background: k <= it.severity ? study.tint : 'rgba(255,255,255,0.12)' }}
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.2 + k * 0.08 }}
+                  />
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] uppercase tracking-[0.25em] text-white/50">severity {it.severity}/4</p>
+            </div>
+            <div>
+              <h3 className="font-display text-2xl md:text-3xl">{it.title}</h3>
+              <p className="mt-2 leading-relaxed text-white/70">{it.body}</p>
+            </div>
+            <p className="leading-relaxed text-white">
+              <span className="mb-1 block text-[11px] uppercase tracking-[0.25em] text-white/45">design change</span>
+              {it.change}
+            </p>
+            <div className="flex flex-wrap gap-1.5 md:justify-end">
+              {it.heuristics.map((h) => (
+                <span
+                  key={h}
+                  title={HEURISTICS[h - 1]}
+                  className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] tabular-nums text-white/75"
+                >
+                  h{h} · {HEURISTICS[h - 1]}
+                </span>
+              ))}
+            </div>
+          </motion.li>
+        ))}
+      </ul>
+      {a.note && <p className="mt-10 max-w-3xl text-sm text-white/50">{a.note}</p>}
+    </Section>
+  )
+}
+
+/* ============================== before & after ============================== */
+
+const shotStyle = { borderRadius: '9% / 4.2%' }
+
+function Shot({ src, label, alt, dim }) {
+  return (
+    <figure className="shrink-0">
+      <p className={clsx('mb-3 text-[11px] uppercase tracking-[0.25em]', dim ? 'text-white/45' : 'text-white/80')}>{label}</p>
+      <img
+        src={img(src)}
+        alt={alt}
+        loading="lazy"
+        style={shotStyle}
+        className={clsx('h-[340px] w-auto border border-white/10 shadow-[0_30px_40px_-20px_rgba(0,0,0,0.7)] md:h-[440px]', dim && 'opacity-80 grayscale-[35%]')}
+      />
+    </figure>
+  )
+}
+
+function Compare({ study, n }) {
+  const c = study.compare
+  return (
+    <Section index={n} label="before & after" heading={c.heading} sub={c.sub}>
+      <div className="mt-16 space-y-24 md:space-y-32">
+        {c.items.map((it, i) => (
+          <FadeUp key={it.title} amount={0.15}>
+            <article className="grid gap-10 lg:grid-cols-[auto_1fr] lg:gap-14">
+              <div className="-mx-5 flex items-end gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
+                <Shot src={it.before} label="before · v4.1.2" alt={`${it.title} — original app`} dim />
+                <span aria-hidden className="mb-[170px] hidden shrink-0 text-2xl text-white/40 md:mb-[210px] md:block">→</span>
+                {it.after.map((src, k) => (
+                  <Shot key={src} src={src} label={k === 0 ? 'after · redesign' : ' '} alt={`${it.title} — redesign`} />
+                ))}
+              </div>
+              <div className="self-center">
+                <span className="font-display text-5xl tabular-nums text-white/25">{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="mt-4 font-display text-3xl leading-tight md:text-4xl">{it.title}</h3>
+                <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  {[
+                    ['before', it.was, '#e0766b'],
+                    ['after', it.now, study.tint],
+                  ].map(([k, list, color]) => (
+                    <div key={k}>
+                      <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">{k}</p>
+                      <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-white/80">
+                        {list.map((t) => (
+                          <li key={t} className="flex gap-3">
+                            <span className="mt-[7px] size-1.5 shrink-0 rounded-full" style={{ background: color }} />
+                            {t}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </article>
+          </FadeUp>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+/* ============================== cognitive walkthrough ============================== */
+
+const MARK = {
+  pass: { sym: '✓', label: 'yes', bg: 'rgba(143,214,160,0.16)', fg: '#9fdcb0' },
+  risk: { sym: '?', label: 'at risk', bg: 'rgba(244,210,122,0.16)', fg: '#f4d27a' },
+  fail: { sym: '✕', label: 'no', bg: 'rgba(224,118,107,0.18)', fg: '#ef8a7f' },
+}
+
+function Marks({ marks, questions }) {
+  return (
+    <div className="flex gap-1.5">
+      {marks.map((m, i) => (
+        <span
+          key={i}
+          title={`${questions[i].short}: ${MARK[m].label}`}
+          aria-label={`${questions[i].short}: ${MARK[m].label}`}
+          className="grid size-7 place-items-center rounded-full text-xs font-bold"
+          style={{ background: MARK[m].bg, color: MARK[m].fg }}
+        >
+          {MARK[m].sym}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+const countPass = (steps, side) => steps.reduce((t, s) => t + s[side].marks.filter((m) => m === 'pass').length, 0)
+
+function Walkthrough({ study, n }) {
+  const w = study.walkthrough
+  const [active, setActive] = useState(0)
+  const task = w.tasks[active]
+  const all = w.tasks.flatMap((t) => t.steps)
+  const checks = all.length * w.questions.length
+  const totals = [
+    ['original app', countPass(all, 'old')],
+    ['redesign', countPass(all, 'new')],
+  ]
+
+  return (
+    <Section index={n} label="cognitive walkthrough" heading={w.heading} sub={w.sub} className="bg-ink-2">
+      <div className="mt-14 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+        <FadeUp className="h-full">
+          <div className="h-full rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-8">
+            <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+              the user
+            </p>
+            <p className="mt-4 font-display text-2xl leading-snug md:text-3xl">{w.persona}</p>
+          </div>
+        </FadeUp>
+        <FadeUp delay={0.1} className="h-full">
+          <ol className="grid h-full gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2">
+            {w.questions.map((q, i) => (
+              <li key={q.short} className="bg-ink-3 p-5 md:p-6">
+                <span className="text-[11px] uppercase tracking-[0.25em] text-white/50">
+                  q{i + 1} · {q.short}
+                </span>
+                <p className="mt-2 leading-snug text-white">{q.text}</p>
+              </li>
+            ))}
+          </ol>
+        </FadeUp>
+      </div>
+
+      <FadeUp className="mt-6">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {totals.map(([label, v], i) => (
+            <div key={label} className="flex items-end justify-between gap-6 rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-8">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">{label}</p>
+                <p className="mt-2 text-sm text-white/70">checks answered “yes” across all {all.length} steps</p>
+              </div>
+              <p className="font-display text-5xl leading-none md:text-6xl" style={{ color: i ? study.tint : '#ef8a7f' }}>
+                <CountUp value={v} />
+                <span className="text-2xl text-white/40">/{checks}</span>
+              </p>
+            </div>
+          ))}
+        </div>
+      </FadeUp>
+
+      <div className="mt-16 flex flex-wrap gap-2" role="tablist" aria-label="walkthrough tasks">
+        {w.tasks.map((t, i) => (
+          <button
+            key={t.title}
+            role="tab"
+            aria-selected={i === active}
+            onClick={() => setActive(i)}
+            className={clsx(
+              'rounded-full border px-5 py-2.5 text-sm transition-colors duration-300',
+              i === active ? 'border-white bg-white text-black' : 'border-white/15 text-white/75 hover:border-white/50 hover:text-white',
+            )}
+          >
+            <span className="mr-2 tabular-nums opacity-60">task {i + 1}</span>
+            {t.title}
+          </button>
+        ))}
+      </div>
+
+      <motion.div
+        key={active}
+        className="mt-10 grid gap-10 lg:grid-cols-[auto_1fr] lg:gap-14"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: EASE_OUT }}
+      >
+        <div className="flex items-start gap-4 lg:sticky lg:top-28 lg:self-start">
+          {[
+            ['before', task.before],
+            ['after', task.after],
+          ].map(([k, src]) => (
+            <figure key={k}>
+              <p className="mb-3 text-[11px] uppercase tracking-[0.25em] text-white/50">{k}</p>
+              <img
+                src={img(src)}
+                alt={`${task.title} — ${k}`}
+                style={shotStyle}
+                className={clsx('h-[300px] w-auto border border-white/10 md:h-[400px]', k === 'before' && 'opacity-80 grayscale-[35%]')}
+              />
+            </figure>
+          ))}
+        </div>
+
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+            task {active + 1} · goal
+          </p>
+          <p className="mt-2 font-display text-2xl leading-snug md:text-3xl">{task.goal}</p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/60">
+            {Object.entries(MARK).map(([k, m]) => (
+              <span key={k} className="flex items-center gap-2">
+                <span className="grid size-5 place-items-center rounded-full text-[10px] font-bold" style={{ background: m.bg, color: m.fg }}>
+                  {m.sym}
+                </span>
+                {m.label}
+              </span>
+            ))}
+            <span className="text-white/40">marks in order: {w.questions.map((q) => q.short).join(' · ')}</span>
+          </div>
+          <ol className="mt-8 border-b border-white/10">
+            {task.steps.map((s, i) => (
+              <li key={s.action} className="border-t border-white/10 py-6">
+                <h4 className="flex items-baseline gap-3 font-display text-xl md:text-2xl">
+                  <span className="text-sm tabular-nums text-white/40">{String(i + 1).padStart(2, '0')}</span>
+                  {s.action}
+                </h4>
+                <div className="mt-4 space-y-4">
+                  {[
+                    ['before', s.old],
+                    ['after', s.new],
+                  ].map(([k, side]) => (
+                    <div key={k} className="grid gap-2 sm:grid-cols-[64px_auto_1fr] sm:items-center sm:gap-4">
+                      <span className="text-[11px] uppercase tracking-[0.25em] text-white/45">{k}</span>
+                      <Marks marks={side.marks} questions={w.questions} />
+                      <p className="text-sm leading-relaxed text-white/75">{side.note}</p>
+                    </div>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 text-sm text-white/60">
+            this task: <span className="text-white">{countPass(task.steps, 'old')}</span> → <span style={{ color: study.tint }}>{countPass(task.steps, 'new')}</span> of {task.steps.length * w.questions.length} checks answered “yes”.
+          </p>
+        </div>
+      </motion.div>
+
+      {w.note && <p className="mt-16 max-w-3xl border-t border-white/10 pt-6 text-sm text-white/50">{w.note}</p>}
+    </Section>
+  )
+}
+
 function Reflection({ study, n }) {
   const r = study.reflection
   return (
@@ -846,7 +1154,7 @@ function Outro({ study }) {
         style={{ background: `radial-gradient(circle, ${study.tint}33, transparent 55%)` }}
       />
       <div className="relative mx-auto max-w-4xl">
-        <FlipLetters text="see it in full" className="font-display text-[clamp(2.8rem,8vw,7rem)] leading-[0.98]" />
+        <FlipLetters text={study.links.behance || study.links.figma ? 'see it in full' : 'thanks for reading'} className="font-display text-[clamp(2.8rem,8vw,7rem)] leading-[0.98]" />
         <FadeUp delay={0.3} className="mt-12 flex flex-wrap items-center justify-center gap-4">
           {[
             ['behance', study.links.behance],
@@ -898,10 +1206,13 @@ const SECTIONS = [
   ['insights', Insights],
   ['archetypes', Archetypes],
   ['canvas', Canvas],
+  ['audit', Audit],
   ['whyApp', WhyApp],
   ['flow', Flow],
   ['system', System],
   ['screens', Screens],
+  ['compare', Compare],
+  ['walkthrough', Walkthrough],
   ['reflection', Reflection],
 ]
 
