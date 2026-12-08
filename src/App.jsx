@@ -458,18 +458,18 @@ function Experience() {
 
 /* ============================== work (stacked sticky cards) ============================== */
 
-function Work() {
+function Work({ group, index }) {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const total = C.work.projects.length
+  const total = group.projects.length
   return (
-    <section id="work" className="relative px-3 md:px-8">
+    <section id={group.id} className="relative px-3 md:px-8">
       <div className="mx-auto max-w-6xl pt-8 md:pt-12">
         <div className="flex flex-col gap-8 px-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <Eyebrow index="03">selected work</Eyebrow>
+            <Eyebrow index={index}>{group.label}</Eyebrow>
             <div className="mt-6 flex items-start gap-3">
-              <RevealWords text={C.work.heading} className="font-display text-[clamp(2.8rem,7vw,6.4rem)] leading-[0.95]" />
+              <RevealWords text={group.heading} className="font-display text-[clamp(2.8rem,7vw,6.4rem)] leading-[0.95]" />
               <motion.sup
                 className="mt-2 font-satoshi text-base text-lamp md:text-xl"
                 initial={{ opacity: 0, y: 10 }}
@@ -482,12 +482,12 @@ function Work() {
             </div>
           </div>
           <FadeUp delay={0.2} className="max-w-sm">
-            <p className="text-white/75 md:text-right">{C.work.sub}</p>
+            <p className="text-white/75 md:text-right">{group.sub}</p>
           </FadeUp>
         </div>
       </div>
       <div ref={ref} className="mx-auto max-w-6xl">
-        {C.work.projects.map((p, i) => (
+        {group.projects.map((p, i) => (
           <ProjectCard key={p.slug} project={p} index={i} total={total} progress={scrollYProgress} />
         ))}
       </div>
@@ -603,7 +603,7 @@ function Services() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <Eyebrow index="04">services</Eyebrow>
+            <Eyebrow index="05">services</Eyebrow>
             <RevealWords text={C.services.heading} stagger={0.06} className="mt-6 font-display text-[clamp(2.4rem,5.2vw,4.6rem)] leading-[1]" />
           </div>
           <FadeUp delay={0.2} className="max-w-xs">
@@ -662,7 +662,7 @@ function Education() {
   return (
     <section id="education" className="px-5 pb-28 md:px-8 md:pb-40">
       <div className="mx-auto max-w-6xl">
-        <Eyebrow index="05">education</Eyebrow>
+        <Eyebrow index="06">education</Eyebrow>
         <RevealWords text={C.educationHeading} className="mt-6 font-display text-[clamp(2.4rem,5.2vw,4.6rem)] leading-none" />
         <div ref={ref} className="relative mt-14 md:mt-20">
           <div className="absolute left-0 right-0 top-0 hidden h-px bg-white/10 md:block">
@@ -915,7 +915,7 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const onDone = useCallback(() => setReady(true), [])
   const caseSlug = useCaseRoute()
-  const caseIndex = caseSlug ? C.work.projects.findIndex((p) => p.slug === caseSlug) : -1
+  const caseIndex = caseSlug ? C.work.caseStudies.projects.findIndex((p) => p.slug === caseSlug) : -1
   return (
     <MotionConfig reducedMotion="user">
       <ReadyContext.Provider value={ready}>
@@ -926,14 +926,15 @@ export default function App() {
         <Header onCase={Boolean(caseSlug)} />
         <main key={caseSlug ?? 'home'} className="bg-ink text-white">
           {caseSlug ? (
-            <CaseStudy study={caseStudies[caseSlug]} index={caseIndex} total={C.work.projects.length} />
+            <CaseStudy study={caseStudies[caseSlug]} index={caseIndex} total={C.work.caseStudies.projects.length} />
           ) : (
             <>
               <Hero />
               <Approach />
               <Clients />
               <Experience />
-              <Work />
+              <Work group={C.work.caseStudies} index="03" />
+              <Work group={C.work.realWork} index="04" />
               <Services />
               <Education />
               <Contact />
