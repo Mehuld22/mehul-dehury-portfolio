@@ -873,11 +873,8 @@ S.about = () => `${nav('Our story')}
   </div>
   <div class="wrap" style="margin-top:56px">
     <div style="height:440px;border-radius:0;background:var(--forest);position:relative;overflow:hidden">
-      <svg width="100%" height="100%" style="position:absolute;inset:0" viewBox="0 0 1240 440" preserveAspectRatio="none">
-        <path d="M0 300 L120 210 L210 260 L330 140 L430 230 L540 120 L660 240 L760 170 L880 250 L1000 130 L1120 220 L1240 170 L1240 440 L0 440Z" fill="#0b2c1b"/>
-        <path d="M330 140 L360 168 L345 165 L330 180 L315 162 L300 168Z M540 120 L572 152 L556 148 L540 165 L524 148 L508 152Z M1000 130 L1030 160 L1015 156 L1000 172 L985 156 L970 160Z" fill="#cfd9d4" opacity=".7"/>
-        <path d="M0 360 L160 300 L300 350 L470 280 L640 340 L800 290 L980 350 L1120 300 L1240 330 L1240 440 L0 440Z" fill="#082215"/>
-      </svg>
+      <img class="ab-photo" src="assets/himalaya.jpg" alt="Forested Himalayan hills in Uttarakhand under low cloud" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%"/>
+      <i style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,34,21,0) 30%,rgba(8,34,21,.55) 65%,rgba(8,34,21,.88) 100%),linear-gradient(90deg,rgba(8,34,21,.35),rgba(8,34,21,0) 55%)"></i>
       
       <div style="position:absolute;left:56px;bottom:48px;color:#fff"><div class="eyebrow" style="color:var(--mint)">Sourced from</div><div class="serif" style="font-size:44px">Uttarakhand & Himachal</div></div>
       <div class="row gap16" style="position:absolute;right:56px;bottom:48px">${[['120+', 'partner farmers'], ['0.3%', 'THC ceiling'], ['100%', 'batches tested']].map(([a, b]) => `<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:0;padding:18px 22px;color:#fff"><div class="serif" style="font-size:40px;line-height:1">${a}</div><div style="font-size:13px;color:#c5d6cb;margin-top:6px">${b}</div></div>`).join('')}</div>
