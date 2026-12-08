@@ -376,18 +376,6 @@ function Clients() {
             <LogoTile key={`${logo.name}-${i}`} logo={logo} />
           ))}
         </VelocityMarquee>
-        <VelocityMarquee baseVelocity={1.6} className="mt-10 md:mt-14">
-          {[0, 1, 2].map((n) => (
-            <div key={n} className="flex items-center" aria-hidden={n > 0}>
-              {C.services.items.map((s) => (
-                <span key={s.title} className="flex items-center whitespace-nowrap py-[0.1em] font-display text-[clamp(3rem,8vw,7rem)] leading-[1.15]">
-                  <span className="outline-text px-6 transition-colors duration-500 hover:text-white md:px-10">{s.title}</span>
-                  <span className="text-[0.4em] text-ember">✺</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </VelocityMarquee>
       </div>
     </section>
   )

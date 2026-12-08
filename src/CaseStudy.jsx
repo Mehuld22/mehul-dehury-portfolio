@@ -13,7 +13,6 @@ import {
   RollText,
   ScrollWords,
   TiltCard,
-  VelocityMarquee,
   img,
   phoneClip,
   useReady,
@@ -493,16 +492,6 @@ function WhyApp({ study, n }) {
           <Eyebrow index={n}>{w.label ?? 'the platform'}</Eyebrow>
         </div>
       </div>
-      <VelocityMarquee baseVelocity={-2.5} className="mt-10">
-        {[w.heading, ...w.pillars].map((t, i) => (
-          <span key={i} className="flex items-center gap-8 pr-8 font-display text-[clamp(3rem,9vw,8rem)] leading-[1.15]">
-            <span className={clsx(i === 0 ? 'italic' : 'outline-text')} style={i === 0 ? { color: study.tint } : undefined}>
-              {t}
-            </span>
-            <span className="text-white/25">✦</span>
-          </span>
-        ))}
-      </VelocityMarquee>
       <div className="px-5 md:px-8">
         <div className="mx-auto mt-12 max-w-6xl">
           <ScrollWords
