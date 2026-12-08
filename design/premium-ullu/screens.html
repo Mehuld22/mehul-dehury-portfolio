@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Premium Ullu — redesign screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=DM+Sans:opsz,wght@9..40,400..700&display=block" rel="stylesheet" />
+<style>
+  :root {
+    --forest: #114027;
+    --forest-2: #0b2c1b;
+    --forest-3: #1d5638;
+    --mint: #cfd9d4;
+    --mint-2: #e7eee9;
+    --paper: #f5f2ea;
+    --paper-2: #ece7db;
+    --ink: #121212;
+    --muted: #5d6a63;
+    --line: #d8ded9;
+    --gold: #b39457;
+    --danger: #a5352b;
+    --serif: 'Newsreader', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .screen { width: 1440px; display: none; position: relative; background: var(--paper); overflow: hidden; }
+  .screen.on { display: block; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: 1240px; margin: 0 auto; }
+  .serif { font-family: var(--serif); font-weight: 400; }
+  .eyebrow { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; color: var(--forest-3); }
+  .muted { color: var(--muted); }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
+  h1 { font-size: 88px; line-height: .98; }
+  h2 { font-size: 56px; line-height: 1.02; }
+  h3 { font-size: 30px; line-height: 1.1; }
+  em { font-style: italic; }
+  p { line-height: 1.6; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 26px; border-radius:0; font-weight: 600; font-size: 15px; border: 1.5px solid var(--forest); }
+  .btn.primary { background: var(--forest); color: #fff; }
+  .btn.ghost { color: var(--forest); }
+  .btn.light { background: #fff; color: var(--forest); border-color: #fff; }
+  .btn.block { width: 100%; justify-content: center; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius:0; font-size: 12.5px; font-weight: 600; background: var(--mint-2); color: var(--forest); }
+  .chip.dark { background: var(--forest); color: #fff; }
+  .chip.line { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .card { background: #fff; border-radius:0; border: 1px solid var(--line); }
+  .row { display: flex; align-items: center; }
+  .between { justify-content: space-between; }
+  .gap8 { gap: 8px } .gap12 { gap: 12px } .gap16 { gap: 16px } .gap24 { gap: 24px } .gap32 { gap: 32px }
+  .grid { display: grid; }
+  .ico { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* top bars */
+  .announce { background: var(--forest-2); color: #dfe8e2; font-size: 13px; height: 38px; display: flex; align-items: center; justify-content: center; gap: 28px; letter-spacing: .02em; }
+  .announce span { display: inline-flex; align-items: center; gap: 8px; }
+  .announce i { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); display: inline-block; }
+  .nav { height: 84px; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .mark { display: inline-block; flex: none; -webkit-mask: url(assets/logo.png) center / contain no-repeat; mask: url(assets/logo.png) center / contain no-repeat; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 30px; letter-spacing: .01em; color: var(--forest); }
+  .logo small { font-family: var(--sans); font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); display: block; margin-top: -4px; }
+  .links { display: flex; gap: 36px; font-size: 15px; font-weight: 500; }
+  .links a.on { color: var(--forest); box-shadow: inset 0 -2px 0 var(--forest); padding-bottom: 6px; }
+  .tools { display: flex; align-items: center; gap: 18px; }
+  .search { width: 240px; height: 44px; border-radius:0; border: 1px solid var(--line); background: #fff; display: flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 14px; color: var(--muted); }
+  .iconbtn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; position: relative; color: var(--forest); }
+  .badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius:0; background: var(--forest); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--paper); }
+
+  /* footer */
+  footer { background: var(--forest-2); color: #cfdcd4; padding: 80px 0 40px; }
+  footer .top { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 1.4fr; gap: 40px; }
+  footer h4 { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #fff; margin-bottom: 18px; font-weight: 600; }
+  footer li { list-style: none; font-size: 14.5px; margin-bottom: 12px; color: #b9c9bf; }
+  footer .logo { color: #fff; }
+  footer .news { display: flex; height: 52px; border-radius:0; background: rgba(255,255,255,.08); padding: 5px; }
+  footer .news span { flex: 1; padding: 0 18px; display: flex; align-items: center; font-size: 14px; color: #93a99c; }
+  footer .news b { background: #fff; color: var(--forest); border-radius:0; padding: 0 20px; display: flex; align-items: center; font-size: 14px; }
+  footer .legal { margin-top: 64px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.12); display: flex; justify-content: space-between; font-size: 12.5px; color: #8fa596; gap: 40px; }
+  footer .legal p { max-width: 760px; line-height: 1.6; }
+  .trust { display: grid; grid-template-columns: repeat(4,1fr); border-bottom: 1px solid rgba(255,255,255,.12); padding-bottom: 48px; margin-bottom: 56px; }
+  .trust div { display: flex; gap: 14px; align-items: center; font-size: 14px; color: #e3ece6; }
+  .trust .ico { width: 26px; height: 26px; color: var(--gold); }
+
+  /* product art */
+  .art { position: relative; display: grid; place-items: center; overflow: hidden; }
+  .art.mint { background: var(--mint); }
+  .art.paper { background: var(--paper-2); }
+  .art.forest { background: var(--forest); }
+  .art .p { filter: drop-shadow(0 24px 22px rgba(10,30,18,.28)); }
+
+  /* product card */
+  .pcard { background: #fff; border: 1px solid var(--line); border-radius:0; overflow: hidden; display: flex; flex-direction: column; }
+  .pcard .art { height: 300px; }
+  .pcard .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .pcard .name { font-family: var(--serif); font-size: 26px; line-height: 1.1; }
+  .pcard .meta { font-size: 13px; color: var(--muted); }
+  .pcard .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding-top: 8px; }
+  .price { font-weight: 700; font-size: 18px; }
+  .price s { color: var(--muted); font-weight: 500; font-size: 14px; margin-left: 6px; }
+  .add { width: 44px; height: 44px; border-radius: 50%; background: var(--forest); color: #fff; display: grid; place-items: center; }
+  .tag { position: absolute; top: 16px; left: 16px; z-index: 2; }
+  .fav { position: absolute; top: 14px; right: 14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.85); display: grid; place-items: center; color: var(--forest); }
+  .stars { color: var(--gold); font-size: 13px; letter-spacing: 1px; }
+  .lab { display: inline-flex; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; }
+  .lab span { padding: 4px 8px; border-radius:0; background: var(--mint-2); color: var(--forest); }
+  .lab span.thc { background: #f3ece0; color: #7a5a1f; }
+
+  .section { padding: 110px 0; }
+  .sechead { display: flex; justify-content: space-between; align-items: end; margin-bottom: 44px; }
+  .sechead p { max-width: 420px; color: var(--muted); }
+  .link { font-weight: 600; color: var(--forest); display: inline-flex; align-items: center; gap: 8px; border-bottom: 1.5px solid var(--forest); padding-bottom: 2px; font-size: 15px; }
+
+  /* inputs */
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field label { font-size: 13px; font-weight: 600; }
+  .input { height: 52px; border: 1px solid var(--line); border-radius:0; background: #fff; display: flex; align-items: center; padding: 0 16px; font-size: 15px; color: var(--ink); gap: 10px; }
+  .input.ph { color: #97a29c; }
+  .input.focus { border-color: var(--forest); box-shadow: 0 0 0 4px rgba(17,64,39,.12); }
+  .check { width: 20px; height: 20px; border-radius:0; border: 1.5px solid var(--forest); display: grid; place-items: center; flex: none; }
+  .check.on { background: var(--forest); color: #fff; }
+  .radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #a8b3ad; flex: none; }
+  .radio.on { border: 6px solid var(--forest); }
+  .divider { height: 1px; background: var(--line); }
+  .steps { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 600; }
+  .steps .s { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+  .steps .s b { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #b9c3bd; display: grid; place-items: center; font-size: 12px; }
+  .steps .s.done b, .steps .s.on b { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .steps .s.on, .steps .s.done { color: var(--ink); }
+  .steps .bar { width: 60px; height: 1.5px; background: var(--line); }
+  .steps .bar.done { background: var(--forest); }
+  .breadcrumb { font-size: 13px; color: var(--muted); display: flex; gap: 10px; }
+  .breadcrumb b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- landing page: editorial ---------- */
+  .lx { background: var(--paper); }
+  :root { --cream: #f1ede3; }
+  .lx em { font-style: italic; }
+  .lx-bar { height: 40px; background: #08200f; color: #b9c8be; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 22px; }
+  .lx-bar i { width: 4px; height: 4px; background: var(--gold); transform: rotate(45deg); display: inline-block; }
+  .lx-nav { background: var(--forest-2); color: var(--cream); height: 104px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 100px; border-bottom: 1px solid rgba(241,237,227,.12); }
+  .lx-nav nav { display: flex; gap: 38px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #d7ded8; }
+  .lx-brand { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .lx-brand span { font-family: var(--serif); font-size: 13px; letter-spacing: .5em; text-transform: uppercase; padding-left: .5em; }
+  .lx-hero { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse 60% 55% at 50% 62%, #1d5a39 0%, #0f3822 45%, #0b2c1b 100%); color: var(--cream); text-align: center; padding: 96px 0 90px; }
+  .lx-water { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); width: 760px; height: 813px; background: rgba(241,237,227,.045); }
+  .lx-water.small { top: 50%; transform: translate(-50%,-50%); width: 520px; height: 556px; background: rgba(241,237,227,.06); }
+  .lx-kicker { display: inline-flex; align-items: center; gap: 18px; font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase; color: #a9bdb1; position: relative; }
+  .lx-kicker span { width: 28px; height: 1px; background: var(--gold); }
+  .lx-hero h1 { position: relative; font-size: 112px; font-weight: 300; line-height: 1; letter-spacing: -.025em; margin-top: 34px; }
+  .lx-hero h1 em { color: #cbd8cf; }
+  .lx-stage { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; padding: 0 110px; margin-top: -6px; }
+  .lx-hero-art { position: relative; display: grid; place-items: center; height: 600px; }
+  .lx-hero-art .p { position: relative; z-index: 1; filter: drop-shadow(0 40px 40px rgba(0,0,0,.45)); }
+  .lx-floor { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); width: 420px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.5), transparent 70%); }
+  .lx-side { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; text-align: left; padding-bottom: 120px; }
+  .lx-side b { font-family: var(--serif); font-weight: 400; font-size: 30px; }
+  .lx-side p { font-size: 14px; line-height: 1.7; color: #a9bdb1; }
+  .lx-no { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+  .lx-link { display: inline-block; font-size: 11.5px; letter-spacing: .24em; text-transform: uppercase; font-weight: 500; padding-bottom: 6px; border-bottom: 1px solid currentColor; margin-top: 8px; }
+  .lx-link.light { color: var(--cream); }
+  .lx-cta { position: relative; display: flex; align-items: center; justify-content: center; gap: 40px; margin-top: 20px; }
+  .lx-btn { height: 58px; padding: 0 40px; display: inline-flex; align-items: center; background: var(--cream); color: var(--forest-2); font-size: 12px; letter-spacing: .26em; text-transform: uppercase; font-weight: 600; }
+  .lx-statement { text-align: center; padding: 150px 0 140px; display: flex; flex-direction: column; align-items: center; }
+  .lx-statement p { font-family: var(--serif); font-weight: 300; font-size: 44px; line-height: 1.32; max-width: 1000px; margin-top: 40px; letter-spacing: -.01em; }
+  .lx-statement em { color: var(--forest); }
+  .lx-sign { margin-top: 36px; font-size: 11.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
+  .lx-wrap { width: 1240px; margin: 0 auto; }
+  .lx-eyebrow { font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--forest-3); font-weight: 500; }
+  .lx h2 { font-weight: 300; font-size: 68px; line-height: 1.02; letter-spacing: -.02em; margin-top: 18px; }
+  .lx h2 em { color: var(--forest); }
+  .lx-head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 40px; border-bottom: 1px solid #d9d3c4; margin-bottom: 48px; }
+  .lx-collection { padding-bottom: 150px; }
+  .lx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+  .lx-tile { height: 400px; background: #ebe5d8; display: grid; place-items: center; overflow: hidden; }
+  .lx-grid article:nth-child(even) .lx-tile { background: #dfe5e0; }
+  .lx-tile .p { filter: drop-shadow(0 26px 24px rgba(20,30,20,.25)); }
+  .lx-meta { display: flex; justify-content: space-between; margin-top: 22px; }
+  .lx-meta .lx-no { color: var(--muted); font-size: 10.5px; }
+  .lx-grid h3 { font-size: 30px; font-weight: 400; margin-top: 12px; }
+  .lx-grid p { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .lx-price { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid #d9d3c4; font-family: var(--serif); font-size: 22px; }
+  .lx-price .lx-link { margin: 0; font-family: var(--sans); font-size: 10.5px; color: var(--forest); }
+  .lx-ritual { display: grid; grid-template-columns: 1fr 1fr; min-height: 820px; }
+  .lx-ritual-art { position: relative; background: var(--forest-2); display: grid; place-items: center; overflow: hidden; }
+  .lx-ritual-art .p { position: relative; filter: drop-shadow(0 40px 40px rgba(0,0,0,.45)); }
+  .lx-ritual-copy { background: #ebe5d8; padding: 120px 110px; display: flex; flex-direction: column; align-items: flex-start; }
+  .lx-lede { font-size: 17px; color: var(--muted); max-width: 440px; margin-top: 24px; line-height: 1.7; }
+  .lx-ritual ol { list-style: none; margin: 44px 0 34px; width: 100%; }
+  .lx-ritual li { display: grid; grid-template-columns: 64px 1fr; padding: 22px 0; border-top: 1px solid #d3ccbb; }
+  .lx-ritual li:last-child { border-bottom: 1px solid #d3ccbb; }
+  .lx-ritual li > span { font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--gold); }
+  .lx-ritual li b { font-family: var(--serif); font-weight: 400; font-size: 24px; }
+  .lx-ritual li p { font-size: 14.5px; color: var(--muted); margin-top: 4px; }
+  .lx-myths { padding: 150px 0; }
+  .lx-myth { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 40px; align-items: baseline; padding: 38px 0; border-bottom: 1px solid #d9d3c4; }
+  .lx-myth s { font-family: var(--serif); font-weight: 300; font-size: 44px; letter-spacing: -.01em; text-decoration-thickness: 1px; text-decoration-color: var(--gold); color: #3a443e; }
+  .lx-myth p { font-size: 16px; color: var(--muted); line-height: 1.7; max-width: 460px; }
+  .lx-law { background: var(--forest-2); color: var(--cream); text-align: center; padding: 140px 0 130px; display: flex; flex-direction: column; align-items: center; }
+  .lx-law h2 { color: var(--cream); }
+  .lx-law h2 em { color: #cbd8cf; }
+  .lx-figs { display: grid; grid-template-columns: repeat(4, 1fr); width: 1240px; margin: 80px 0 56px; border-top: 1px solid rgba(241,237,227,.16); border-bottom: 1px solid rgba(241,237,227,.16); }
+  .lx-figs div { padding: 48px 20px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .lx-figs div + div { border-left: 1px solid rgba(241,237,227,.16); }
+  .lx-figs b { font-family: var(--serif); font-weight: 300; font-size: 76px; line-height: 1; }
+  .lx-figs span { font-size: 13.5px; line-height: 1.6; color: #a9bdb1; }
+  .lx-quote { text-align: center; padding: 150px 0; display: flex; flex-direction: column; align-items: center; }
+  .lx-stars { color: var(--gold); letter-spacing: .3em; font-size: 14px; }
+  .lx-quote blockquote { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 48px; line-height: 1.28; max-width: 1060px; margin-top: 36px; letter-spacing: -.01em; }
+  .lx-score { display: flex; align-items: center; gap: 16px; margin-top: 56px; padding-top: 30px; border-top: 1px solid #d9d3c4; }
+  .lx-score b { font-family: var(--serif); font-weight: 300; font-size: 44px; }
+  .lx-score span { font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+  .lx-letter { width: 1240px; margin: 0 auto 130px; padding: 70px 80px; border: 1px solid #d9d3c4; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 80px; }
+  .lx-letter h2 { font-size: 54px; }
+  .lx-field { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ink); padding-bottom: 16px; font-size: 16px; color: var(--muted); }
+  .lx footer { padding-top: 96px; }
+  .lx footer .trust { display: none; }
+  .lx footer .top { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+  .lx footer .top > div:last-child { display: none; }
+  .lx-field a { font-size: 11.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--forest); font-weight: 600; }
+
+  /* ---------- editorial system, all screens ---------- */
+  .lx-nav nav a.on { color: #fff; box-shadow: inset 0 -1px 0 var(--gold); padding-bottom: 6px; }
+  .ed h1, .ed h2, .ed h3 { font-weight: 300; letter-spacing: -.02em; }
+  .ed h3 { font-weight: 400; }
+  .ed .eyebrow { font-size: 11.5px; letter-spacing: .3em; font-weight: 500; color: var(--forest-3); }
+  .ed .btn { border-radius: 0; height: 56px; padding: 0 34px; font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+  .ed .btn .ico { width: 16px; height: 16px; }
+  .ed .chip { border-radius: 0; height: 28px; padding: 0 12px; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; background: transparent; border: 1px solid #d3ccbb; color: var(--ink); }
+  .ed .chip.dark { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+  .ed .card { border-radius: 0; border-color: #ddd6c7; }
+  .ed .link { font-size: 11.5px; letter-spacing: .24em; text-transform: uppercase; font-weight: 500; border-bottom-width: 1px; padding-bottom: 5px; }
+  .ed .link .ico { display: none; }
+  .ed .input { border-radius: 0; border-color: #d3ccbb; }
+  .ed .search { border-radius: 0; }
+  .ed .check { border-radius: 0; }
+  .ed .iconbtn { border-color: #d3ccbb; }
+  .ed .divider { background: #ddd6c7; }
+  .ed .breadcrumb { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
+  .ed .art.mint { background: #dfe5e0; }
+  .ed .art.paper { background: #ebe5d8; }
+  .ed .art.forest { background: var(--forest-2); }
+  /* product card -> editorial tile */
+  .ed .pcard { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+  .ed .pcard .body { padding: 20px 0 0; gap: 8px; }
+  .ed .pcard .name { font-size: 28px; font-weight: 400; }
+  .ed .pcard .meta { font-size: 13.5px; }
+  .ed .pcard .foot { border-top: 1px solid #d9d3c4; padding-top: 14px; margin-top: 10px; }
+  .ed .price { font-family: var(--serif); font-weight: 400; font-size: 22px; }
+  .ed .price s { font-family: var(--sans); font-size: 13px; }
+  .ed .add { width: auto; height: auto; border-radius: 0; background: none; color: var(--forest); font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; font-weight: 600; border-bottom: 1px solid var(--forest); padding-bottom: 4px; }
+  .ed .add svg { display: none; }
+  .ed .add::after { content: 'Add to bag'; }
+  .ed .fav { border-radius: 0; background: transparent; }
+  .ed .lab { gap: 14px; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; }
+  .ed .lab span { padding: 0; background: none; border-radius: 0; color: var(--muted); }
+  .ed .lab span.thc { background: none; color: var(--gold); }
+  .ed .stars { color: var(--gold); }
+  .ed .tag { top: 16px; left: 16px; }
+  /* checkout steps */
+  .ed .steps { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; }
+  .ed .steps .s b { border-radius: 0; font-family: var(--serif); font-size: 13px; }
+  .ed-min { background: var(--forest-2); border: 0; height: 96px; color: #d7ded8; }
+  .ed-min .muted, .ed-min .steps .s { color: #93a99c; }
+  .ed-min .steps .s.on, .ed-min .steps .s.done { color: var(--cream); }
+  .ed-min .steps .s.done b, .ed-min .steps .s.on b { background: var(--cream); border-color: var(--cream); color: var(--forest-2); }
+  .ed-min .steps .bar.done { background: var(--gold); }
+  .ed-min .steps .bar { background: rgba(255,255,255,.2); }
+  .ed-min .row b { color: var(--cream) !important; }
+  .ed-min .steps .s b { color: #93a99c; }
+  .ed-min .steps .s.done b, .ed-min .steps .s.on b { color: var(--forest-2); }
+  /* footer: one quiet version everywhere */
+  .ed footer { padding-top: 96px; }
+  .ed footer .trust { display: none; }
+  .ed footer .top { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+  .ed footer .top > div:last-child { display: none; }
+  .ed footer h4 { font-weight: 500; letter-spacing: .3em; font-size: 11px; color: var(--gold); }
+  .ed .announce { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ================================================================ -->
+<!-- shared svg -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="waves" width="36" height="13" patternUnits="userSpaceOnUse">
+      <path d="M-9 6.5 Q0 -1 9 6.5 T27 6.5 T45 6.5" stroke="#111" stroke-width="4.2" fill="none" />
+    </pattern>
+    <pattern id="wavesW" width="36" height="13" patternUnits="userSpaceOnUse">
+      <path d="M-9 6.5 Q0 -1 9 6.5 T27 6.5 T45 6.5" stroke="#fff" stroke-width="4.2" fill="none" />
+    </pattern>
+    <pattern id="wavesG" width="60" height="22" patternUnits="userSpaceOnUse">
+      <path d="M-15 11 Q0 -1 15 11 T45 11 T75 11" stroke="rgba(255,255,255,.07)" stroke-width="7" fill="none" />
+    </pattern>
+    <linearGradient id="glass" x1="0" x2="1">
+      <stop offset="0" stop-color="#0d0d0d" /><stop offset=".35" stop-color="#2d2d2d" /><stop offset=".55" stop-color="#1a1a1a" /><stop offset="1" stop-color="#090909" />
+    </linearGradient>
+    <linearGradient id="shine" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".22" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <symbol id="leaf" viewBox="-100 -110 200 170">
+      <g fill="currentColor">
+        <path d="M0 0 C 9 -30, 9 -72, 0 -105 C -9 -72, -9 -30, 0 0 Z" />
+        <path d="M0 0 C 9 -30, 9 -62, 0 -92 C -9 -62, -9 -30, 0 0 Z" transform="rotate(-27)" />
+        <path d="M0 0 C 9 -30, 9 -62, 0 -92 C -9 -62, -9 -30, 0 0 Z" transform="rotate(27)" />
+        <path d="M0 0 C 8 -24, 8 -48, 0 -72 C -8 -48, -8 -24, 0 0 Z" transform="rotate(-55)" />
+        <path d="M0 0 C 8 -24, 8 -48, 0 -72 C -8 -48, -8 -24, 0 0 Z" transform="rotate(55)" />
+        <path d="M0 0 C 6 -16, 6 -32, 0 -46 C -6 -32, -6 -16, 0 0 Z" transform="rotate(-82)" />
+        <path d="M0 0 C 6 -16, 6 -32, 0 -46 C -6 -32, -6 -16, 0 0 Z" transform="rotate(82)" />
+        <rect x="-2" y="0" width="4" height="50" rx="2" />
+      </g>
+    </symbol>
+    <symbol id="owl" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 10 L15 15 Q24 11 33 15 L40 10 L39 26 Q38 41 24 44 Q10 41 9 26 Z" />
+        <circle cx="17" cy="24" r="5.5" /><circle cx="31" cy="24" r="5.5" />
+        <path d="M24 29 Q21.5 33 24 37 Q26.5 33 24 29 Z" fill="currentColor" />
+      </g>
+      <circle cx="17" cy="24" r="2" fill="currentColor" /><circle cx="31" cy="24" r="2" fill="currentColor" />
+    </symbol>
+  </defs>
+</svg>
+
+<div id="root"></div>
+
+<script>
+// ---------- icons ----------
+const I = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  scale: '<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  wind: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/>',
+  bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  sprout: '<path d="M12 21v-9M12 12c0-4-3-7-8-7 0 4 3 7 8 7zM12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>',
+  pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  cash: '<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>',
+  leaf: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19 13 11"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  box: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+  calendar: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  google: '',
+};
+const ic = (n, cls = 'ico', style = '') => `<svg class="${cls}" viewBox="0 0 24 24" style="${style}">${I[n]}</svg>`;
+const G = `<svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>`;
+
+// ---------- product art: real renders from the Figma file ----------
+const R = (f, h) => `<img class="p" src="assets/${f}.png" alt="" style="height:${Math.round(h)}px;width:auto;max-width:96%;object-fit:contain" />`;
+const bottle = (h = 240) => R('oil', h);
+const choc = (h = 160) => R('chocolate', h * 1.5);
+const cupcake = (h = 160) => R('cupcakes', h * 1.35);
+const jar = (h = 200) => R('tablets', h * 1.05);
+const ART = { bottle, choc, jar, cupcake };
+
+// ---------- data ----------
+const P = [
+  { id: 'oil', name: 'CBD Relief Oil', meta: 'Full spectrum · 500 mg · 30 ml', price: 1499, was: 1799, art: 'bottle', bg: 'mint', cbd: 'CBD 16.6 mg/ml', thc: 'THC < 0.3%', tag: 'Bestseller', r: '4.8', n: 412, need: 'Pain & recovery' },
+  { id: 'choc', name: 'CBD Chocolate', meta: '70% cacao · 10 mg per square', price: 449, art: 'choc', bg: 'paper', cbd: 'CBD 10 mg', thc: 'THC 0%', r: '4.7', n: 268, need: 'Stress & mood' },
+  { id: 'cup', name: 'CBD Cupcakes', meta: 'Box of 2 · 15 mg each', price: 599, art: 'cupcake', bg: 'mint', cbd: 'CBD 15 mg', thc: 'THC 0%', tag: 'Fresh bake', r: '4.6', n: 97, need: 'Stress & mood' },
+  { id: 'cap', name: 'CBD Capsules', meta: '30 capsules · 25 mg', price: 1199, art: 'jar', bg: 'paper', cbd: 'CBD 25 mg', thc: 'THC < 0.3%', r: '4.7', n: 183, need: 'Sleep' },
+  { id: 'oil2', name: 'Everyday Oil', meta: 'Broad spectrum · 250 mg · 30 ml', price: 999, art: 'bottle', bg: 'paper', cbd: 'CBD 8.3 mg/ml', thc: 'THC 0%', tag: 'New', r: '4.5', n: 206, need: 'Stress & mood' },
+  { id: 'choc2', name: 'Calm Chocolate', meta: 'Milk · 5 mg per square', price: 549, art: 'choc', bg: 'mint', cbd: 'CBD 5 mg', thc: 'THC 0%', r: '4.4', n: 88, need: 'Stress & mood' },
+];
+const rs = (n) => '₹' + n.toLocaleString('en-IN');
+
+const pcard = (p, h = 300) => `<div class="pcard">
+  <div class="art ${p.bg}" style="height:${h}px">
+    ${p.tag ? `<span class="chip dark tag">${p.tag}</span>` : ''}
+    <span class="fav">${ic('heart')}</span>
+    ${ART[p.art](h * (['choc', 'cupcake'].includes(p.art) ? 0.5 : 0.72))}
+  </div>
+  <div class="body">
+    <div class="lab"><span>${p.cbd}</span><span class="thc">${p.thc}</span></div>
+    <div class="name">${p.name}</div>
+    <div class="meta">${p.meta}</div>
+    <div class="row gap8" style="font-size:13px"><span class="stars">★★★★★</span><b>${p.r}</b><span class="muted">(${p.n})</span></div>
+    <div class="foot"><div class="price">${rs(p.price)}${p.was ? `<s>${rs(p.was)}</s>` : ''}</div><span class="add">${ic('plus')}</span></div>
+  </div>
+</div>`;
+
+// ---------- chrome ----------
+const announceOld = () => `<div class="announce"><span><i></i>Every batch lab-tested · reports on every page</span><span><i></i>THC below 0.3% — legal across India</span><span><i></i>Free delivery over ₹999</span></div>`;
+const nav = (on = '', cart = 2) => `<div class="lx-bar">Complimentary delivery across India over ₹999 <i></i> Every batch certified, every certificate published</div>
+<header class="lx-nav">
+  <nav>${['Collection', 'Hemp 101', 'Is it legal?', 'Our story'].map((l) => `<a class="${on === l ? 'on' : ''}">${l}</a>`).join('')}</nav>
+  <a class="lx-brand"><i class="mark" style="width:62px;height:66px;background:var(--cream)"></i></a>
+  <nav style="justify-content:flex-end"><a>Search</a><a>Account</a><a>Bag${cart ? ` (${cart})` : ''}</a></nav>
+</header>`;
+const foot = () => `<footer><div class="wrap">
+  <div class="trust">
+    <div>${ic('flask')}<span><b>Lab-tested</b><br/>Certificate for every batch</span></div>
+    <div>${ic('shield')}<span><b>Legal & compliant</b><br/>THC below 0.3%, 18+ only</span></div>
+    <div>${ic('truck')}<span><b>Discreet delivery</b><br/>Plain packaging, pan-India</span></div>
+    <div>${ic('refresh')}<span><b>Easy returns</b><br/>Unopened, within 7 days</span></div>
+  </div>
+  <div class="top">
+    <div><a class="logo"><i class="mark" style="width:64px;height:68px;background:#fff;"></i></a>
+      <p style="margin-top:20px;font-size:14.5px;color:#a9bcb1;max-width:300px">Hemp from the Himalayas, made into everyday essentials — with the science and the law explained in plain words.</p></div>
+    <div><h4>Shop</h4><ul><li>Oils & drops</li><li>Edibles</li><li>Tablets</li><li>Topicals</li><li>Hemp foods</li></ul></div>
+    <div><h4>Learn</h4><ul><li>Hemp 101</li><li>Is it legal?</li><li>Dosage guide</li><li>Lab reports</li><li>Journal</li></ul></div>
+    <div><h4>Help</h4><ul><li>Track order</li><li>Shipping</li><li>Returns</li><li>Contact us</li><li>FAQ</li></ul></div>
+    <div><h4>The Ullu letter</h4><p style="font-size:14px;color:#a9bcb1;margin-bottom:16px">Research, recipes and restocks. Once a month.</p><div class="news"><span>Your email</span><b>Subscribe</b></div></div>
+  </div>
+  <div class="legal"><p>Premium Ullu sells hemp-derived products with THC below 0.3%, made from leaves and seeds that fall outside the NDPS Act, 1985. Products are for adults 18+ and are not intended to diagnose, treat or cure any disease. Speak to a doctor if you are pregnant, nursing or on medication.</p><span>© 2026 Premium Ullu · Terms · Privacy · Refunds</span></div>
+</div></footer>`;
+
+// ---------- screens ----------
+const S = {};
+
+S.home = () => `<div class="lx">
+${nav('')}
+
+<section class="lx-hero">
+  <i class="mark lx-water"></i>
+  <div class="lx-kicker">Himalayan hemp <span></span> Certified by batch <span></span> Made in India</div>
+  <h1>The plant India<br/><em>misunderstood.</em></h1>
+  <div class="lx-stage">
+    <div class="lx-side"><span class="lx-no">N° 01</span><b>CBD Relief Oil</b><p>Full spectrum, 500 mg.<br/>Ten drops before sleep.</p><a class="lx-link">Discover</a></div>
+    <div class="lx-hero-art">${R('oil', 560)}<i class="lx-floor"></i></div>
+    <div class="lx-side" style="text-align:right;align-items:flex-end"><span class="lx-no">Batch UL-2611</span><b>THC 0.08%</b><p>Tested in Dehradun.<br/>Certificate on every pack.</p><a class="lx-link">View certificate</a></div>
+  </div>
+  <div class="lx-cta"><a class="lx-btn">Explore the collection</a><a class="lx-link light">Hemp 101</a></div>
+</section>
+
+<section class="lx-statement">
+  <i class="mark" style="width:54px;height:58px;background:var(--forest)"></i>
+  <p>We believe the oldest plant in Indian kitchens and apothecaries deserves the most <em>honest label</em> on the shelf — its source, its strength and its science, written plainly.</p>
+  <span class="lx-sign">The house of Premium Ullu</span>
+</section>
+
+<section class="lx-wrap lx-collection">
+  <div class="lx-head"><div><span class="lx-eyebrow">The collection</span><h2>Four rituals,<br/><em>one plant.</em></h2></div><a class="lx-link">View all</a></div>
+  <div class="lx-grid">
+    ${[[P[0], 'Relief', 'oil', 470], [P[1], 'Calm', 'chocolate', 330], [P[2], 'Indulgence', 'cupcakes', 250], [P[3], 'Rest', 'tablets', 330]].map(([p, mood, f, h], i) => `
+    <article>
+      <div class="lx-tile">${R(f, h * 0.78)}</div>
+      <div class="lx-meta"><span class="lx-no">N° 0${i + 1} · ${mood}</span><span class="lx-no">${p.thc}</span></div>
+      <h3>${p.name}</h3>
+      <p>${p.meta}</p>
+      <div class="lx-price">${rs(p.price)}<a class="lx-link">Add to bag</a></div>
+    </article>`).join('')}
+  </div>
+</section>
+
+<section class="lx-ritual">
+  <div class="lx-ritual-art"><i class="mark lx-water small"></i>${R('chocolate', 420)}</div>
+  <div class="lx-ritual-copy">
+    <span class="lx-eyebrow">The ritual</span>
+    <h2>Start low.<br/><em>Go slow.</em></h2>
+    <p class="lx-lede">CBD is personal. Our dosage guide begins every first-timer with the smallest effective amount, then adjusts week by week.</p>
+    <ol>
+      ${[['I', 'Week one', 'One square of chocolate, or five drops, in the evening.'], ['II', 'Week two', 'Note your sleep and mood. Add a little only if you need to.'], ['III', 'Thereafter', 'Settle on your dose. We remind you before you run out.']].map(([n, t, d]) => `<li><span>${n}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}
+    </ol>
+    <a class="lx-link">Read the dosage guide</a>
+  </div>
+</section>
+
+<section class="lx-wrap lx-myths">
+  <div class="lx-head"><div><span class="lx-eyebrow">Myth &amp; fact</span><h2>What hemp<br/><em>is not.</em></h2></div><a class="lx-link">Hemp 101</a></div>
+  ${[['Hemp gets you high.', 'Industrial hemp carries less than 0.3% THC, the compound that intoxicates. CBD itself does not.'], ['Hemp is illegal in India.', 'The NDPS Act, 1985 concerns the flowering tops of cannabis. The leaves and seeds we use are excluded.'], ['Hemp is only medicine.', 'Its seed is a complete plant protein, its fibre a textile, its oil an everyday ritual.']].map(([m, f], i) => `
+  <div class="lx-myth"><span class="lx-no">0${i + 1}</span><s>${m}</s><p>${f}</p></div>`).join('')}
+</section>
+
+<section class="lx-law">
+  <span class="lx-eyebrow" style="color:var(--gold)">Is it legal?</span>
+  <h2>Yes. <em>And we show you why.</em></h2>
+  <div class="lx-figs">
+    ${[['1985', 'The NDPS Act leaves<br/>hemp leaves and seeds out'], ['0.3%', 'The THC ceiling for<br/>industrial hemp'], ['2021', 'FSSAI recognises<br/>hemp seed as food'], ['18+', 'An age check on<br/>every single order']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}
+  </div>
+  <a class="lx-link light">Read the legal guide</a>
+</section>
+
+<section class="lx-quote">
+  <span class="lx-stars">★ ★ ★ ★ ★</span>
+  <blockquote>“My mother refused anything that sounded like cannabis. The legal page and the lab certificate changed her mind — ten drops a night, and she walks every morning now.”</blockquote>
+  <span class="lx-sign">Prashant K., Bengaluru · CBD Relief Oil</span>
+  <div class="lx-score"><b>4.8</b><span>from 1,742 verified reviews</span></div>
+</section>
+
+<section class="lx-letter">
+  <div><span class="lx-eyebrow" style="color:var(--gold)">The Ullu letter</span><h2>Research, recipes<br/><em>and restocks.</em></h2></div>
+  <div class="lx-field"><span>Your email address</span><a>Subscribe</a></div>
+</section>
+${foot()}
+</div>`;
+
+S.shop = () => `${nav('Collection')}
+<section style="padding:44px 0 110px">
+  <div class="wrap">
+    <div class="breadcrumb">Home <span>/</span> <b>Shop</b></div>
+    <div class="row between" style="margin-top:18px;align-items:end">
+      <div><h1 style="font-size:72px">Shop <em style="color:var(--forest)">all</em></h1><p class="muted" style="margin-top:10px">46 lab-tested products · every one under 0.3% THC</p></div>
+      <div class="row gap12"><span class="chip line" style="height:44px;padding:0 18px;font-size:14px">${ic('scale', 'ico', 'width:16px;height:16px')} Compare (2)</span><span class="chip line" style="height:44px;padding:0 18px;font-size:14px">Sort: Most popular ${ic('down', 'ico', 'width:16px;height:16px')}</span></div>
+    </div>
+    <div class="row gap8" style="margin-top:30px;flex-wrap:wrap">
+      ${['All', 'Sleep', 'Stress & mood', 'Pain & recovery', 'Fitness & nutrition', 'First-timer friendly', 'THC-free'].map((c, i) => `<span class="chip ${i === 0 ? 'dark' : 'line'}" style="height:40px;padding:0 18px;font-size:14px">${c}</span>`).join('')}
+    </div>
+    <div class="grid" style="grid-template-columns:270px 1fr;gap:40px;margin-top:40px">
+      <aside>
+        ${[['Format', [['Oils & drops', 14, true], ['Edibles', 11, true], ['Tablets', 6], ['Topicals', 8], ['Hemp foods', 7]]], ['Strength', [['Gentle · under 10 mg', 12], ['Everyday · 10–25 mg', 21, true], ['Strong · 25 mg +', 13]]], ['Spectrum', [['Full spectrum', 15], ['Broad spectrum', 18], ['Isolate (THC-free)', 13]]]].map(([h, opts]) => `
+        <div style="padding:22px 0;border-bottom:1px solid var(--line)">
+          <div class="row between" style="font-weight:700;font-size:15px">${h}${ic('down', 'ico', 'width:16px;height:16px')}</div>
+          ${opts.map(([o, n, on]) => `<div class="row gap12" style="margin-top:14px;font-size:14.5px"><span class="check ${on ? 'on' : ''}">${on ? ic('check', 'ico', 'width:13px;height:13px;stroke-width:3') : ''}</span>${o}<span class="muted" style="margin-left:auto">${n}</span></div>`).join('')}
+        </div>`).join('')}
+        <div style="padding:22px 0;border-bottom:1px solid var(--line)">
+          <div style="font-weight:700;font-size:15px">Price</div>
+          <div style="position:relative;height:4px;background:var(--line);border-radius:2px;margin:26px 6px 18px"><div style="position:absolute;left:8%;right:30%;top:0;bottom:0;background:var(--forest);border-radius:2px"></div>${[8, 70].map((l) => `<span style="position:absolute;left:${l}%;top:-8px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--forest);transform:translateX(-50%)"></span>`).join('')}</div>
+          <div class="row between muted" style="font-size:13px"><span>₹ 299</span><span>₹ 2,199</span></div>
+        </div>
+        <div class="card" style="margin-top:26px;padding:22px;background:var(--forest);color:#fff;border:0">
+          ${ic('info', 'ico', 'width:24px;height:24px;color:var(--mint)')}
+          <h3 style="font-size:24px;margin-top:14px">New to CBD?</h3>
+          <p style="font-size:13.5px;color:#c5d6cb;margin-top:8px">Answer 4 questions and we’ll suggest a format and a starting dose.</p>
+          <a class="btn light" style="height:44px;margin-top:16px;font-size:14px">Take the quiz</a>
+        </div>
+      </aside>
+      <div>
+        <div class="row gap8" style="margin-bottom:20px;font-size:14px"><span class="muted">Filtered by:</span>${['Oils & drops', 'Edibles', 'Everyday · 10–25 mg'].map((f) => `<span class="chip" style="height:32px">${f} ${ic('x', 'ico', 'width:13px;height:13px')}</span>`).join('')}<a style="margin-left:6px;font-weight:600;text-decoration:underline">Clear all</a></div>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:18px">${P.map((p) => pcard(p, 260)).join('')}</div>
+        <div class="row gap16" style="justify-content:center;margin-top:44px"><span class="muted" style="font-size:14px">Showing 6 of 46</span><a class="btn ghost" style="height:46px">Load more</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+${foot()}`;
+
+S.product = () => `${nav('Collection')}
+<section style="padding:36px 0 100px">
+  <div class="wrap">
+    <div class="breadcrumb">Home <span>/</span> Shop <span>/</span> Oils & drops <span>/</span> <b>CBD Relief Oil</b></div>
+    <div class="grid" style="grid-template-columns:1.08fr 1fr;gap:64px;margin-top:26px">
+      <div>
+        <div class="art mint" style="height:640px;border-radius:0">
+          <span class="chip dark tag">Bestseller</span>
+          
+          <div class="row" style="gap:10px;align-items:end">${R('oil', 520)}</div>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px">
+          ${[['mint', bottle(112)], ['paper', R('oil', 150)], ['forest', R('tablets', 100)], ['paper', `<div style="text-align:center"><div class="serif" style="font-size:30px;color:var(--forest)">COA</div><div class="muted" style="font-size:12px">Lab report</div></div>`]].map(([bg, a], i) => `<div class="art ${bg}" style="height:130px;border-radius:0;${i === 0 ? 'outline:2px solid var(--forest);outline-offset:2px' : ''}">${a}</div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="row gap8"><span class="chip">Pain & recovery</span><span class="chip line">Full spectrum</span></div>
+        <h1 style="font-size:72px;margin-top:18px">CBD Relief Oil</h1>
+        <div class="row gap12" style="margin-top:14px;font-size:14px"><span class="stars" style="font-size:15px">★★★★★</span><b>4.8</b><span class="muted">412 reviews</span><span class="muted">·</span><span style="color:var(--forest);font-weight:600">96% would buy again</span></div>
+        <p class="muted" style="margin-top:20px;font-size:16.5px">A full-spectrum hemp leaf extract in cold-pressed hemp seed oil. Made for joint and muscle discomfort that keeps you up at night — slow-acting, steady and non-intoxicating.</p>
+        <div class="row gap12" style="margin-top:26px;align-items:baseline"><span class="serif" style="font-size:48px">₹1,499</span><s class="muted">₹1,799</s><span class="chip" style="background:#f3ece0;color:#7a5a1f">Save 17%</span></div>
+        <div style="margin-top:26px"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Size</div>
+          <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px">${[['10 ml', '250 mg', '₹599'], ['30 ml', '500 mg', '₹1,499', true], ['30 ml', '1000 mg', '₹2,399']].map(([a, b, c, on]) => `<div style="border:${on ? '2px solid var(--forest)' : '1px solid var(--line)'};background:#fff;border-radius:0;padding:14px 16px"><b>${a} · ${b}</b><div class="muted" style="font-size:13px;margin-top:2px">${c}</div></div>`).join('')}</div></div>
+        <div class="card" style="margin-top:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;border-color:var(--forest);background:var(--mint-2)"><span class="radio on"></span><div style="font-size:14.5px"><b>Subscribe & save 10%</b> — delivered every 30 days<br/><span class="muted" style="font-size:13px">Skip, pause or cancel from your account anytime</span></div><b style="margin-left:auto">₹1,349</b></div>
+        <div class="row gap12" style="margin-top:18px"><div class="row" style="height:56px;border:1px solid var(--line);border-radius:0;background:#fff;padding:0 8px;gap:18px"><span class="iconbtn" style="width:40px;height:40px;border:0">${ic('minus')}</span><b>1</b><span class="iconbtn" style="width:40px;height:40px;border:0">${ic('plus')}</span></div><a class="btn primary" style="flex:1;justify-content:center;height:56px">Add to cart · ₹1,349</a><span class="iconbtn" style="width:56px;height:56px">${ic('heart')}</span></div>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px">${[['flask', 'THC 0.08%', 'Batch UL-2611'], ['leaf', 'Leaf extract', 'Outside NDPS scope'], ['truck', 'Ships in 24 h', 'Plain packaging']].map(([i, a, b]) => `<div style="border:1px solid var(--line);border-radius:0;padding:14px;background:#fff">${ic(i, 'ico', 'color:var(--forest)')}<div style="font-weight:700;font-size:14px;margin-top:10px">${a}</div><div class="muted" style="font-size:12.5px">${b}</div></div>`).join('')}</div>
+        <div style="margin-top:26px;border-top:1px solid var(--line)">
+          ${[['How to use', true], ['What’s inside'], ['Lab report (COA)'], ['Legal status in India']].map(([t, open]) => `<div style="border-bottom:1px solid var(--line);padding:20px 0"><div class="row between" style="font-weight:700">${t}${ic(open ? 'minus' : 'plus', 'ico', 'width:18px;height:18px')}</div>${open ? `<p class="muted" style="font-size:14.5px;margin-top:10px">Start low: 5 drops under the tongue, hold for 60 seconds, once a day. Increase by 2 drops every three days until it works for you.</p>` : ''}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section style="background:var(--forest);color:#fff;padding:96px 0">
+  <div class="wrap grid" style="grid-template-columns:.9fr 1.1fr;gap:80px;align-items:center">
+    <div><div class="eyebrow" style="color:var(--mint)">Dosage guide</div><h2 style="margin-top:14px">Start low, go slow.<br/><em>Find your dose.</em></h2><p style="color:#c5d6cb;margin-top:18px;max-width:420px">CBD works differently for everyone. This ladder is how most first-timers find what works within two weeks.</p></div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:12px;align-items:end">
+      ${[['Days 1–3', '5 drops', '8 mg', 120], ['Days 4–6', '7 drops', '12 mg', 170], ['Days 7–9', '10 drops', '17 mg', 220, true], ['Day 10 +', '12 drops', '20 mg', 270]].map(([d, a, b, h, on]) => `<div style="height:${h}px;border-radius:0;padding:18px;display:flex;flex-direction:column;justify-content:space-between;${on ? 'background:#fff;color:var(--forest)' : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)'}"><span style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75">${d}</span><div><div class="serif" style="font-size:34px;line-height:1">${a}</div><div style="font-size:13px;opacity:.75;margin-top:4px">≈ ${b} CBD</div></div></div>`).join('')}
+    </div>
+  </div>
+</section>
+<section style="padding:96px 0">
+  <div class="wrap">
+    <div class="sechead"><div><div class="eyebrow">Lab report · Batch UL-2611</div><h2 style="margin-top:14px">What’s in the bottle.</h2></div><a class="link">Download full certificate (PDF) ${ic('doc', 'ico', 'width:16px;height:16px')}</a></div>
+    <div class="card" style="border-radius:0;overflow:hidden">
+      <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr;padding:18px 28px;background:var(--mint-2);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--forest)"><span>Compound</span><span>Per ml</span><span>Per bottle</span><span>Status</span></div>
+      ${[['CBD · cannabidiol', '16.6 mg', '498 mg', 'Within label'], ['CBG · cannabigerol', '0.9 mg', '27 mg', 'Within label'], ['CBN · cannabinol', '0.3 mg', '9 mg', 'Within label'], ['Δ9-THC', '0.08%', '—', 'Below 0.3% limit'], ['Heavy metals & pesticides', '—', '—', 'Not detected']].map((r) => `<div class="grid" style="grid-template-columns:1.4fr 1fr 1fr 1fr;padding:20px 28px;border-top:1px solid var(--line);font-size:15px"><b>${r[0]}</b><span>${r[1]}</span><span>${r[2]}</span><span style="color:var(--forest);font-weight:600" class="row gap8">${ic('check', 'ico', 'width:16px;height:16px')}${r[3]}</span></div>`).join('')}
+    </div>
+  </div>
+</section>
+${foot()}`;
+
+S.learn = () => `${nav('Hemp 101')}
+<section style="padding:56px 0 0">
+  <div class="wrap">
+    <div class="breadcrumb">Learn <span>/</span> <b>Hemp 101</b></div>
+    <div class="grid" style="grid-template-columns:1.2fr .8fr;gap:60px;margin-top:24px;align-items:end">
+      <div><span class="chip">${ic('doc', 'ico', 'width:14px;height:14px')} 6 min read · Reviewed by a pharmacologist</span><h1 style="margin-top:22px;font-size:84px">Hemp is not<br/>marijuana. <em style="color:var(--forest)">Here’s<br/>the difference.</em></h1></div>
+      <p class="muted" style="font-size:17px">Same species, different plant. One is bred for fibre, seed and CBD; the other for THC. Here is what that means for what you can buy, use and carry in India.</p>
+    </div>
+  </div>
+</section>
+<section style="padding:56px 0 110px">
+  <div class="wrap grid" style="grid-template-columns:250px 1fr;gap:70px">
+    <aside><div style="position:sticky;top:20px"><div class="eyebrow" style="margin-bottom:16px">On this page</div>
+      ${['One plant, two crops', 'Side by side', 'Myths, checked', 'How CBD works', 'Where to start'].map((t, i) => `<div style="padding:12px 0 12px 16px;border-left:2px solid ${i === 1 ? 'var(--forest)' : 'var(--line)'};font-size:14.5px;${i === 1 ? 'font-weight:700;color:var(--forest)' : 'color:var(--muted)'}">${t}</div>`).join('')}
+      <div class="card" style="margin-top:28px;padding:20px"><div class="row gap8" style="font-size:13px;font-weight:700">${ic('info', 'ico', 'width:16px;height:16px;color:var(--forest)')}Not legal advice</div><p class="muted" style="font-size:13px;margin-top:8px">General information, written for clarity. State rules can differ.</p></div></div></aside>
+    <article>
+      <h2 style="font-size:44px">Side by side</h2>
+      <p class="muted" style="font-size:17px;margin-top:12px;max-width:640px">Both come from <em>Cannabis sativa</em>. What separates them is chemistry, the part of the plant used — and the law.</p>
+      <div class="card" style="margin-top:30px;border-radius:0;overflow:hidden">
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+          <div style="padding:26px 28px"></div>
+          <div style="padding:26px 28px;background:var(--forest);color:#fff"><svg width="40" height="34" style="color:var(--mint)"><use href="#leaf"/></svg><h3 style="margin-top:10px">Hemp</h3><p style="font-size:13px;color:#c5d6cb">What we sell</p></div>
+          <div style="padding:26px 28px;background:var(--paper-2)"><svg width="40" height="34" style="color:#8a948e"><use href="#leaf"/></svg><h3 style="margin-top:10px">Marijuana</h3><p class="muted" style="font-size:13px">What people confuse it with</p></div>
+        </div>
+        ${[['THC content', 'Below 0.3%', 'Often 10–30%'], ['Gets you high?', 'No', 'Yes'], ['Main compound', 'CBD, CBG', 'THC'], ['Part used', 'Leaves, seeds, stalk', 'Flowering tops'], ['Under NDPS Act, 1985', 'Leaves & seeds excluded', 'Flowering tops prohibited'], ['Everyday uses', 'Wellness, food, textiles', 'Recreational']].map(([a, b, c]) => `<div class="grid" style="grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);font-size:15.5px"><div style="padding:20px 28px;font-weight:700">${a}</div><div style="padding:20px 28px;background:var(--mint-2);color:var(--forest);font-weight:600" class="row gap8">${ic('check', 'ico', 'width:16px;height:16px')}${b}</div><div style="padding:20px 28px" class="muted">${c}</div></div>`).join('')}
+      </div>
+      <h2 style="font-size:44px;margin-top:80px">Myths, checked</h2>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;margin-top:26px">
+        ${[['CBD will show up on a drug test.', 'Most tests look for THC. Our THC-free isolate range is the safest choice if you are tested.', 'Partly true'], ['You can overdose on CBD.', 'There are no recorded fatal CBD overdoses. Too much can cause drowsiness — start low.', 'False'], ['More CBD always works better.', 'Many people respond best to a moderate, consistent dose rather than a high one.', 'False'], ['Hemp seed oil and CBD oil are the same.', 'Seed oil contains almost no CBD. CBD comes from leaves and flowers of hemp.', 'False']].map(([m, f, v]) => `<div class="card" style="padding:26px;border-radius:0"><span class="chip" style="${v === 'False' ? 'background:#f6e6e3;color:var(--danger)' : 'background:#f3ece0;color:#7a5a1f'}">${v}</span><h3 style="font-size:26px;margin-top:16px">${m}</h3><p class="muted" style="font-size:14.5px;margin-top:10px">${f}</p></div>`).join('')}
+      </div>
+      <div style="margin-top:60px;border-radius:0;background:var(--forest);color:#fff;padding:44px;display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;position:relative;overflow:hidden">
+        
+        <div style="position:relative"><div class="eyebrow" style="color:var(--mint)">Where to start</div><h2 style="font-size:44px;margin-top:10px">Not sure which product is for you?</h2><p style="color:#c5d6cb;margin-top:8px">Four questions, one recommendation, a starting dose.</p></div>
+        <a class="btn light" style="position:relative">Take the 60-second quiz ${ic('arrow')}</a>
+      </div>
+    </article>
+  </div>
+</section>
+${foot()}`;
+
+S.legal = () => `${nav('Is it legal?')}
+<section style="padding:70px 0 0;text-align:center">
+  <div class="wrap">
+    <div class="eyebrow">Legal guide · updated Dec 2026</div>
+    <h1 style="font-size:96px;margin-top:20px">Is CBD legal <em style="color:var(--forest)">in India?</em></h1>
+    <p class="muted" style="font-size:19px;max-width:700px;margin:22px auto 0">Short answer: hemp-derived CBD with THC below 0.3%, made from leaves and seeds, can be sold and used by adults. Here is the long answer, in plain words.</p>
+    <div class="row gap12" style="justify-content:center;margin-top:30px"><span class="chip dark" style="height:40px;padding:0 18px">${ic('check', 'ico', 'width:15px;height:15px')} Leaves & seeds: allowed</span><span class="chip" style="height:40px;padding:0 18px;background:#f6e6e3;color:var(--danger)">${ic('x', 'ico', 'width:15px;height:15px')} Flowering tops: prohibited</span><span class="chip line" style="height:40px;padding:0 18px">${ic('user', 'ico', 'width:15px;height:15px')} 18+ only</span></div>
+  </div>
+</section>
+<section style="padding:90px 0 110px">
+  <div class="wrap">
+    <div class="eyebrow" style="text-align:center">How we got here</div>
+    <div style="position:relative;margin-top:40px">
+      <div style="position:absolute;left:0;right:0;top:32px;height:2px;background:var(--line)"></div>
+      <div style="position:absolute;left:0;width:82%;top:32px;height:2px;background:var(--forest)"></div>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:24px;position:relative">
+        ${[['1985', 'The NDPS Act', 'Defines “ganja” as the flowering or fruiting tops of cannabis — and explicitly leaves out the seeds and leaves.'], ['2018', 'Hemp cultivation begins', 'Uttarakhand becomes the first state to license industrial hemp farming, for varieties under 0.3% THC.'], ['2021', 'Hemp as food', 'FSSAI permits hemp seed, hemp seed oil and hemp seed flour as food ingredients, within set THC limits.'], ['Today', 'CBD as wellness', 'Leaf-extract CBD is sold as an Ayurvedic-licensed wellness product. We publish a lab report for every batch.']].map(([y, t, d], i) => `<div><span style="width:66px;height:66px;border-radius:50%;display:grid;place-items:center;${i < 4 ? 'background:var(--forest);color:#fff' : ''};font-family:var(--serif);font-size:20px;border:6px solid var(--paper)">${i + 1}</span><div class="serif" style="font-size:54px;margin-top:18px;line-height:1;color:var(--forest)">${y}</div><h3 style="margin-top:10px;font-size:26px">${t}</h3><p class="muted" style="font-size:14.5px;margin-top:8px">${d}</p></div>`).join('')}
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:18px;margin-top:90px">
+      <div class="card" style="padding:36px;border-radius:0"><span class="chip dark">${ic('check', 'ico', 'width:14px;height:14px')} You can</span>
+        ${['Buy and use hemp-derived CBD products as an adult', 'Eat hemp seed, hemp seed oil and hemp flour', 'Carry your products in their original, labelled packaging', 'Ask us for the lab report of any batch you bought'].map((t) => `<div class="row gap12" style="margin-top:18px;font-size:16px"><span class="check on">${ic('check', 'ico', 'width:13px;height:13px;stroke-width:3')}</span>${t}</div>`).join('')}</div>
+      <div class="card" style="padding:36px;border-radius:0;background:var(--paper-2)"><span class="chip" style="background:#f6e6e3;color:var(--danger)">${ic('x', 'ico', 'width:14px;height:14px')} You can’t</span>
+        ${['Buy or possess cannabis flowers (ganja) or charas', 'Sell or gift CBD products to anyone under 18', 'Drive after taking products you haven’t tried before', 'Resell our products without a licence'].map((t) => `<div class="row gap12" style="margin-top:18px;font-size:16px"><span class="check" style="border-color:var(--danger);color:var(--danger)">${ic('x', 'ico', 'width:13px;height:13px;stroke-width:3')}</span>${t}</div>`).join('')}</div>
+    </div>
+    <h2 style="margin-top:100px;text-align:center">Questions we get asked</h2>
+    <div style="max-width:860px;margin:36px auto 0;border-top:1px solid var(--line)">
+      ${[['Will CBD show up in a drug test?', 'Standard tests look for THC. Full-spectrum products contain trace THC, so choose our THC-free isolate range if you are regularly tested.', true], ['Can I travel with CBD within India?'], ['Do I need a prescription?'], ['Why is THC limited to 0.3%?']].map(([q, a, open]) => `<div style="border-bottom:1px solid var(--line);padding:24px 0"><div class="row between" style="font-size:18px;font-weight:600">${q}${ic(open ? 'minus' : 'plus')}</div>${open ? `<p class="muted" style="margin-top:12px;font-size:15.5px;max-width:720px">${a}</p>` : ''}</div>`).join('')}
+    </div>
+    <p class="muted" style="text-align:center;font-size:13px;margin-top:40px">This guide is general information, not legal advice. Rules can vary by state.</p>
+  </div>
+</section>
+${foot()}`;
+
+S.cart = () => `${nav('', 3)}
+<section style="padding:48px 0 110px">
+  <div class="wrap">
+    <h1 style="font-size:72px">Your cart <span class="muted" style="font-family:var(--sans);font-size:20px;font-weight:500">3 items</span></h1>
+    <div class="card" style="margin-top:26px;padding:16px 22px;border-radius:0;background:var(--mint-2);border-color:var(--mint)"><div class="row gap16" style="font-size:14.5px">${ic('truck', 'ico', 'color:var(--forest)')}<span>You’ve unlocked <b>free delivery</b> — and you’re ₹301 from a free CBD Chocolate square.</span><div style="flex:1;height:6px;border-radius:3px;background:#fff;margin-left:20px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:86%;background:var(--forest);border-radius:3px"></div></div></div></div>
+    <div class="grid" style="grid-template-columns:1fr 420px;gap:40px;margin-top:28px;align-items:start">
+      <div class="card" style="border-radius:0;padding:8px 28px">
+        ${[[P[0], 1, 'Subscribe & save · every 30 days', 1349], [P[1], 2, '', 898], [P[5], 1, '', 549]].map(([p, q, sub, t], i) => `<div class="row gap24" style="padding:24px 0;${i ? 'border-top:1px solid var(--line)' : ''}">
+          <div class="art ${p.bg}" style="width:130px;height:130px;border-radius:0">${ART[p.art](96)}</div>
+          <div style="flex:1"><div class="lab"><span>${p.cbd}</span><span class="thc">${p.thc}</span></div><div class="serif" style="font-size:28px;margin-top:8px">${p.name}</div><div class="muted" style="font-size:14px">${p.meta}</div>${sub ? `<div class="chip" style="margin-top:10px">${ic('refresh', 'ico', 'width:13px;height:13px')}${sub}</div>` : ''}</div>
+          <div class="row" style="height:46px;border:1px solid var(--line);border-radius:0;padding:0 6px;gap:14px"><span class="iconbtn" style="width:34px;height:34px;border:0">${ic('minus')}</span><b>${q}</b><span class="iconbtn" style="width:34px;height:34px;border:0">${ic('plus')}</span></div>
+          <div style="width:110px;text-align:right"><div class="price">${rs(t)}</div><div class="muted" style="font-size:13px;margin-top:6px;text-decoration:underline">Remove</div></div>
+        </div>`).join('')}
+      </div>
+      <div>
+        <div class="card" style="padding:28px;border-radius:0">
+          <h3>Order summary</h3>
+          ${[['Subtotal', '₹2,796'], ['Subscription saving', '− ₹150'], ['Delivery', 'Free'], ['GST (incl.)', '₹427']].map(([a, b]) => `<div class="row between" style="margin-top:16px;font-size:15px"><span class="muted">${a}</span><span>${b}</span></div>`).join('')}
+          <div class="input ph" style="margin-top:22px">Promo code<span style="margin-left:auto;color:var(--forest);font-weight:700">Apply</span></div>
+          <div class="divider" style="margin:22px 0"></div>
+          <div class="row between"><b style="font-size:17px">Total</b><span class="serif" style="font-size:40px">₹2,646</span></div>
+          <div class="row gap12" style="margin-top:20px;padding:16px;border-radius:0;background:var(--paper);font-size:13.5px;align-items:flex-start"><span class="check on" style="margin-top:2px">${ic('check', 'ico', 'width:13px;height:13px;stroke-width:3')}</span><span>I confirm I am <b>18 or older</b> and have read the <u>product safety notes</u>.</span></div>
+          <a class="btn primary block" style="margin-top:18px;height:58px">${ic('lock', 'ico', 'width:18px;height:18px')} Secure checkout</a>
+          <div class="row gap8" style="justify-content:center;margin-top:16px;font-size:12.5px" class="muted"><span class="muted">UPI · Cards · Netbanking · Cash on delivery</span></div>
+        </div>
+        <div class="card" style="padding:22px;border-radius:0;margin-top:14px" ><div class="row gap12">${ic('doc', 'ico', 'color:var(--forest)')}<div style="font-size:14px"><b>Lab reports included</b><br/><span class="muted">A QR on every pack links to its batch certificate.</span></div></div></div>
+      </div>
+    </div>
+    <h2 style="margin-top:90px;font-size:44px">Pairs well with</h2>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:18px;margin-top:26px">${[P[4], P[3], P[5], P[2]].map((p) => pcard(p, 230)).join('')}</div>
+  </div>
+</section>
+${foot()}`;
+
+S.checkout = () => `<div class="nav ed-min"><div class="wrap"><a class="logo"><i class="mark" style="width:56px;height:60px;background:var(--cream);"></i></a>
+  <div class="steps"><div class="s done"><b>${ic('check', 'ico', 'width:14px;height:14px;stroke-width:3')}</b>Cart</div><span class="bar done"></span><div class="s done"><b>${ic('check', 'ico', 'width:14px;height:14px;stroke-width:3')}</b>Address</div><span class="bar done"></span><div class="s on"><b>3</b>Payment</div><span class="bar"></span><div class="s"><b>4</b>Done</div></div>
+  <div class="row gap8 muted" style="font-size:13.5px">${ic('lock', 'ico', 'width:16px;height:16px')} Secure checkout</div></div></div>
+<section style="padding:48px 0 110px">
+  <div class="wrap grid" style="grid-template-columns:1fr 440px;gap:48px;align-items:start">
+    <div>
+      <div class="card" style="padding:22px 26px;border-radius:0"><div class="row between"><div class="row gap16">${ic('pin', 'ico', 'color:var(--forest)')}<div style="font-size:14.5px"><b>Deliver to Rajiv Kumar · Home</b><br/><span class="muted">402, Prestige Shantiniketan, Whitefield, Bengaluru 560066</span></div></div><a class="link" style="font-size:14px">Change</a></div></div>
+      <div class="card" style="padding:22px 26px;border-radius:0;margin-top:12px"><div class="row between"><div class="row gap16">${ic('truck', 'ico', 'color:var(--forest)')}<div style="font-size:14.5px"><b>Standard · arrives Thu, 10 Dec</b><br/><span class="muted">Plain, unbranded outer box</span></div></div><b style="color:var(--forest)">Free</b></div></div>
+      <h2 style="font-size:44px;margin-top:44px">Payment</h2>
+      <div style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="padding:24px 26px;border-radius:0;border:2px solid var(--forest)">
+          <div class="row gap16"><span class="radio on"></span><b style="font-size:16px">UPI</b><span class="muted" style="font-size:14px">Instant · most popular</span><div class="row gap8" style="margin-left:auto">${['GPay', 'PhonePe', 'Paytm'].map((u) => `<span class="chip line" style="height:28px">${u}</span>`).join('')}</div></div>
+          <div class="grid" style="grid-template-columns:1fr auto;gap:12px;margin-top:20px;padding-left:36px"><div class="input focus">rajiv.kumar@okaxis<span style="margin-left:auto;color:var(--forest)" class="row gap8">${ic('check', 'ico', 'width:16px;height:16px')} Verified</span></div><a class="btn primary" style="height:52px">Pay ₹2,646</a></div>
+        </div>
+        ${[['card', 'Credit or debit card', 'Visa, Mastercard, RuPay'], ['globe', 'Netbanking', 'All major banks'], ['cash', 'Cash on delivery', '₹49 handling fee']].map(([i, a, b]) => `<div class="card" style="padding:22px 26px;border-radius:0"><div class="row gap16"><span class="radio"></span>${ic(i, 'ico', 'color:var(--forest)')}<b style="font-size:16px">${a}</b><span class="muted" style="font-size:14px">${b}</span><span style="margin-left:auto">${ic('chev', 'ico', 'color:var(--muted)')}</span></div></div>`).join('')}
+      </div>
+      <div class="row gap12 muted" style="margin-top:24px;font-size:13px">${ic('shield', 'ico', 'width:18px;height:18px;color:var(--forest)')}Payments are encrypted and processed by a PCI-DSS certified gateway. We never store your card details.</div>
+    </div>
+    <div class="card" style="padding:28px;border-radius:0">
+      <h3>Order summary</h3>
+      ${[[P[0], '1 × 30 ml · subscription', 1349], [P[1], '2 × bar', 898], [P[5], '1 × bar', 549]].map(([p, d, t]) => `<div class="row gap16" style="margin-top:20px"><div class="art ${p.bg}" style="width:72px;height:72px;border-radius:0">${ART[p.art](56)}</div><div style="flex:1;font-size:14px"><b>${p.name}</b><br/><span class="muted">${d}</span></div><b>${rs(t)}</b></div>`).join('')}
+      <div class="divider" style="margin:24px 0"></div>
+      ${[['Subtotal', '₹2,796'], ['Subscription saving', '− ₹150'], ['Delivery', 'Free']].map(([a, b]) => `<div class="row between" style="margin-top:12px;font-size:15px"><span class="muted">${a}</span><span>${b}</span></div>`).join('')}
+      <div class="row between" style="margin-top:20px"><b style="font-size:17px">Total</b><span class="serif" style="font-size:40px">₹2,646</span></div>
+      <div class="row gap12" style="margin-top:20px;padding:16px;border-radius:0;background:var(--mint-2);font-size:13.5px">${ic('user', 'ico', 'color:var(--forest)')}<span>Age verified — <b>18+</b> confirmed at cart</span></div>
+    </div>
+  </div>
+</section>`;
+
+S.confirmed = () => `<div class="nav ed-min"><div class="wrap"><a class="logo"><i class="mark" style="width:56px;height:60px;background:var(--cream);"></i></a>
+  <div class="steps"><div class="s done"><b>${ic('check', 'ico', 'width:14px;height:14px;stroke-width:3')}</b>Cart</div><span class="bar done"></span><div class="s done"><b>${ic('check', 'ico', 'width:14px;height:14px;stroke-width:3')}</b>Address</div><span class="bar done"></span><div class="s done"><b>${ic('check', 'ico', 'width:14px;height:14px;stroke-width:3')}</b>Payment</div><span class="bar done"></span><div class="s on"><b>4</b>Done</div></div>
+  <div class="row gap8 muted" style="font-size:13.5px">Need help? <b style="color:var(--forest)">Chat with us</b></div></div></div>
+<section style="padding:70px 0 110px">
+  <div class="wrap grid" style="grid-template-columns:1fr 1fr;gap:60px;align-items:start">
+    <div>
+      <span style="width:84px;height:84px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center">${ic('check', 'ico', 'width:38px;height:38px;stroke-width:2.4')}</span>
+      <h1 style="margin-top:30px;font-size:80px">Thank you,<br/><em style="color:var(--forest)">Rajiv.</em></h1>
+      <p class="muted" style="font-size:18px;margin-top:18px;max-width:470px">Order <b style="color:var(--ink)">#UL-48213</b> is confirmed. A receipt and the lab reports for your batches are on their way to your inbox.</p>
+      <div class="card" style="margin-top:34px;padding:28px;border-radius:0">
+        <div class="row between"><h3>Tracking</h3><span class="chip">Arrives Thu, 10 Dec</span></div>
+        ${[['Order confirmed', 'Today, 9:41 pm', 'done'], ['Packed in plain box', 'Tomorrow', 'next'], ['Out for delivery', 'Thu, 10 Dec'], ['Delivered', '']].map(([t, d, s], i, arr) => `<div class="row gap16" style="align-items:flex-start;margin-top:20px;position:relative">
+          ${i < arr.length - 1 ? `<span style="position:absolute;left:11px;top:26px;bottom:-22px;width:2px;background:${s === 'done' ? 'var(--forest)' : 'var(--line)'}"></span>` : ''}
+          <span style="width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;${s === 'done' ? 'background:var(--forest);color:#fff' : s === 'next' ? 'border:2px solid var(--forest);background:#fff' : 'border:2px solid var(--line);background:#fff'}">${s === 'done' ? ic('check', 'ico', 'width:13px;height:13px;stroke-width:3') : ''}</span>
+          <div style="font-size:15px"><b>${t}</b><div class="muted" style="font-size:13.5px">${d}</div></div></div>`).join('')}
+      </div>
+    </div>
+    <div>
+      <div style="border-radius:0;background:var(--forest);color:#fff;padding:36px;position:relative;overflow:hidden">
+        
+        <div style="position:relative"><div class="eyebrow" style="color:var(--mint)">Your first two weeks</div><h2 style="font-size:46px;margin-top:12px">We’ll guide your dose.</h2><p style="color:#c5d6cb;margin-top:10px">Turn on reminders and we’ll nudge you up the dosage ladder — and ask how you’re sleeping.</p>
+          <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px">${[['Day 1', '5 drops'], ['Day 4', '7 drops'], ['Day 7', '10 drops']].map(([a, b]) => `<div style="border:1px solid rgba(255,255,255,.18);border-radius:0;padding:16px;background:rgba(255,255,255,.05)"><div style="font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.12em">${a}</div><div class="serif" style="font-size:28px;margin-top:6px">${b}</div></div>`).join('')}</div>
+          <a class="btn light" style="margin-top:26px">${ic('calendar', 'ico', 'width:18px;height:18px')} Turn on dose reminders</a></div>
+      </div>
+      <div class="card" style="margin-top:16px;padding:28px;border-radius:0">
+        <h3>In this order</h3>
+        ${[[P[0], 'Subscription · next refill 7 Jan'], [P[1], '2 bars'], [P[5], '1 bar']].map(([p, d]) => `<div class="row gap16" style="margin-top:18px"><div class="art ${p.bg}" style="width:64px;height:64px;border-radius:0">${ART[p.art](50)}</div><div style="flex:1;font-size:14px"><b>${p.name}</b><br/><span class="muted">${d}</span></div><span class="row gap8" style="font-size:13px;font-weight:700;color:var(--forest)">${ic('doc', 'ico', 'width:15px;height:15px')}COA</span></div>`).join('')}
+        <div class="row gap12" style="margin-top:26px"><a class="btn ghost" style="flex:1;justify-content:center">View order</a><a class="btn primary" style="flex:1;justify-content:center">Keep shopping</a></div>
+      </div>
+    </div>
+  </div>
+</section>`;
+
+S.signin = () => `<section style="display:grid;grid-template-columns:1fr 1fr;min-height:960px">
+  <div style="background:var(--forest);color:#fff;position:relative;overflow:hidden;padding:56px 64px;display:flex;flex-direction:column">
+    
+    <a class="logo" style="color:#fff;position:relative"><i class="mark" style="width:64px;height:68px;background:#fff;"></i></a>
+    <i class="mark" style="position:absolute;right:-90px;top:90px;width:520px;height:556px;background:rgba(207,217,212,.08)"></i>
+    <div style="position:relative;margin-top:auto">
+      <div class="row" style="gap:6px;align-items:end;margin-bottom:46px">${R('oil', 300)}${R('chocolate', 200)}</div>
+      <h2 style="font-size:58px">Welcome to hemp,<br/><em>explained honestly.</em></h2>
+      <div style="margin-top:28px;display:flex;flex-direction:column;gap:14px">${['Track orders and manage refills', 'Lab reports for everything you’ve bought', 'Your personal dosage log'].map((t) => `<div class="row gap12" style="font-size:15.5px;color:#d5e2da"><span style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center">${ic('check', 'ico', 'width:13px;height:13px;stroke-width:3')}</span>${t}</div>`).join('')}</div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;justify-content:center;padding:0 120px">
+    <div class="row gap8" style="background:var(--paper-2);border-radius:0;padding:5px;width:max-content"><span class="chip dark" style="height:40px;padding:0 22px;font-size:14px">Sign in</span><span class="chip" style="height:40px;padding:0 22px;font-size:14px;background:transparent;color:var(--muted)">Create account</span></div>
+    <h1 style="font-size:64px;margin-top:34px">Good to see<br/>you again.</h1>
+    <p class="muted" style="margin-top:12px">Sign in with your phone — we’ll text you a one-time code.</p>
+    <a class="btn block" style="margin-top:34px;height:56px;background:#fff;border:1px solid var(--line);color:var(--ink)">${G} Continue with Google</a>
+    <div class="row gap16 muted" style="margin:24px 0;font-size:13px"><span class="divider" style="flex:1"></span>or<span class="divider" style="flex:1"></span></div>
+    <div class="field"><label>Mobile number</label><div class="input focus"><b>+91</b><span style="width:1px;height:22px;background:var(--line)"></span>98450 21734</div></div>
+    <div class="field" style="margin-top:20px"><label>Enter the 6-digit code <span class="muted" style="font-weight:500">· sent just now</span></label>
+      <div class="grid" style="grid-template-columns:repeat(6,1fr);gap:10px">${['4', '8', '2', '6', '', ''].map((d, i) => `<div class="input ${i === 4 ? 'focus' : ''}" style="justify-content:center;font-size:24px;font-weight:700;height:62px">${d}</div>`).join('')}</div>
+      <div class="row between" style="font-size:13px;margin-top:4px"><span class="muted">Didn’t get it? Resend in 0:24</span><span style="color:var(--forest);font-weight:600">Use email instead</span></div></div>
+    <div class="row gap12" style="margin-top:26px;padding:16px 18px;border-radius:0;background:var(--mint-2);font-size:14px;align-items:flex-start"><span class="check on" style="margin-top:1px">${ic('check', 'ico', 'width:13px;height:13px;stroke-width:3')}</span><span>I’m 18 or older and agree to the <u>Terms</u> and <u>Privacy policy</u>.</span></div>
+    <a class="btn primary block" style="margin-top:20px;height:58px">Verify & sign in</a>
+  </div>
+</section>`;
+
+S.account = () => `${nav('', 0)}
+<section style="padding:48px 0 110px">
+  <div class="wrap grid" style="grid-template-columns:280px 1fr;gap:48px;align-items:start">
+    <aside class="card" style="padding:26px;border-radius:0">
+      <div class="row gap12"><span style="width:56px;height:56px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:26px">R</span><div><b style="font-size:16px">Rajiv Kumar</b><div class="muted" style="font-size:13px">Member since 2025</div></div></div>
+      <div style="margin-top:24px;display:flex;flex-direction:column;gap:4px">${[['box', 'Orders', true], ['refresh', 'Subscriptions'], ['doc', 'Lab reports'], ['calendar', 'Dosage log'], ['heart', 'Saved'], ['pin', 'Addresses'], ['user', 'Profile']].map(([i, t, on]) => `<div class="row gap12" style="padding:12px 14px;border-radius:0;font-size:15px;${on ? 'background:var(--mint-2);color:var(--forest);font-weight:700' : ''}">${ic(i, 'ico', 'width:18px;height:18px')}${t}</div>`).join('')}</div>
+      <div class="divider" style="margin:18px 0"></div><div class="row gap12 muted" style="padding:0 14px;font-size:15px">Sign out</div>
+    </aside>
+    <div>
+      <h1 style="font-size:64px">Hello, <em style="color:var(--forest)">Rajiv.</em></h1>
+      <div class="grid" style="grid-template-columns:1.3fr 1fr 1fr;gap:16px;margin-top:28px">
+        <div style="border-radius:0;background:var(--forest);color:#fff;padding:26px;position:relative;overflow:hidden"><div style="position:relative"><div class="eyebrow" style="color:var(--mint)">Next refill</div><div class="serif" style="font-size:40px;margin-top:10px">7 Jan</div><p style="font-size:14px;color:#c5d6cb">CBD Relief Oil · 30 ml · ₹1,349</p><div class="row gap8" style="margin-top:18px"><a class="btn light" style="height:42px;font-size:14px">Skip</a><a class="btn" style="height:42px;font-size:14px;border-color:rgba(255,255,255,.4);color:#fff">Change date</a></div></div></div>
+        <div class="card" style="padding:26px;border-radius:0"><div class="eyebrow">Dosage log</div><div class="serif" style="font-size:40px;margin-top:10px">10 drops</div><p class="muted" style="font-size:14px">Day 8 · sleep rated 4/5</p><div class="row" style="gap:5px;align-items:end;height:44px;margin-top:14px">${[14, 18, 20, 26, 24, 32, 36, 40].map((h, i) => `<span style="flex:1;height:${h}px;border-radius:4px;background:${i === 7 ? 'var(--forest)' : 'var(--mint)'}"></span>`).join('')}</div></div>
+        <div class="card" style="padding:26px;border-radius:0"><div class="eyebrow">Ullu points</div><div class="serif" style="font-size:40px;margin-top:10px">1,260</div><p class="muted" style="font-size:14px">= ₹126 off your next order</p><div style="height:6px;border-radius:3px;background:var(--mint-2);margin-top:26px"><div style="width:63%;height:100%;border-radius:3px;background:var(--forest)"></div></div><p class="muted" style="font-size:12.5px;margin-top:8px">740 points to Gold</p></div>
+      </div>
+      <div class="row between" style="margin-top:46px"><h2 style="font-size:40px">Orders</h2><div class="row gap8">${['All', 'In transit', 'Delivered', 'Returns'].map((c, i) => `<span class="chip ${i === 0 ? 'dark' : 'line'}" style="height:36px;padding:0 16px">${c}</span>`).join('')}</div></div>
+      <div class="card" style="margin-top:18px;border-radius:0;padding:4px 26px">
+        ${[['#UL-48213', 'Placed 7 Dec', 'In transit', [P[0], P[1], P[5]], '₹2,646'], ['#UL-46108', 'Placed 8 Nov', 'Delivered', [P[0]], '₹1,349'], ['#UL-43377', 'Placed 9 Oct', 'Delivered', [P[0], P[3]], '₹2,698']].map(([id, d, st, ps, t], i) => `<div class="row gap24" style="padding:22px 0;${i ? 'border-top:1px solid var(--line)' : ''}">
+          <div style="width:150px"><b>${id}</b><div class="muted" style="font-size:13px">${d}</div></div>
+          <div class="row" style="gap:8px;flex:1">${ps.map((p) => `<div class="art ${p.bg}" style="width:60px;height:60px;border-radius:0">${ART[p.art](46)}</div>`).join('')}</div>
+          <span class="chip" style="${st === 'In transit' ? 'background:#f3ece0;color:#7a5a1f' : ''}">${st}</span>
+          <b style="width:90px;text-align:right">${t}</b>
+          <div class="row gap8">${st === 'Delivered' ? `<a class="btn ghost" style="height:42px;font-size:14px">${ic('refresh', 'ico', 'width:16px;height:16px')}Reorder</a>` : `<a class="btn primary" style="height:42px;font-size:14px">Track</a>`}<span class="iconbtn" style="width:42px;height:42px">${ic('doc', 'ico', 'width:16px;height:16px')}</span></div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+</section>
+${foot()}`;
+
+S.about = () => `${nav('Our story')}
+<section style="padding:80px 0 0">
+  <div class="wrap grid" style="grid-template-columns:1fr 1fr;gap:70px;align-items:end">
+    <div><div class="eyebrow">Our story</div><h1 style="margin-top:20px;font-size:92px">Born in the<br/><em style="color:var(--forest)">Himalayas.</em></h1></div>
+    <p style="font-size:19px" class="muted">We grew up watching hemp used in everyday life in the hills — in food, rope, medicine and Ayurveda. Then we watched the rest of the country confuse it with a drug. Premium Ullu exists to close that gap.</p>
+  </div>
+  <div class="wrap" style="margin-top:56px">
+    <div style="height:440px;border-radius:0;background:var(--forest);position:relative;overflow:hidden">
+      <svg width="100%" height="100%" style="position:absolute;inset:0" viewBox="0 0 1240 440" preserveAspectRatio="none">
+        <path d="M0 300 L120 210 L210 260 L330 140 L430 230 L540 120 L660 240 L760 170 L880 250 L1000 130 L1120 220 L1240 170 L1240 440 L0 440Z" fill="#0b2c1b"/>
+        <path d="M330 140 L360 168 L345 165 L330 180 L315 162 L300 168Z M540 120 L572 152 L556 148 L540 165 L524 148 L508 152Z M1000 130 L1030 160 L1015 156 L1000 172 L985 156 L970 160Z" fill="#cfd9d4" opacity=".7"/>
+        <path d="M0 360 L160 300 L300 350 L470 280 L640 340 L800 290 L980 350 L1120 300 L1240 330 L1240 440 L0 440Z" fill="#082215"/>
+      </svg>
+      
+      <div style="position:absolute;left:56px;bottom:48px;color:#fff"><div class="eyebrow" style="color:var(--mint)">Sourced from</div><div class="serif" style="font-size:44px">Uttarakhand & Himachal</div></div>
+      <div class="row gap16" style="position:absolute;right:56px;bottom:48px">${[['120+', 'partner farmers'], ['0.3%', 'THC ceiling'], ['100%', 'batches tested']].map(([a, b]) => `<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:0;padding:18px 22px;color:#fff"><div class="serif" style="font-size:40px;line-height:1">${a}</div><div style="font-size:13px;color:#c5d6cb;margin-top:6px">${b}</div></div>`).join('')}</div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="sechead"><div><div class="eyebrow">From farm to you</div><h2 style="margin-top:14px">Four hands, one<br/>traceable batch.</h2></div><p>Every pack carries a QR code that walks you back through each of these steps for your exact batch.</p></div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:18px">
+      ${[['sprout', 'Farmers', 'Licensed growers in the hills cultivate low-THC hemp varieties.'], ['flask', 'Extraction', 'Leaves are cold-extracted — never the flowering tops.'], ['doc', 'Independent lab', 'Every batch is tested for cannabinoids, metals and pesticides.'], ['box', 'You', 'Packed plain, shipped pan-India, with its certificate attached.']].map(([i, t, d], k) => `<div class="card" style="padding:28px;border-radius:0;position:relative"><span class="serif" style="position:absolute;right:24px;top:18px;font-size:44px;color:var(--line)">0${k + 1}</span><span class="iconbtn" style="width:54px;height:54px;background:var(--mint-2);border:0">${ic(i, 'ico', 'width:24px;height:24px')}</span><h3 style="margin-top:40px">${t}</h3><p class="muted" style="font-size:14.5px;margin-top:8px">${d}</p></div>`).join('')}
+    </div>
+  </div>
+</section>
+<section style="background:var(--paper-2);padding:110px 0">
+  <div class="wrap grid" style="grid-template-columns:1fr 1fr;gap:80px;align-items:center">
+    <blockquote class="serif" style="font-size:50px;line-height:1.12">“The versatility, sustainability and health benefits of hemp constantly amaze us. We want to make them <em style="color:var(--forest)">available, accessible and affordable</em> to a billion people in India.”</blockquote>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px">${[['Honest', 'Label every milligram, publish every report.'], ['Essential', 'Products for daily life, not novelty.'], ['Accessible', 'Priced for students, not just clinics.'], ['Rooted', 'Grown and made in the Himalayas.']].map(([a, b]) => `<div class="card" style="padding:26px;border-radius:0"><svg width="30" height="26" style="color:var(--forest)"><use href="#leaf"/></svg><h3 style="margin-top:14px;font-size:28px">${a}</h3><p class="muted" style="font-size:14.5px;margin-top:6px">${b}</p></div>`).join('')}</div>
+  </div>
+</section>
+${foot()}`;
+
+S.agegate = () => `<div style="position:relative;height:1000px;overflow:hidden">${S.home()}
+  <div style="position:absolute;inset:0;background:rgba(9,26,17,.55);backdrop-filter:blur(6px)"></div>
+  <div style="position:absolute;left:50%;top:180px;transform:translateX(-50%);width:620px;background:var(--paper);border-radius:0;overflow:hidden;box-shadow:0 40px 80px -20px rgba(0,0,0,.5)">
+    <div style="background:var(--forest);height:170px;position:relative;overflow:hidden;display:grid;place-items:center"><i class="mark" style="width:90px;height:96px;background:#fff;position:relative"></i></div>
+    <div style="padding:40px 48px 44px;text-align:center">
+      <div class="eyebrow">Before you come in</div>
+      <h2 style="font-size:50px;margin-top:12px">Are you 18 or older?</h2>
+      <p class="muted" style="margin-top:12px;font-size:16px">Our products are legal hemp-derived wellness products, sold to adults only. We’ll remember your answer on this device.</p>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:30px"><a class="btn ghost" style="justify-content:center;height:58px">No, I’m under 18</a><a class="btn primary" style="justify-content:center;height:58px">Yes, I’m 18+</a></div>
+      <p class="muted" style="font-size:12.5px;margin-top:22px">By entering you agree to our Terms. Not intended to diagnose, treat or cure any condition.</p>
+    </div>
+  </div>
+</div>`;
+
+S.empty = () => `${nav('', 0)}
+<section style="padding:120px 0 140px;text-align:center">
+  <div class="wrap">
+    <div style="width:220px;height:220px;border-radius:50%;background:var(--mint);margin:0 auto;display:grid;place-items:center;position:relative"><i class="mark" style="width:112px;height:120px;background:var(--forest)"></i><span style="position:absolute;right:8px;bottom:18px;width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--forest);box-shadow:0 10px 20px rgba(0,0,0,.08)">${ic('bag', 'ico', 'width:28px;height:28px')}</span></div>
+    <h1 style="font-size:72px;margin-top:40px">Your cart is <em style="color:var(--forest)">empty.</em></h1>
+    <p class="muted" style="font-size:18px;max-width:520px;margin:16px auto 0">Not sure where to begin? Most first-timers start with a gentle edible or a low-strength oil.</p>
+    <div class="row gap12" style="justify-content:center;margin-top:32px"><a class="btn primary">Take the 60-second quiz ${ic('arrow')}</a><a class="btn ghost">Browse bestsellers</a></div>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:18px;margin-top:90px;text-align:left">${[P[1], P[4], P[3]].map((p) => pcard(p, 240)).join('')}</div>
+  </div>
+</section>
+${foot()}`;
+
+// ---------- cover: browser mockup composite for the work card ----------
+const browser = (inner, w, h, url = 'premiumullu.in') => `<div style="width:${w}px;height:${h}px;border-radius:0;overflow:hidden;background:#fff;box-shadow:0 50px 80px -30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.08)">
+  <div style="height:38px;background:#ecebe6;display:flex;align-items:center;gap:7px;padding:0 14px">${['#ff5f57', '#febc2e', '#28c840'].map((c) => `<i style="width:11px;height:11px;border-radius:50%;background:${c};display:inline-block"></i>`).join('')}<div style="margin-left:18px;flex:1;height:22px;border-radius:0;background:#fff;font-size:11px;color:#777;display:flex;align-items:center;padding:0 10px">${ic('lock', 'ico', 'width:11px;height:11px')}&nbsp;${url}</div></div>
+  <div style="height:${h - 38}px;overflow:hidden;position:relative"><div style="transform:scale(${w / 1440});transform-origin:top left;width:1440px;background:var(--paper)">${inner}</div></div></div>`;
+
+S.cover = () => `<div style="width:1440px;height:900px;position:relative;background:transparent">
+  <div style="position:absolute;left:40px;top:150px;transform:rotate(-4deg)">${browser(S.product(), 720, 560)}</div>
+  <div style="position:absolute;right:40px;top:150px;transform:rotate(4deg)">${browser(S.learn(), 720, 560)}</div>
+  <div style="position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:2">${browser(S.home(), 900, 700)}</div>
+</div>`;
+
+// ---------- mount ----------
+const q = new URLSearchParams(location.search).get('s') || 'home';
+const root = document.getElementById('root');
+if (q === 'cover') { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; }
+root.innerHTML = `<div class="screen on ed" ${q === 'cover' ? 'style="background:transparent"' : ''}>${S[q]()}</div>`;
+document.title = 'ullu:' + q;
+</script>
+</body>
+</html>

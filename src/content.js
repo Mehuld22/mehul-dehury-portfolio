@@ -90,6 +90,16 @@ export const work = {
       tint: '#c0793a',
       tags: ['e-commerce', 'mobile app'],
     },
+    {
+      slug: 'premium-ullu',
+      title: 'premium ullu',
+      description: 'Premium Ullu is a hemp and CBD brand and online store that explains the science, the dosage and the law before it asks for a sale.',
+      href: 'https://www.figma.com/design/Pd9zv6wajGXdsIoDtqV8Oo/Premium-Ullu?node-id=0-1&t=Wl1giNBSHBxrlBzi-1',
+      kind: 'laptop',
+      images: ['ullu-cover.png'],
+      tint: '#8fbf9f',
+      tags: ['branding', 'e-commerce'],
+    },
   ],
 }
 

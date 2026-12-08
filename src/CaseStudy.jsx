@@ -138,6 +138,18 @@ function CaseHero({ study, index, total }) {
           </motion.p>
         </div>
 
+        {study.cover ? (
+          <motion.div className="relative mx-auto w-full max-w-[680px] md:-mr-10" style={{ y: phonesY }}>
+            <motion.img
+              src={img(study.cover)}
+              alt={`${study.title} website screens`}
+              className="w-full drop-shadow-[0_40px_50px_rgba(0,0,0,0.6)]"
+              initial={{ opacity: 0, y: 120, scale: 0.96 }}
+              animate={ready ? { opacity: 1, y: 0, scale: 1 } : {}}
+              transition={{ duration: 1.3, ease: EASE_OUT, delay: 0.5 }}
+            />
+          </motion.div>
+        ) : (
         <motion.div className="relative mx-auto aspect-[1/0.95] w-full max-w-[620px]" style={{ y: phonesY }}>
           {study.hero.map((src, i) => (
             <motion.img
@@ -152,6 +164,7 @@ function CaseHero({ study, index, total }) {
             />
           ))}
         </motion.div>
+        )}
       </div>
 
       <motion.dl
@@ -177,14 +190,14 @@ function CaseHero({ study, index, total }) {
 
 /* ============================== overview & problem ============================== */
 
-function Overview({ study }) {
+function Overview({ study, n }) {
   const o = study.overview
   return (
-    <Section index="01" label="overview">
+    <Section index={n} label="overview">
       <div className="mt-8 grid gap-10 md:grid-cols-[1fr_1fr] md:gap-16">
         <ScrollWords
           text={o.heading}
-          highlight={['middleman']}
+          highlight={o.highlight ?? ['middleman']}
           className="font-display text-[clamp(2.2rem,4.6vw,4rem)] leading-[1.05]"
         />
         <div className="space-y-6 md:pt-3">
@@ -199,10 +212,10 @@ function Overview({ study }) {
   )
 }
 
-function Problem({ study }) {
+function Problem({ study, n }) {
   const p = study.problem
   return (
-    <Section index="02" label="the problem" heading={p.heading} sub={p.sub} className="bg-ink-2">
+    <Section index={n} label="the problem" heading={p.heading} sub={p.sub} className="bg-ink-2">
       <motion.ol
         className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         initial="hidden"
@@ -236,10 +249,10 @@ function Problem({ study }) {
   )
 }
 
-function Goals({ study }) {
+function Goals({ study, n }) {
   const g = study.goals
   return (
-    <Section index="03" label="goals" heading={g.heading}>
+    <Section index={n} label="goals" heading={g.heading}>
       <ul className="mt-14 grid gap-4 md:grid-cols-6">
         {g.items.map((item, i) => (
           <li key={item.title} className={clsx(i < 2 ? 'md:col-span-3' : 'md:col-span-2')}>
@@ -261,10 +274,10 @@ function Goals({ study }) {
 
 /* ============================== research ============================== */
 
-function Method({ study }) {
+function Method({ study, n }) {
   const m = study.method
   return (
-    <Section index="04" label="research" heading={m.heading} className="bg-ink-2">
+    <Section index={n} label="research" heading={m.heading} className="bg-ink-2">
       <div className="mt-14 grid gap-12 md:grid-cols-[1fr_1.1fr] md:gap-20">
         <div>
           <FadeUp>
@@ -298,10 +311,10 @@ function Method({ study }) {
   )
 }
 
-function Stakeholders({ study }) {
+function Stakeholders({ study, n }) {
   const s = study.stakeholders
   return (
-    <Section index="05" label="stakeholders" heading={s.heading} sub={s.sub}>
+    <Section index={n} label="stakeholders" heading={s.heading} sub={s.sub}>
       <ul className="mt-14 border-b border-white/10">
         {s.groups.map((g, i) => (
           <motion.li
@@ -328,8 +341,9 @@ function Stakeholders({ study }) {
 }
 
 const DONUT_TONES = ['#c0793a', '#e9b77c', '#7d4a2a', '#4a2c1c']
+const tonesOf = (study) => study.tones ?? DONUT_TONES
 
-function Donut({ chart, delay }) {
+function Donut({ chart, delay, tones = DONUT_TONES }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, amount: 0.5 })
   const lead = chart.data[0]
@@ -351,7 +365,7 @@ function Donut({ chart, delay }) {
                 r="46"
                 fill="none"
                 pathLength="100"
-                stroke={DONUT_TONES[i]}
+                stroke={tones[i]}
                 strokeWidth="16"
                 strokeDashoffset={-start}
                 initial={{ strokeDasharray: '0 100' }}
@@ -371,7 +385,7 @@ function Donut({ chart, delay }) {
       <ul className="mt-auto space-y-2 text-sm">
         {chart.data.map((d, i) => (
           <li key={d.label} className="flex items-center gap-3">
-            <span className="size-2.5 shrink-0 rounded-full" style={{ background: DONUT_TONES[i] }} />
+            <span className="size-2.5 shrink-0 rounded-full" style={{ background: tones[i] }} />
             <span className="flex-1 text-white/75">{d.label}</span>
             <span className="tabular-nums text-white">{d.value}%</span>
           </li>
@@ -381,14 +395,14 @@ function Donut({ chart, delay }) {
   )
 }
 
-function Survey({ study }) {
+function Survey({ study, n }) {
   const s = study.survey
   return (
-    <Section index="06" label="survey results" heading={s.heading} sub={s.sub} className="bg-ink-2">
+    <Section index={n} label="survey results" heading={s.heading} sub={s.sub} className="bg-ink-2">
       <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {s.charts.map((c, i) => (
           <FadeUp key={c.title} delay={(i % 3) * 0.1} amount={0.2} className="h-full">
-            <Donut chart={c} delay={(i % 3) * 0.1} />
+            <Donut chart={c} delay={(i % 3) * 0.1} tones={tonesOf(study)} />
           </FadeUp>
         ))}
       </div>
@@ -396,10 +410,10 @@ function Survey({ study }) {
   )
 }
 
-function Insights({ study }) {
+function Insights({ study, n }) {
   const s = study.insights
   return (
-    <Section index="07" label="insights" heading={s.heading} sub={s.sub}>
+    <Section index={n} label="insights" heading={s.heading} sub={s.sub}>
       <div className="mt-14 hidden grid-cols-[150px_1fr_1fr_1fr] gap-8 border-b border-white/10 pb-4 text-[11px] uppercase tracking-[0.25em] text-white/50 md:grid">
         <span>signal</span>
         <span>finding</span>
@@ -435,15 +449,15 @@ function Insights({ study }) {
   )
 }
 
-function Archetypes({ study }) {
+function Archetypes({ study, n }) {
   const a = study.archetypes
   return (
-    <Section index="08" label="archetypes" heading={a.heading} sub={a.sub} className="bg-ink-2">
+    <Section index={n} label="archetypes" heading={a.heading} sub={a.sub} className="bg-ink-2">
       <div className="mt-14 grid gap-4 md:grid-cols-3">
         {a.items.map((p, i) => (
           <FadeUp key={p.name} delay={i * 0.12} className="h-full">
             <TiltCard className="flex h-full flex-col rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-8">
-              <span className="font-display text-6xl leading-none tabular-nums" style={{ color: DONUT_TONES[i] }}>
+              <span className="font-display text-6xl leading-none tabular-nums" style={{ color: tonesOf(study)[i] }}>
                 {String(i + 1).padStart(2, '0')}
               </span>
               <h3 className="mt-8 font-display text-3xl">{p.name}</h3>
@@ -452,7 +466,7 @@ function Archetypes({ study }) {
                 {[
                   ['goal', p.goal],
                   ['friction', p.friction],
-                  ['how the app answers', p.answer],
+                  [a.answerLabel ?? 'how the app answers', p.answer],
                 ].map(([k, v]) => (
                   <div key={k}>
                     <dt className="text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
@@ -470,13 +484,13 @@ function Archetypes({ study }) {
   )
 }
 
-function WhyApp({ study }) {
+function WhyApp({ study, n }) {
   const w = study.whyApp
   return (
     <section className="overflow-hidden py-24 md:py-36">
       <div className="px-5 md:px-8">
         <div className="mx-auto max-w-6xl">
-          <Eyebrow index="09">the platform</Eyebrow>
+          <Eyebrow index={n}>{w.label ?? 'the platform'}</Eyebrow>
         </div>
       </div>
       <VelocityMarquee baseVelocity={-2.5} className="mt-10">
@@ -493,7 +507,7 @@ function WhyApp({ study }) {
         <div className="mx-auto mt-12 max-w-6xl">
           <ScrollWords
             text={w.body}
-            highlight={['mobile', 'app']}
+            highlight={w.highlight ?? ['mobile', 'app']}
             className="max-w-4xl font-display text-[clamp(1.6rem,3.2vw,2.8rem)] leading-[1.2]"
           />
         </div>
@@ -504,7 +518,7 @@ function WhyApp({ study }) {
 
 /* ============================== design ============================== */
 
-function Flow({ study }) {
+function Flow({ study, n }) {
   const f = study.flow
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.7', 'end 0.6'] })
@@ -513,7 +527,7 @@ function Flow({ study }) {
     <section className="bg-ink-2 px-5 py-24 md:px-8 md:py-36">
       <div className="mx-auto grid max-w-6xl gap-14 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
         <div className="md:sticky md:top-32 md:self-start">
-          <Eyebrow index="10">the flow</Eyebrow>
+          <Eyebrow index={n}>the flow</Eyebrow>
           <RevealWords text={f.heading} className="mt-6 font-display text-[clamp(2.4rem,5.4vw,4.8rem)] leading-[1]" />
           <FadeUp delay={0.2}>
             <p className="mt-6 max-w-sm text-white/75">{f.sub}</p>
@@ -551,10 +565,10 @@ function Flow({ study }) {
   )
 }
 
-function System({ study }) {
+function System({ study, n }) {
   const s = study.system
   return (
-    <Section index="11" label="design system" heading={s.heading} sub={s.sub}>
+    <Section index={n} label="design system" heading={s.heading} sub={s.sub}>
       <div className="mt-14 grid gap-4 lg:grid-cols-2">
         <FadeUp className="h-full">
           <div className="h-full rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-10">
@@ -585,7 +599,7 @@ function System({ study }) {
                 </motion.span>
               ))}
             </div>
-            <div className="mt-6 grid grid-cols-3 gap-2" style={{ fontFamily: s.font.family }}>
+            <div className="mt-6 grid grid-cols-3 gap-2" style={{ fontFamily: s.font.bodyFamily ?? s.font.family }}>
               {s.weights.map((w, i) => (
                 <span key={w.label} className="rounded-xl px-3 py-3 text-center text-sm text-white" style={{ background: study.brand, fontWeight: w.weight }}>
                   {w.label}
@@ -635,10 +649,11 @@ function System({ study }) {
   )
 }
 
-function Screens({ study }) {
+function Screens({ study, n }) {
   const s = study.screens
+  if (study.device === 'desktop') return <DesktopScreens study={study} n={n} />
   return (
-    <Section index="12" label="final designs" heading={s.heading} sub={s.sub} className="bg-ink-2">
+    <Section index={n} label="final designs" heading={s.heading} sub={s.sub} className="bg-ink-2">
       <div className="mt-16 grid gap-14 md:grid-cols-3 md:gap-6">
         {s.items.map((item, i) => (
           <FadeUp key={item.image} delay={i * 0.12} amount={0.2}>
@@ -669,14 +684,150 @@ function Screens({ study }) {
   )
 }
 
-function Reflection({ study }) {
+/** Desktop screens: a browser window per page; the full-length page scrolls inside it on hover. */
+function BrowserShot({ study, item, tall }) {
+  return (
+    <figure className="group">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+        <div className="flex h-9 items-center gap-1.5 border-b border-white/10 px-4">
+          {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
+            <span key={c} className="size-2.5 rounded-full" style={{ background: c }} />
+          ))}
+          <span className="ml-4 h-5 flex-1 rounded-md bg-white/5 px-3 text-[11px] leading-5 text-white/40">{study.domain}{item.path ?? ''}</span>
+        </div>
+        <div className={clsx('relative overflow-hidden', tall ? 'aspect-[16/10]' : 'aspect-[16/11]')}>
+          <img
+            src={img(item.image)}
+            alt={`${study.title} — ${item.title} page`}
+            loading="lazy"
+            className="scroll-shot absolute inset-x-0 top-0 w-full"
+            style={{ transitionDuration: item.scroll ? `${item.scroll}s` : '4s' }}
+            onLoad={(e) => {
+              const el = e.currentTarget
+              el.parentElement.style.setProperty('--frame', `${el.parentElement.clientHeight}px`)
+            }}
+          />
+        </div>
+      </div>
+      <figcaption className="mt-5 flex flex-col gap-1 md:flex-row md:items-baseline md:gap-4">
+        <h3 className="shrink-0 font-display text-2xl">{item.title}</h3>
+        <p className="leading-relaxed text-white/65">{item.body}</p>
+      </figcaption>
+    </figure>
+  )
+}
+
+function DesktopScreens({ study, n }) {
+  const s = study.screens
+  const [lead, ...rest] = s.items
+  return (
+    <Section index={n} label="final designs" heading={s.heading} sub={s.sub} className="bg-ink-2">
+      <FadeUp className="mt-16" amount={0.15}>
+        <BrowserShot study={study} item={lead} tall />
+      </FadeUp>
+      <p className="mt-10 text-xs uppercase tracking-[0.3em] text-white/45">hover a page to scroll it</p>
+      <div className="mt-6 grid gap-x-6 gap-y-14 md:grid-cols-2">
+        {rest.map((item, i) => (
+          <FadeUp key={item.image} delay={(i % 2) * 0.1} amount={0.15}>
+            <BrowserShot study={study} item={item} />
+          </FadeUp>
+        ))}
+      </div>
+      {s.supporting && (
+        <>
+          <h3 className="mt-24 font-display text-3xl md:text-4xl">{s.supporting.heading}</h3>
+          <p className="mt-3 max-w-xl text-white/65">{s.supporting.sub}</p>
+          <div className="mt-10 grid gap-x-6 gap-y-14 md:grid-cols-2">
+            {s.supporting.items.map((item, i) => (
+              <FadeUp key={item.image} delay={(i % 2) * 0.1} amount={0.15}>
+                <BrowserShot study={study} item={item} />
+              </FadeUp>
+            ))}
+          </div>
+        </>
+      )}
+    </Section>
+  )
+}
+
+/** Secondary research laid out as a timeline (e.g. the legal landscape). */
+function Landscape({ study, n }) {
+  const l = study.landscape
+  return (
+    <Section index={n} label={l.label} heading={l.heading} sub={l.sub} className="bg-ink-2">
+      <ol className="relative mt-16 grid gap-10 md:grid-cols-4 md:gap-6">
+        <span aria-hidden className="absolute left-0 right-0 top-[22px] hidden h-px bg-white/15 md:block" />
+        {l.items.map((it, i) => (
+          <motion.li
+            key={it.year}
+            className="relative"
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.9, ease: EASE_OUT, delay: i * 0.1 }}
+          >
+            <span className="relative grid size-11 place-items-center rounded-full border text-xs tabular-nums" style={{ borderColor: study.tint, color: study.tint, background: '#121212' }}>
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <p className="mt-6 font-display text-5xl leading-none" style={{ color: study.tint }}>
+              {it.year}
+            </p>
+            <h3 className="mt-4 font-display text-2xl">{it.title}</h3>
+            <p className="mt-2 leading-relaxed text-white/70">{it.body}</p>
+          </motion.li>
+        ))}
+      </ol>
+      {l.note && <p className="mt-14 max-w-3xl border-t border-white/10 pt-6 text-sm text-white/50">{l.note}</p>}
+    </Section>
+  )
+}
+
+/** Business model canvas in its classic nine-block arrangement. */
+function Canvas({ study, n }) {
+  const c = study.canvas
+  const block = (key, cls) => {
+    const b = c.blocks[key]
+    return (
+      <div className={clsx('rounded-3xl border border-white/10 bg-ink-3 p-5 md:p-6', cls)}>
+        <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+          {b.title}
+        </p>
+        <ul className="mt-4 space-y-2 text-sm leading-relaxed text-white/75">
+          {b.items.map((t) => (
+            <li key={t} className="flex gap-2">
+              <span className="mt-2 size-1 shrink-0 rounded-full bg-white/40" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  return (
+    <Section index={n} label="business model" heading={c.heading} sub={c.sub}>
+      <FadeUp amount={0.1} className="mt-14 grid gap-3 md:grid-cols-10">
+        {block('partners', 'md:col-span-2 md:row-span-2')}
+        {block('activities', 'md:col-span-2')}
+        {block('value', 'md:col-span-2 md:row-span-2')}
+        {block('relations', 'md:col-span-2')}
+        {block('segments', 'md:col-span-2 md:row-span-2')}
+        {block('resources', 'md:col-span-2')}
+        {block('channels', 'md:col-span-2')}
+        {block('costs', 'md:col-span-5')}
+        {block('revenue', 'md:col-span-5')}
+      </FadeUp>
+    </Section>
+  )
+}
+
+function Reflection({ study, n }) {
   const r = study.reflection
   return (
-    <Section index="13" label="reflection" heading={r.heading}>
+    <Section index={n} label="reflection" heading={r.heading}>
       <div className="mt-14 grid gap-12 md:grid-cols-[1fr_1fr] md:gap-16">
         <ScrollWords
           text={r.learned}
-          highlight={['research', 'consistency']}
+          highlight={r.highlight ?? ['research', 'consistency']}
           className="font-display text-[clamp(1.5rem,2.6vw,2.2rem)] leading-[1.25]"
         />
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -711,7 +862,9 @@ function Outro({ study }) {
           {[
             ['behance', study.links.behance],
             ['figma file', study.links.figma],
-          ].map(([label, href], i) => (
+          ]
+            .filter(([, href]) => href)
+            .map(([label, href], i) => (
             <Magnetic key={label}>
               <a
                 href={href}
@@ -744,6 +897,25 @@ function Outro({ study }) {
 
 /* ============================== page ============================== */
 
+// Each section renders only when the study has data for it; numbering follows what is shown.
+const SECTIONS = [
+  ['overview', Overview],
+  ['problem', Problem],
+  ['goals', Goals],
+  ['method', Method],
+  ['stakeholders', Stakeholders],
+  ['landscape', Landscape],
+  ['survey', Survey],
+  ['insights', Insights],
+  ['archetypes', Archetypes],
+  ['canvas', Canvas],
+  ['whyApp', WhyApp],
+  ['flow', Flow],
+  ['system', System],
+  ['screens', Screens],
+  ['reflection', Reflection],
+]
+
 export default function CaseStudy({ study, index, total }) {
   useEffect(() => {
     const prev = document.title
@@ -756,19 +928,9 @@ export default function CaseStudy({ study, index, total }) {
   return (
     <Fragment>
       <CaseHero study={study} index={index} total={total} />
-      <Overview study={study} />
-      <Problem study={study} />
-      <Goals study={study} />
-      <Method study={study} />
-      <Stakeholders study={study} />
-      <Survey study={study} />
-      <Insights study={study} />
-      <Archetypes study={study} />
-      <WhyApp study={study} />
-      <Flow study={study} />
-      <System study={study} />
-      <Screens study={study} />
-      <Reflection study={study} />
+      {SECTIONS.filter(([key]) => study[key]).map(([key, Comp], i) => (
+        <Comp key={key} study={study} n={String(i + 1).padStart(2, '0')} />
+      ))}
       <Outro study={study} />
     </Fragment>
   )
