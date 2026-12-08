@@ -279,6 +279,43 @@
   .ed footer .top > div:last-child { display: none; }
   .ed footer h4 { font-weight: 500; letter-spacing: .3em; font-size: 11px; color: var(--gold); }
   .ed .announce { display: none; }
+
+  /* ---------- sign in ---------- */
+  .si { display: grid; grid-template-columns: 1fr 1fr; height: 960px; }
+  .si-art { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse 70% 55% at 50% 48%, #1d5a39 0%, #0f3822 48%, #0b2c1b 100%); color: var(--cream); display: flex; flex-direction: column; align-items: center; padding: 56px 72px 64px; text-align: center; }
+  .si-mark { display: block; }
+  .si-stage { position: relative; display: grid; place-items: center; height: 520px; margin-top: 24px; }
+  .si-stage .p { position: relative; z-index: 1; filter: drop-shadow(0 40px 40px rgba(0,0,0,.45)); }
+  .si-stage .lx-floor { bottom: 18px; width: 360px; }
+  .si-copy { margin-top: auto; display: flex; flex-direction: column; align-items: center; }
+  .si-copy h2 { font-size: 56px; font-weight: 300; line-height: 1.04; margin-top: 16px; color: var(--cream); }
+  .si-copy h2 em { color: #cbd8cf; }
+  .si-perks { display: flex; align-items: center; gap: 18px; margin-top: 30px; padding-top: 24px; border-top: 1px solid rgba(241,237,227,.16); font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: #a9bdb1; }
+  .si-perks i { width: 4px; height: 4px; background: var(--gold); transform: rotate(45deg); }
+  .si-form { background: var(--paper); display: grid; place-items: center; }
+  .si-col { width: 440px; }
+  .si-tabs { display: flex; gap: 32px; font-size: 11.5px; letter-spacing: .24em; text-transform: uppercase; font-weight: 500; color: var(--muted); }
+  .si-tabs a.on { color: var(--ink); box-shadow: inset 0 -1px 0 var(--gold); padding-bottom: 8px; }
+  .si-col h1 { font-size: 66px; font-weight: 300; line-height: 1.02; margin-top: 40px; }
+  .si-col h1 em { color: var(--forest); }
+  .si-lede { color: var(--muted); font-size: 15.5px; margin-top: 16px; }
+  .si-field { margin-top: 34px; }
+  .si-field label { display: block; font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; font-weight: 500; color: var(--forest-3); }
+  .si-field label span { color: var(--muted); letter-spacing: .1em; text-transform: none; font-size: 12px; }
+  .si-line { display: flex; align-items: center; gap: 16px; height: 54px; border-bottom: 1px solid #cfc7b5; font-size: 19px; letter-spacing: .04em; }
+  .si-line b { font-weight: 500; color: var(--muted); padding-right: 16px; border-right: 1px solid #cfc7b5; line-height: 1; }
+  .si-line.focus { border-bottom: 1.5px solid var(--forest); }
+  .si-otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 10px; }
+  .si-otp span { height: 60px; border-bottom: 1px solid #cfc7b5; display: grid; place-items: center; font-family: var(--serif); font-size: 32px; font-weight: 300; }
+  .si-otp span.focus { border-bottom: 1.5px solid var(--forest); position: relative; }
+  .si-otp span.focus::after { content: ''; width: 1.5px; height: 28px; background: var(--forest); }
+  .si-help { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .si-help a { color: var(--forest); border-bottom: 1px solid currentColor; }
+  .si-check { display: flex; gap: 12px; align-items: flex-start; margin-top: 30px; font-size: 14px; line-height: 1.5; color: #3a443e; }
+  .si-check .check { margin-top: 1px; }
+  .si-or { display: flex; align-items: center; gap: 16px; margin: 22px 0; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+  .si-or i { flex: 1; height: 1px; background: #ddd6c7; }
+  .si-note { margin-top: 26px; font-size: 12.5px; color: var(--muted); text-align: center; }
 </style>
 </head>
 <body>
@@ -769,29 +806,32 @@ S.confirmed = () => `<div class="nav ed-min"><div class="wrap"><a class="logo"><
   </div>
 </section>`;
 
-S.signin = () => `<section style="display:grid;grid-template-columns:1fr 1fr;min-height:960px">
-  <div style="background:var(--forest);color:#fff;position:relative;overflow:hidden;padding:56px 64px;display:flex;flex-direction:column">
-    
-    <a class="logo" style="color:#fff;position:relative"><i class="mark" style="width:64px;height:68px;background:#fff;"></i></a>
-    <i class="mark" style="position:absolute;right:-90px;top:90px;width:520px;height:556px;background:rgba(207,217,212,.08)"></i>
-    <div style="position:relative;margin-top:auto">
-      <div class="row" style="gap:6px;align-items:end;margin-bottom:46px">${R('oil', 300)}${R('chocolate', 200)}</div>
-      <h2 style="font-size:58px">Welcome to hemp,<br/><em>explained honestly.</em></h2>
-      <div style="margin-top:28px;display:flex;flex-direction:column;gap:14px">${['Track orders and manage refills', 'Lab reports for everything you’ve bought', 'Your personal dosage log'].map((t) => `<div class="row gap12" style="font-size:15.5px;color:#d5e2da"><span style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center">${ic('check', 'ico', 'width:13px;height:13px;stroke-width:3')}</span>${t}</div>`).join('')}</div>
+S.signin = () => `<section class="si">
+  <div class="si-art">
+    <a class="si-mark"><i class="mark" style="width:60px;height:64px;background:var(--cream)"></i></a>
+    <div class="si-stage">${R('oil', 500)}<i class="lx-floor"></i></div>
+    <div class="si-copy">
+      <span class="lx-no">Members</span>
+      <h2>Welcome back<br/>to <em>the ritual.</em></h2>
+      <div class="si-perks"><span>Refills</span><i></i><span>Lab reports</span><i></i><span>Dosage log</span></div>
     </div>
   </div>
-  <div style="display:flex;flex-direction:column;justify-content:center;padding:0 120px">
-    <div class="row gap8" style="background:var(--paper-2);border-radius:0;padding:5px;width:max-content"><span class="chip dark" style="height:40px;padding:0 22px;font-size:14px">Sign in</span><span class="chip" style="height:40px;padding:0 22px;font-size:14px;background:transparent;color:var(--muted)">Create account</span></div>
-    <h1 style="font-size:64px;margin-top:34px">Good to see<br/>you again.</h1>
-    <p class="muted" style="margin-top:12px">Sign in with your phone — we’ll text you a one-time code.</p>
-    <a class="btn block" style="margin-top:34px;height:56px;background:#fff;border:1px solid var(--line);color:var(--ink)">${G} Continue with Google</a>
-    <div class="row gap16 muted" style="margin:24px 0;font-size:13px"><span class="divider" style="flex:1"></span>or<span class="divider" style="flex:1"></span></div>
-    <div class="field"><label>Mobile number</label><div class="input focus"><b>+91</b><span style="width:1px;height:22px;background:var(--line)"></span>98450 21734</div></div>
-    <div class="field" style="margin-top:20px"><label>Enter the 6-digit code <span class="muted" style="font-weight:500">· sent just now</span></label>
-      <div class="grid" style="grid-template-columns:repeat(6,1fr);gap:10px">${['4', '8', '2', '6', '', ''].map((d, i) => `<div class="input ${i === 4 ? 'focus' : ''}" style="justify-content:center;font-size:24px;font-weight:700;height:62px">${d}</div>`).join('')}</div>
-      <div class="row between" style="font-size:13px;margin-top:4px"><span class="muted">Didn’t get it? Resend in 0:24</span><span style="color:var(--forest);font-weight:600">Use email instead</span></div></div>
-    <div class="row gap12" style="margin-top:26px;padding:16px 18px;border-radius:0;background:var(--mint-2);font-size:14px;align-items:flex-start"><span class="check on" style="margin-top:1px">${ic('check', 'ico', 'width:13px;height:13px;stroke-width:3')}</span><span>I’m 18 or older and agree to the <u>Terms</u> and <u>Privacy policy</u>.</span></div>
-    <a class="btn primary block" style="margin-top:20px;height:58px">Verify & sign in</a>
+  <div class="si-form">
+    <div class="si-col">
+      <div class="si-tabs"><a class="on">Sign in</a><a>Create account</a></div>
+      <h1>Good to see<br/>you <em>again.</em></h1>
+      <p class="si-lede">Enter your mobile number and we’ll text you a one-time code.</p>
+      <div class="si-field"><label>Mobile number</label><div class="si-line focus"><b>+91</b>98450 21734</div></div>
+      <div class="si-field"><label>One-time code <span>· sent just now</span></label>
+        <div class="si-otp">${['4', '8', '2', '6', '', ''].map((d, i) => `<span class="${i === 4 ? 'focus' : ''}">${d}</span>`).join('')}</div>
+        <div class="si-help"><span>Resend in 0:24</span><a>Use email instead</a></div>
+      </div>
+      <label class="si-check"><span class="check on">${ic('check', 'ico', 'width:12px;height:12px;stroke-width:3')}</span><span>I am 18 or older and agree to the <u>Terms</u> and <u>Privacy policy</u>.</span></label>
+      <a class="btn primary block" style="margin-top:30px">Verify &amp; sign in</a>
+      <div class="si-or"><i></i>or<i></i></div>
+      <a class="btn block" style="background:transparent;border:1px solid #cfc7b5;color:var(--ink);gap:12px">${G} Continue with Google</a>
+      <p class="si-note">Your number is only used to sign you in. Never shared, never sold.</p>
+    </div>
   </div>
 </section>`;
 
