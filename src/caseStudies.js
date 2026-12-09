@@ -546,7 +546,7 @@ export const nyaySetu = {
   tint: '#8fb0ff',
   brand: '#14213D',
   tones: ['#8fb0ff', '#f4d27a', '#5b7be0', '#9fdcb0'],
-  hero: ['ecourts-find-after.jpg', 'ecourts-home-after.jpg', 'ecourts-cases-saved.jpg'],
+  hero: ['ecourts-v2-case.jpg', 'ecourts-v2-home.jpg', 'ecourts-v2-today.jpg'],
   meta: [
     { label: 'role', value: 'ux research, heuristic review & ui design' },
     { label: 'type', value: 'service design · app redesign' },
@@ -561,7 +561,7 @@ export const nyaySetu = {
     highlight: ['court', 'for?'],
     body: [
       'Two pieces of work, one question. Nyay Setu began at Saket District Court and Tihar Jail, talking to the families of undertrials, legal aid lawyers and court staff about what it takes to follow a criminal case when nobody in the family has been to court before.',
-      'The research kept pointing at the same tool: eCourts Services, the official app every family is told to use. So the second project audited it against Nielsen’s ten heuristics and redesigned ten screens. A cognitive walkthrough then put the old and new app in the hands of Savitri, the research’s primary persona, to see whether the redesign actually answers what the fieldwork found.',
+      'The research kept pointing at the same tool: eCourts Services, the official app every family is told to use. So the second project audited it against Nielsen’s ten heuristics and redesigned ten screens. A cognitive walkthrough then put the app in the hands of Savitri, the research’s primary persona. It showed the first redesign still spoke in court language, so a second pass redrew the core screens around her: in her language, with the next hearing, the room and what to do next in plain words.',
     ],
   },
 
@@ -667,15 +667,15 @@ export const nyaySetu = {
     heading: 'design specification',
     sub: 'a calm, official palette that still feels approachable, with colour reserved for case status.',
     font: {
-      name: 'Inter',
-      family: "'Inter', system-ui, sans-serif",
-      note: 'a highly legible sans with wide language support, set large with generous tap targets for people new to smartphones.',
+      name: 'Satoshi',
+      family: "'Satoshi', system-ui, sans-serif",
+      note: 'a clean, friendly geometric sans for every label, paired with noto sans for hindi, punjabi, bengali and urdu — set large, with generous tap targets for people new to smartphones.',
     },
     scale: [24, 18, 16, 14, 12],
     weights: [
       { label: 'regular', weight: 400 },
       { label: 'medium', weight: 500 },
-      { label: 'semibold', weight: 600 },
+      { label: 'bold', weight: 700 },
     ],
     colors: [
       { group: 'brand', hex: '#14213D', name: 'navy' },
@@ -690,12 +690,13 @@ export const nyaySetu = {
 
   compare: {
     heading: 'before & after',
-    sub: 'four of the ten redesigned screens, against the live app they replace.',
+    sub: 'the second pass, against the live app. the first redesign fixed the structure; the walkthrough showed what it still missed, so this pass was redrawn around savitri.',
     items: [
-      { title: 'home: one clear starting point', before: 'ecourts-home-before.jpg', after: ['ecourts-home-after.jpg'], was: ['cnr search, qr, six service tiles and three help tiles on one flat page', 'stray “b2” text and two disclaimer links', 'court type visible only in the header title'], now: ['a find my case card with cnr and qr up front', 'high courts / district courts / both on the page', 'services as a list, each with a one-line description', 'language switch in the top bar'] },
-      { title: 'find my case: guided and validated', before: 'ecourts-find-before.jpg', after: ['ecourts-find-after.jpg'], was: ['nine search types in one icon grid', 'fir number, act and caveat with no explanation', 'state and district dropdowns before any choice'], now: ['fir, cnr and case number as one segmented control', 'plain help: “16-character code on your court slip or order”', 'a live “16 of 16 characters” check', 'a larger captcha with a new button'] },
-      { title: 'cause list: set it up once', before: 'ecourts-cause-before.jpg', after: ['ecourts-cause-after.jpg', 'ecourts-cause-list.jpg'], was: ['four required fields before anything happens', 'civil and criminal buttons that look disabled', 'court complex and court chosen again on every visit'], now: ['civil / criminal as a clear toggle', 'complex, court and date with a today tag', 'one action: view cause list', 'your case flagged “in my cases”'] },
-      { title: 'my cases: guidance instead of silence', before: 'ecourts-cases-before.jpg', after: ['ecourts-cases-empty.jpg', 'ecourts-cases-saved.jpg'], was: ['one grey line: “my cases related to district court”', 'no explanation and no action', 'import reachable only from the side menu'], now: ['“no saved cases yet” explains the tab', 'find a case and import saved cases buttons', 'cards with date, court and status', 'updated time and refresh all'] },
+      { title: 'language: asked first, in her script', before: 'ecourts-home-before.jpg', after: ['ecourts-v2-language.jpg'], was: ['english only, everywhere', 'nothing a hindi or urdu reader can start from'], now: ['six languages, each written in its own script', 'a listen button that reads the options aloud', 'switchable later from the top bar of every screen'] },
+      { title: 'home: one clear starting point', before: 'ecourts-home-before.jpg', after: ['ecourts-v2-home.jpg'], was: ['cnr search, qr, six service tiles and three help tiles on one flat page', 'stray “b2” text and two disclaimer links', 'court type visible only in the header title'], now: ['find your case first, with the number explained in one line', '“no number?” leads to name or fir search', 'is your case listed today, one tap away', 'free legal aid (15100) and plain guides to bail orders and tihar visits'] },
+      { title: 'find & read your case', before: 'ecourts-find-before.jpg', after: ['ecourts-v2-find.jpg', 'ecourts-v2-case.jpg'], was: ['nine search types in one icon grid', 'fir number, act and caveat with no explanation', 'results shown as raw status codes like senp'], now: ['a picture of the court slip showing where the cnr is', 'a live “16 of 16 characters” check and an audio captcha', 'the next hearing first: date, block and room', 'every status code decoded into a plain sentence, in hindi too'] },
+      { title: 'cause list: choose once, then just look', before: 'ecourts-cause-before.jpg', after: ['ecourts-v2-court.jpg', 'ecourts-v2-today.jpg'], was: ['four required fields before anything happens', 'civil and criminal buttons that look disabled', 'court complex and court chosen again on every visit'], now: ['the court is picked once from one list and remembered', 'a today tab in the bar — no form at all', '“your case is listed today” with its number in the list and the room', 'your case highlighted in the full list'] },
+      { title: 'my cases: guidance instead of silence', before: 'ecourts-cases-before.jpg', after: ['ecourts-v2-cases-empty.jpg', 'ecourts-v2-cases.jpg'], was: ['one grey line: “my cases related to district court”', 'no explanation and no action', 'import reachable only from the side menu'], now: ['an empty state that shows what a saved case will look like', 'find a case and import, right under it', 'each case shows the next date, room and last update in plain words', 'reminders the day before, and tihar visit days'] },
     ],
   },
 
@@ -714,27 +715,27 @@ export const nyaySetu = {
         title: 'find her husband’s case',
         goal: 'look up the case from the number printed on her court slip.',
         before: 'ecourts-find-before.jpg',
-        after: 'ecourts-find-after.jpg',
+        after: 'ecourts-v2-find.jpg',
         steps: [
           {
             action: 'switch the app to hindi',
             old: { marks: ['pass', 'fail', 'fail', 'fail'], note: 'the app is english-only, so there is nothing to find.' },
-            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'the 文A switch sits in the top bar of every screen.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'the first screen asks, with every language in its own script and a listen button.' },
           },
           {
             action: 'find where to search',
             old: { marks: ['pass', 'pass', 'fail', 'pass'], note: '“search by cnr number” is at the top, but nothing says the cnr is the number on her slip.' },
-            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'a find my case card: “use your cnr, case number or party name… find it on your case papers.”' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: '“find your case — use the 16-character number printed on your court slip.”' },
           },
           {
             action: 'type the 16-character number',
             old: { marks: ['pass', 'pass', 'pass', 'fail'], note: 'no hint about length or format; a typo shows up only after the search fails.' },
-            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'plain help under the field and a live “16 of 16 characters” check.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'a drawing of the slip shows where the number is; a live “16 of 16 — looks right” check.' },
           },
           {
             action: 'read the result',
             old: { marks: ['pass', 'pass', 'fail', 'fail'], note: 'status codes like senp are shown raw — none of the five families could explain them.' },
-            new: { marks: ['pass', 'pass', 'risk', 'risk'], note: 'not one of the ten redesigned screens. the next step is a plain-language status decoder from nyay setu.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'the next hearing comes first; senp becomes “the hearing was moved to the next date — nothing to do.”' },
           },
         ],
       },
@@ -742,27 +743,27 @@ export const nyaySetu = {
         title: 'check if it is listed today',
         goal: 'see whether the case is on today’s cause list before travelling to saket.',
         before: 'ecourts-cause-before.jpg',
-        after: 'ecourts-cause-list.jpg',
+        after: 'ecourts-v2-today.jpg',
         steps: [
           {
             action: 'open the cause list',
             old: { marks: ['risk', 'pass', 'risk', 'pass'], note: 'it has its own tab, but “cause list” is court jargon she has never heard.' },
-            new: { marks: ['risk', 'risk', 'risk', 'pass'], note: 'cause list is not in the new tab bar — an open question the walkthrough surfaced.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'a today tab, and “is your case listed today?” on home — the words she would use.' },
           },
           {
             action: 'choose the court and date',
             old: { marks: ['risk', 'pass', 'fail', 'fail'], note: 'four required fields; she has to know the court complex and court number, and type the date by hand.' },
-            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'the court chosen once is remembered; the date defaults to today with a today tag.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'nothing to fill: the court is remembered from her case and the date is already today.' },
           },
           {
             action: 'pick criminal',
             old: { marks: ['pass', 'fail', 'pass', 'fail'], note: 'the civil and criminal buttons are grey and look disabled.' },
-            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'a clear civil / criminal toggle with the active side filled.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'not needed — the case type comes from her saved case, shown in the context line.' },
           },
           {
             action: 'spot her case in the list',
             old: { marks: ['pass', 'pass', 'fail', 'fail'], note: 'the list has no link to cases she follows, so she has to recognise her case number by eye.' },
-            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: '“court 14 · 4 cases listed”, with her case flagged in my cases.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: '“your case is listed today” — number 12 of 38, room b-47, court starts at 10:00.' },
           },
         ],
       },
@@ -770,39 +771,39 @@ export const nyaySetu = {
         title: 'keep following the case',
         goal: 'save the case so the next hearing date is there without calling the lawyer.',
         before: 'ecourts-cases-before.jpg',
-        after: 'ecourts-cases-saved.jpg',
+        after: 'ecourts-v2-cases.jpg',
         steps: [
+          {
+            action: 'save the case',
+            old: { marks: ['risk', 'fail', 'fail', 'fail'], note: 'nothing on the result offers to keep the case; import lives in the side menu.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'one big “save to my cases” button at the bottom of the result.' },
+          },
           {
             action: 'open my cases',
             old: { marks: ['pass', 'pass', 'pass', 'fail'], note: 'the tab opens to one grey line and nothing else.' },
-            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: '“no saved cases yet — save a case to follow its hearing dates here.”' },
-          },
-          {
-            action: 'add her case',
-            old: { marks: ['pass', 'fail', 'fail', 'fail'], note: 'there is no action on the screen; import lives in the side menu.' },
-            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'find a case and import saved cases, right under the explanation.' },
+            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'her case is there, with the next date, block and room.' },
           },
           {
             action: 'check what happens next',
             old: { marks: ['pass', 'fail', 'fail', 'fail'], note: 'nothing to check — the case was never saved.' },
-            new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'a card with the next date, court and a pending chip, plus “updated 16 nov, 10:42”.' },
+            new: { marks: ['pass', 'pass', 'pass', 'risk'], note: '“in 12 days”, the last update in plain words and a reminder set — but she must trust the app to refresh.' },
           },
         ],
       },
     ],
-    note: 'an expert walkthrough i ran using the research persona — not a test with real users. the validation plan below is how these marks get checked.',
+    note: 'an expert walkthrough i ran using the research persona — not a test with real users. “redesign” here is the second pass; the first redesign is what the walkthrough originally found gaps in, like cause list missing from the tab bar and status codes left unexplained. the validation plan below is how these marks get checked.',
   },
 
   reflection: {
     heading: 'reflection & next steps',
     highlight: ['explain', 'plain'],
     learned:
-      'the research said families don’t need more data — they need someone to explain it. walking the redesign through as savitri showed where it does that, and where it still doesn’t: the screens got simpler, but the words on a case status still need translating into plain language.',
+      'the research said families don’t need more data — they need someone to explain it. the first redesign cleaned up the screens; walking it through as savitri showed it still spoke in court language. the second pass answers in plain words: when, where, and whether she needs to do anything.',
     next: [
       { title: 'test with 5–8 people', body: 'run the three walkthrough tasks with first-time litigants and measure success, time, errors and sus.' },
-      { title: 'decode the status', body: 'bring the nyay setu status decoder into the case result: senp, sw and nad as plain sentences.' },
-      { title: 'put cause list back', body: 'the walkthrough found it missing from the new tab bar; test a home shortcut against a fifth tab.' },
-      { title: 'fix the small slips', body: 'the example text says “pnr” instead of cnr, the court complex appears twice, and contrast is still unmeasured.' },
+      { title: 'test it in hindi first', body: 'write and test every screen in hindi and urdu before english, with someone like savitri reading aloud.' },
+      { title: 'trust the refresh', body: 'show clearly when a case was last synced with ecourts, and what happens when the court site is down.' },
+      { title: 'measure contrast', body: 'check every colour pair against wcag aa and test the type sizes on a low-end android phone.' },
     ],
   },
 }

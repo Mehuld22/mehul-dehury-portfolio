@@ -69,7 +69,7 @@ export const work = {
         description: 'Field research with families of undertrials at Saket court and Tihar, and a redesign of the eCourts Services app tested through a cognitive walkthrough.',
         href: '#/work/nyay-setu',
         kind: 'phones',
-        images: ['ecourts-find-after.jpg', 'ecourts-home-after.jpg', 'ecourts-cases-saved.jpg'],
+        images: ['ecourts-v2-case.jpg', 'ecourts-v2-home.jpg', 'ecourts-v2-today.jpg'],
         tint: '#8fb0ff',
         tags: ['ux research', 'app redesign'],
       },

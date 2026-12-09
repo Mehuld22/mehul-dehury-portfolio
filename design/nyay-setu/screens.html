@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>eCourts Services — redesign v2</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@500;600&family=Noto+Sans+Bengali:wght@500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap" />
+<style>
+  :root {
+    --navy: #14213d;
+    --navy-2: #1e2f55;
+    --blue: #1d4ed8;
+    --blue-soft: #e8eefc;
+    --mist: #f6f5f1;
+    --line: #e7e5df;
+    --ink: #14213d;
+    --ink-2: #4b5468;
+    --ink-3: #7a8191;
+    --pending: #fef3c7;
+    --pending-ink: #8a5a00;
+    --done: #dcfce7;
+    --done-ink: #166534;
+    --today: #dbeafe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #d9d7d0; font-family: 'Satoshi', 'Noto Sans Devanagari', system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .hi { font-family: 'Noto Sans Devanagari', 'Satoshi', sans-serif; }
+  .board { display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; }
+  .screen { position: relative; width: 390px; height: 844px; background: var(--mist); overflow: hidden; display: flex; flex-direction: column; }
+  body.single { background: transparent; }
+  body.single .board { padding: 0; }
+  body.single .screen:not(.on) { display: none; }
+
+  /* status bar */
+  .sb { height: 50px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 28px 0 34px; font-weight: 600; font-size: 16px; }
+  .sb .r { display: flex; gap: 6px; align-items: center; }
+  .sb.dark { color: #fff; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px 10px; flex: none; }
+  .top .title { font-size: 13px; color: var(--ink-3); font-weight: 500; letter-spacing: .01em; }
+  .top h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .ib { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); flex: none; }
+  .lang { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+  .lang b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 600; }
+
+  .body { flex: 1; overflow: hidden; padding: 0 20px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 13px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .btn { height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600; }
+  .btn.primary { background: var(--blue); color: #fff; }
+  .btn.dark { background: var(--navy); color: #fff; }
+  .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; background: #fff; border: 1px solid var(--line); white-space: nowrap; }
+  .chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+  .pill.pending { background: var(--pending); color: var(--pending-ink); }
+  .pill.done { background: var(--done); color: var(--done-ink); }
+  .pill.blue { background: var(--blue-soft); color: var(--blue); }
+  .seg { display: flex; background: #eceae4; border-radius: 14px; padding: 4px; gap: 4px; }
+  .seg span { flex: 1; height: 40px; border-radius: 11px; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+  .seg span.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(20,33,61,.12); }
+  .field { height: 56px; border-radius: 16px; background: #fff; border: 1.5px solid var(--line); display: flex; align-items: center; padding: 0 8px 0 16px; gap: 10px; font-size: 16px; }
+  .field.ok { border-color: #22a06b; }
+  .field .ph { color: var(--ink-3); flex: 1; }
+  .divider { height: 1px; background: var(--line); }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  svg.i.s { width: 16px; height: 16px; }
+  svg.i.l { width: 24px; height: 24px; }
+
+  /* tab bar */
+  .tabs { flex: none; display: flex; justify-content: space-around; padding: 10px 12px 30px; background: #fff; border-top: 1px solid var(--line); }
+  .tabs a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 500; color: var(--ink-3); width: 76px; text-decoration: none; }
+  .tabs a .ic { width: 56px; height: 30px; border-radius: 999px; display: grid; place-items: center; }
+  .tabs a.on { color: var(--ink); font-weight: 600; }
+  .tabs a.on .ic { background: var(--blue-soft); color: var(--blue); }
+  .home-ind { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; border-radius: 3px; background: var(--ink); transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div class="board">
+
+<!-- ======================= 1. language ======================= -->
+<section class="screen" data-s="language" style="background:#fff">
+  <div class="sb"><span>9:41</span><span class="r" data-sbicons></span></div>
+  <div class="body" style="padding:18px 24px 0; display:flex; flex-direction:column;">
+    <div class="row">
+      <span style="width:44px;height:44px;border-radius:13px;background:var(--navy);color:#fff;display:grid;place-items:center" data-i="scale"></span>
+      <div><p style="font-weight:700;font-size:15px">eCourts Services</p><p class="hi muted small">ई-कोर्ट्स सेवाएँ</p></div>
+    </div>
+    <h1 class="hi" style="margin-top:40px;font-size:32px;line-height:1.25;font-weight:700">अपनी भाषा चुनें</h1>
+    <p style="margin-top:4px;font-size:18px" class="muted">Choose your language</p>
+    <div style="margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div data-lang class="on"><b class="hi">हिंदी</b><span>Hindi</span></div>
+      <div data-lang><b>English</b><span>English</span></div>
+      <div data-lang><b style="font-family:'Noto Sans Gurmukhi'">ਪੰਜਾਬੀ</b><span>Punjabi</span></div>
+      <div data-lang><b style="font-family:'Noto Sans Bengali'">বাংলা</b><span>Bengali</span></div>
+      <div data-lang><b class="hi">मराठी</b><span>Marathi</span></div>
+      <div data-lang><b style="font-family:'Noto Naskh Arabic'">اردو</b><span>Urdu</span></div>
+    </div>
+    <div class="row" style="margin-top:20px;gap:14px;padding:14px 16px;border-radius:16px;background:var(--blue-soft);color:var(--blue)">
+      <span style="width:40px;height:40px;border-radius:999px;background:var(--blue);color:#fff;display:grid;place-items:center" data-i="volume"></span>
+      <div><p class="hi" style="font-weight:600;font-size:15px">सुनकर चुनें</p><p class="small" style="color:#3b5bc4">Tap to hear each language read aloud</p></div>
+    </div>
+    <div style="margin-top:auto;padding-bottom:44px">
+      <div class="btn primary"><span class="hi">आगे बढ़ें</span><span style="opacity:.7">· Continue</span></div>
+      <p class="small" style="text-align:center;margin-top:14px;color:var(--ink-3)">You can change this anytime from the top bar.</p>
+    </div>
+  </div>
+  <span class="home-ind"></span>
+</section>
+
+<!-- ======================= 2. home ======================= -->
+<section class="screen" data-s="home">
+  <div class="sb"><span>9:41</span><span class="r" data-sbicons></span></div>
+  <div class="top">
+    <div><p class="title">eCourts Services</p><h1>Namaste</h1></div>
+    <span class="lang"><b class="hi">अ</b>English</span>
+  </div>
+  <div class="body" style="display:flex;flex-direction:column;gap:14px">
+    <div class="row small" style="gap:8px;color:var(--ink-2)"><span data-i="pin" data-c="s"></span>District courts · Delhi <span style="color:var(--blue);font-weight:600;margin-left:auto">Change</span></div>
+
+    <div style="background:var(--navy);color:#fff;border-radius:24px;padding:20px">
+      <p class="eyebrow" style="color:#9fb2e6">follow a case</p>
+      <p style="font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-top:6px">Find your case</p>
+      <p style="font-size:14.5px;color:#c9d3ee;margin-top:4px;line-height:1.45">Use the 16-character number printed on your court slip.</p>
+      <div class="row" style="margin-top:16px;gap:8px">
+        <div class="field" style="flex:1;border:none"><span data-i="search" style="color:var(--ink-3)"></span><span class="ph">Enter CNR number</span></div>
+        <div style="width:56px;height:56px;border-radius:16px;background:var(--blue);display:grid;place-items:center" data-i="scan"></div>
+      </div>
+      <p class="small" style="margin-top:14px;color:#c9d3ee">No number? <span style="color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px">Search by name or FIR</span></p>
+    </div>
+
+    <div class="card row" style="padding:16px;gap:14px">
+      <span style="width:46px;height:46px;border-radius:14px;background:var(--today);color:var(--blue);display:grid;place-items:center" data-i="calendar"></span>
+      <div style="flex:1"><p class="h2">Is your case listed today?</p><p class="small muted">Check today’s list for your court</p></div>
+      <span data-i="chev" style="color:var(--ink-3)"></span>
+    </div>
+
+    <div class="card" style="padding:16px">
+      <div class="row" style="gap:14px">
+        <span style="width:46px;height:46px;border-radius:14px;background:var(--done);color:var(--done-ink);display:grid;place-items:center" data-i="phone"></span>
+        <div style="flex:1"><p class="h2">Free legal help</p><p class="small muted">Delhi Legal Services Authority</p></div>
+        <span class="pill done" style="height:36px;padding:0 14px;font-size:15px">Call 15100</span>
+      </div>
+    </div>
+
+    <div>
+      <p class="eyebrow" style="margin:4px 0 10px">understand your papers</p>
+      <div class="row" style="gap:8px;flex-wrap:nowrap">
+        <span class="chip"><span data-i="doc" data-c="s"></span>Bail order</span>
+        <span class="chip">Status codes</span>
+        <span class="chip">Tihar visits</span>
+      </div>
+    </div>
+    <div class="row small" style="margin-top:auto;margin-bottom:14px;justify-content:space-between;padding:14px 16px;border-radius:16px;border:1px dashed #d4d1c8;color:var(--ink-2)">
+      <span>eFiling, ePay and more</span><span class="row" style="gap:4px;color:var(--blue);font-weight:600">Other services<span data-i="chev" data-c="s"></span></span>
+    </div>
+  </div>
+  <nav class="tabs" data-tabs="home"></nav>
+  <span class="home-ind"></span>
+</section>
+
+<!-- ======================= 3. find ======================= -->
+<section class="screen" data-s="find">
+  <div class="sb"><span>9:41</span><span class="r" data-sbicons></span></div>
+  <div class="top">
+    <div class="row" style="gap:10px"><span class="ib" data-i="back"></span><h1>Find your case</h1></div>
+    <span class="lang"><b class="hi">अ</b>EN</span>
+  </div>
+  <div class="body" style="display:flex;flex-direction:column;gap:16px">
+    <div class="seg"><span class="on">Slip number</span><span>Case no.</span><span>Name / FIR</span></div>
+
+    <div class="card" style="padding:14px 16px;display:flex;gap:14px;align-items:center">
+      <div style="width:92px;flex:none;background:#fbfaf6;border:1px solid var(--line);border-radius:8px;padding:8px 8px 10px;transform:rotate(-3deg)">
+        <div style="height:4px;width:60%;background:#d6d3ca;border-radius:2px"></div>
+        <div style="margin-top:6px;height:12px;border-radius:3px;background:#fde68a;border:1.5px solid #d97706"></div>
+        <div style="margin-top:6px;height:3px;background:#e5e2d9;border-radius:2px"></div>
+        <div style="margin-top:4px;height:3px;width:80%;background:#e5e2d9;border-radius:2px"></div>
+        <div style="margin-top:4px;height:3px;width:90%;background:#e5e2d9;border-radius:2px"></div>
+        <div style="margin-top:4px;height:3px;width:50%;background:#e5e2d9;border-radius:2px"></div>
+      </div>
+      <div><p class="h2" style="font-size:15.5px">Where is the number?</p><p class="small muted" style="line-height:1.45;margin-top:2px">At the top of your court slip or order, marked <b style="color:var(--ink)">CNR</b>. It has 16 letters and numbers.</p></div>
+    </div>
+
+    <div>
+      <p style="font-size:14px;font-weight:600;margin-bottom:8px">CNR number <span class="hi" style="color:var(--ink-3);font-weight:500">· सीएनआर नंबर</span></p>
+      <div class="field ok"><span style="flex:1;font-weight:600;letter-spacing:.08em;font-variant-numeric:tabular-nums">DLST01 012345 2023</span><span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2)" data-i="scan"></span></div>
+      <p class="row small" style="gap:6px;margin-top:8px;color:#15803d;font-weight:500"><span data-i="check" data-c="s"></span>16 of 16 characters — looks right</p>
+    </div>
+
+    <div>
+      <p style="font-size:14px;font-weight:600;margin-bottom:8px">Type the code you see</p>
+      <div class="row" style="gap:8px">
+        <div style="flex:1;height:56px;border-radius:16px;background:repeating-linear-gradient(-45deg,#eef0f6 0 6px,#e6e9f2 6px 12px);display:grid;place-items:center;font-size:26px;font-weight:700;letter-spacing:.35em;color:var(--navy);font-family:Georgia,serif;font-style:italic">7K2P9</div>
+        <span class="ib" style="width:56px;height:56px;border-radius:16px" data-i="volume"></span>
+        <span class="ib" style="width:56px;height:56px;border-radius:16px" data-i="refresh"></span>
+      </div>
+      <div class="field" style="margin-top:8px"><span style="flex:1;font-weight:600;letter-spacing:.2em">7K2P</span><span style="width:2px;height:22px;background:var(--blue);margin-right:auto;margin-left:-8px"></span></div>
+    </div>
+
+    <div style="margin-top:auto;padding-bottom:40px">
+      <div class="btn primary">Find my case <span data-i="arrow"></span></div>
+      <p class="small" style="text-align:center;margin-top:12px;color:var(--ink-3)">Court records are public. We don’t share your number.</p>
+    </div>
+  </div>
+  <span class="home-ind"></span>
+</section>
+
+<!-- ======================= 4. case (result + status decoder) ======================= -->
+<section class="screen" data-s="case">
+  <div class="sb"><span>9:41</span><span class="r" data-sbicons></span></div>
+  <div class="top">
+    <span class="ib" data-i="back"></span>
+    <div class="row" style="gap:8px"><span class="ib" data-i="share"></span><span class="lang"><b class="hi">अ</b>EN</span></div>
+  </div>
+  <div class="body" style="display:flex;flex-direction:column;gap:12px">
+    <div>
+      <span class="pill pending">● Pending</span>
+      <p style="font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-top:10px">State vs Ramesh Kumar</p>
+      <p class="small muted" style="margin-top:4px">Criminal · IPC 304A · CNR DLST01 012345 2023</p>
+    </div>
+
+    <div style="background:var(--navy);color:#fff;border-radius:22px;padding:18px">
+      <div class="row" style="justify-content:space-between"><p class="eyebrow" style="color:#9fb2e6">next hearing</p><span class="pill" style="background:rgba(255,255,255,.12);color:#fff">in 12 days</span></div>
+      <p style="font-size:26px;font-weight:700;letter-spacing:-0.02em;margin-top:6px">Wed, 14 January</p>
+      <div class="row" style="gap:8px;margin-top:10px;color:#dbe3f7;font-size:14.5px"><span data-i="pin" data-c="s"></span>Saket Court · <b style="color:#fff">Block B, Room 47</b></div>
+      <div class="row" style="gap:8px;margin-top:16px">
+        <span class="btn" style="flex:1;height:46px;font-size:14.5px;background:#fff;color:var(--navy)"><span data-i="pin" data-c="s"></span>Find the room</span>
+        <span class="btn" style="flex:1;height:46px;font-size:14.5px;background:rgba(255,255,255,.12);color:#fff"><span data-i="bell" data-c="s"></span>Remind me</span>
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px">
+      <div class="row" style="justify-content:space-between"><p class="eyebrow">last hearing · 2 jan</p><span class="pill" style="background:#f1efe9;color:var(--ink-2);font-family:ui-monospace,Menlo,monospace">SENP</span></div>
+      <p class="h2" style="margin-top:8px;font-size:18px">The hearing was moved to the next date.</p>
+      <p class="hi muted" style="margin-top:2px;font-size:15px">सुनवाई अगली तारीख पर टली।</p>
+      <div class="row" style="margin-top:12px;gap:10px;padding:10px 12px;border-radius:12px;background:var(--done);color:var(--done-ink);font-size:14px;font-weight:500"><span data-i="check" data-c="s"></span>Nothing you need to do before 14 Jan.</div>
+      <div class="row small" style="margin-top:12px;gap:18px;color:var(--blue);font-weight:600"><span class="row" style="gap:6px"><span data-i="volume" data-c="s"></span>Listen</span><span>See all 6 hearings</span></div>
+    </div>
+
+    <div class="card row" style="padding:14px 16px;gap:12px">
+      <span style="width:40px;height:40px;border-radius:12px;background:var(--done);color:var(--done-ink);display:grid;place-items:center" data-i="phone" data-c="s"></span>
+      <div style="flex:1"><p style="font-weight:600;font-size:15px">Questions about this case?</p><p class="small muted">Free legal aid · DLSA Saket, Block B</p></div>
+      <span style="color:var(--blue);font-weight:600;font-size:14px">Call</span>
+    </div>
+
+    <div class="row" style="margin-top:auto;gap:10px;padding-bottom:40px">
+      <span class="btn primary" style="flex:1"><span data-i="plus"></span>Save to My cases</span>
+      <span class="btn ghost" style="width:54px;padding:0" data-i="whatsapp"></span>
+    </div>
+  </div>
+  <span class="home-ind"></span>
+</section>
+
+<!-- ======================= 5. court (choose once) ======================= -->
+<section class="screen" data-s="court">
+  <div class="sb"><span>9:41</span><span class="r" data-sbicons></span></div>
+  <div class="top">
+    <div class="row" style="gap:10px"><span class="ib" data-i="back"></span><h1>Choose your court</h1></div>
+  </div>
+  <div class="body" style="display:flex;flex-direction:column;gap:14px">
+    <p class="muted" style="font-size:15px;line-height:1.45">Pick it once — we’ll remember it for every search.</p>
+    <div class="seg"><span class="on">District courts</span><span>High Court</span></div>
+    <div class="field"><span data-i="search" style="color:var(--ink-3)"></span><span class="ph">Search a court or area</span><span class="chip" style="height:36px">Delhi <span data-i="down" data-c="s"></span></span></div>
+    <div class="card" style="overflow:hidden">
+      <div data-court class="sel"><div><b>Saket District Court</b><span>South Delhi · Blocks A–C</span></div><i></i></div>
+      <div data-court><div><b>Tis Hazari Courts</b><span>North & Central Delhi</span></div><i></i></div>
+      <div data-court><div><b>Patiala House Courts</b><span>New Delhi</span></div><i></i></div>
+      <div data-court><div><b>Karkardooma Courts</b><span>East & North-East Delhi</span></div><i></i></div>
+      <div data-court><div><b>Rohini Courts</b><span>North-West Delhi</span></div><i></i></div>
+      <div data-court><div><b>Dwarka Courts</b><span>South-West Delhi</span></div><i></i></div>
+    </div>
+    <div style="margin-top:auto;padding-bottom:40px">
+      <div class="btn primary">Use Saket District Court</div>
+    </div>
+  </div>
+  <span class="home-ind"></span>
+</section>
+
+<!-- ======================= 6. today (cause list) ======================= -->
+<section class="screen" data-s="today">
+  <div class="sb"><span>9:41</span><span class="r" data-sbicons></span></div>
+  <div class="top">
+    <div><p class="title">Cause list · <span class="hi">वाद सूची</span></p><h1>Today’s hearings</h1></div>
+    <span class="lang"><b class="hi">अ</b>EN</span>
+  </div>
+  <div class="body" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row" style="gap:8px">
+      <span class="chip on">Today · 14 Jan</span><span class="chip">Tomorrow</span><span class="chip"><span data-i="calendar" data-c="s"></span>Date</span>
+    </div>
+    <div class="row small" style="gap:8px;color:var(--ink-2)"><span data-i="pin" data-c="s"></span>Saket · Block B, Room 47 · Criminal <span style="color:var(--blue);font-weight:600;margin-left:auto">Change</span></div>
+
+    <div style="border-radius:20px;padding:16px;background:#ecfdf3;border:1.5px solid #86efac">
+      <div class="row" style="gap:10px"><span style="width:30px;height:30px;border-radius:999px;background:#16a34a;color:#fff;display:grid;place-items:center" data-i="check" data-c="s"></span><p class="h2" style="color:#14532d">Your case is listed today</p></div>
+      <p style="margin-top:10px;font-weight:600;font-size:15.5px">State vs Ramesh Kumar</p>
+      <div class="row" style="gap:18px;margin-top:8px">
+        <div><p class="small" style="color:#3f6b52">Number in list</p><p style="font-size:22px;font-weight:700">12 <span style="font-size:14px;color:#3f6b52;font-weight:500">of 38</span></p></div>
+        <div><p class="small" style="color:#3f6b52">Court starts</p><p style="font-size:22px;font-weight:700">10:00</p></div>
+        <div><p class="small" style="color:#3f6b52">Room</p><p style="font-size:22px;font-weight:700">B-47</p></div>
+      </div>
+      <div class="btn" style="margin-top:12px;height:46px;font-size:14.5px;background:#16a34a;color:#fff"><span data-i="pin" data-c="s"></span>How to reach Room 47</div>
+    </div>
+
+    <div class="card" style="overflow:hidden">
+      <div class="row" style="padding:12px 16px;justify-content:space-between"><p class="eyebrow">all 38 cases</p><span class="small" style="color:var(--blue);font-weight:600">Search</span></div>
+      <div data-cl><i>10</i><div><b>CR 0388/2022</b><span>State vs Arjun Singh</span></div></div>
+      <div data-cl><i>11</i><div><b>CR 1530/2023</b><span>State vs Meena Devi</span></div></div>
+      <div data-cl class="me"><i>12</i><div><b>CR 1042/2023</b><span>State vs Ramesh Kumar</span></div><em>Your case</em></div>
+      <div data-cl><i>13</i><div><b>CR 0777/2022</b><span>State vs Iqbal Khan</span></div></div>
+    </div>
+  </div>
+  <nav class="tabs" data-tabs="today"></nav>
+  <span class="home-ind"></span>
+</section>
+
+<!-- ======================= 7. my cases (empty) ======================= -->
+<section class="screen" data-s="cases-empty">
+  <div class="sb"><span>9:41</span><span class="r" data-sbicons></span></div>
+  <div class="top">
+    <div><p class="title">Saved on this phone</p><h1>My cases</h1></div>
+    <span class="lang"><b class="hi">अ</b>EN</span>
+  </div>
+  <div class="body" style="display:flex;flex-direction:column;align-items:stretch">
+    <div style="position:relative;height:190px;margin-top:18px">
+      <div class="card" style="position:absolute;left:44px;right:44px;top:30px;height:110px;opacity:.5;transform:rotate(-4deg)"></div>
+      <div class="card" style="position:absolute;left:28px;right:28px;top:44px;padding:16px;box-shadow:0 20px 40px -20px rgba(20,33,61,.35)">
+        <div class="row" style="justify-content:space-between"><span style="height:10px;width:110px;border-radius:5px;background:#e3e1da"></span><span class="pill pending">Pending</span></div>
+        <div class="row" style="gap:12px;margin-top:14px">
+          <div style="width:52px;height:56px;border-radius:12px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;text-align:center;line-height:1.05"><span style="font-size:20px;font-weight:700">14<br /><span style="font-size:11px;font-weight:600">JAN</span></span></div>
+          <div style="flex:1"><span style="display:block;height:10px;width:80%;border-radius:5px;background:#e3e1da"></span><span style="display:block;margin-top:8px;height:8px;width:55%;border-radius:5px;background:#eeece6"></span></div>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-top:8px">No saved cases yet</p>
+    <p class="muted" style="text-align:center;font-size:15px;line-height:1.5;margin:8px 12px 0">Save a case and its next hearing date, room and status will show up here — with a reminder the day before.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:24px">
+      <div class="btn primary"><span data-i="search"></span>Find a case</div>
+      <div class="btn ghost"><span data-i="import"></span>Import saved cases</div>
+      <p class="small" style="text-align:center;color:var(--ink-3)">From a file or Google Drive</p>
+    </div>
+  </div>
+  <nav class="tabs" data-tabs="cases"></nav>
+  <span class="home-ind"></span>
+</section>
+
+<!-- ======================= 8. my cases (saved) ======================= -->
+<section class="screen" data-s="cases">
+  <div class="sb"><span>9:41</span><span class="r" data-sbicons></span></div>
+  <div class="top">
+    <div><p class="title">Saved on this phone</p><h1>My cases</h1></div>
+    <span class="ib" data-i="plus"></span>
+  </div>
+  <div class="body" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="gap:8px"><span class="chip on">All 2</span><span class="chip">Upcoming 1</span><span class="chip">Decided 1</span></div>
+    </div>
+    <p class="row small" style="gap:6px;color:var(--ink-3)"><span data-i="refresh" data-c="s"></span>Updated today, 10:42</p>
+
+    <div class="card" style="padding:16px;border-color:#c7d4f6;box-shadow:0 12px 30px -18px rgba(29,78,216,.45)">
+      <div class="row" style="justify-content:space-between"><span class="pill pending">● Pending</span><span class="small" style="color:var(--ink-3)">Criminal</span></div>
+      <p style="font-weight:700;font-size:17px;margin-top:10px">State vs Ramesh Kumar</p>
+      <div class="row" style="gap:12px;margin-top:12px">
+        <div style="width:58px;height:62px;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;text-align:center;line-height:1.05;flex:none"><span style="font-size:22px;font-weight:700">14<br /><span style="font-size:11px;font-weight:600;opacity:.75">JAN</span></span></div>
+        <div><p class="small muted">Next hearing · Wed, in 12 days</p><p style="font-weight:600;font-size:15px;margin-top:2px">Saket · Block B, Room 47</p></div>
+      </div>
+      <div class="divider" style="margin:14px 0 12px"></div>
+      <p class="small muted" style="line-height:1.45"><b style="color:var(--ink)">Last time:</b> hearing moved to the next date. Nothing to do.</p>
+      <p class="row small" style="gap:6px;margin-top:8px;color:var(--blue);font-weight:600"><span data-i="bell" data-c="s"></span>Reminder on 13 Jan, 7 pm</p>
+    </div>
+
+    <div class="card" style="padding:16px">
+      <div class="row" style="justify-content:space-between"><span class="pill done">✓ Decided</span><span class="small" style="color:var(--ink-3)">Bail application</span></div>
+      <p style="font-weight:700;font-size:17px;margin-top:10px">State vs Ramesh Kumar</p>
+      <p class="small muted" style="margin-top:4px">20 Dec · Saket · Room 47</p>
+      <div class="row" style="margin-top:12px;gap:10px;padding:10px 12px;border-radius:12px;background:var(--blue-soft);color:var(--blue);font-size:14px;font-weight:600"><span data-i="doc" data-c="s"></span>Read the bail order, explained<span data-i="chev" data-c="s" style="margin-left:auto"></span></div>
+    </div>
+
+    <div class="row" style="padding:14px 16px;gap:12px;border-radius:20px;background:var(--navy);color:#fff">
+      <span style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center" data-i="calendar" data-c="s"></span>
+      <div style="flex:1"><p style="font-weight:600;font-size:15px">Visiting Tihar No. 8?</p><p class="small" style="color:#c9d3ee">Mon · Wed · Fri — see what to bring</p></div>
+      <span data-i="chev" data-c="s"></span>
+    </div>
+  </div>
+  <nav class="tabs" data-tabs="cases"></nav>
+  <span class="home-ind"></span>
+</section>
+
+</div>
+
+<style>
+  [data-lang] { height: 82px; border-radius: 18px; border: 1.5px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; position: relative; }
+  [data-lang] b { font-size: 21px; font-weight: 600; }
+  [data-lang] span { font-size: 13px; color: var(--ink-3); }
+  [data-lang].on { border: 2px solid var(--blue); background: var(--blue-soft); }
+  [data-lang].on::after { content: '✓'; position: absolute; right: 14px; top: 14px; width: 24px; height: 24px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 13px; display: grid; place-items: center; font-weight: 700; }
+  [data-court] { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-top: 1px solid var(--line); }
+  [data-court]:first-child { border-top: none; }
+  [data-court] b { display: block; font-size: 15.5px; font-weight: 600; }
+  [data-court] span { font-size: 13px; color: var(--ink-3); }
+  [data-court] i { width: 22px; height: 22px; border-radius: 999px; border: 2px solid #cfccc3; }
+  [data-court].sel { background: var(--blue-soft); }
+  [data-court].sel i { border: 6px solid var(--blue); background: #fff; }
+  [data-cl] { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-top: 1px solid var(--line); }
+  [data-cl] i { font-style: normal; width: 28px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  [data-cl] b { display: block; font-size: 14.5px; font-weight: 600; }
+  [data-cl] span { font-size: 13px; color: var(--ink-3); }
+  [data-cl].me { background: #ecfdf3; }
+  [data-cl].me i { color: #15803d; }
+  [data-cl] em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 4px 10px; border-radius: 999px; }
+</style>
+
+<script>
+  const P = {
+    scale: '<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    back: '<path d="m15 6-6 6 6 6"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>',
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/>',
+    share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',
+    bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    import: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    volume: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+    whatsapp: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>',
+  }
+  const svg = (name, size) => `<svg class="i ${size || ''}" viewBox="0 0 24 24">${P[name]}</svg>`
+  document.querySelectorAll('[data-i]').forEach((el) => { el.insertAdjacentHTML('afterbegin', svg(el.dataset.i, el.dataset.c)) })
+  const TABS = [['home', 'home', 'Home'], ['cases', 'folder', 'My cases'], ['today', 'calendar', 'Today'], ['help', 'help', 'Help']]
+  document.querySelectorAll('[data-tabs]').forEach((nav) => {
+    nav.innerHTML = TABS.map(([k, ic, label]) => `<a class="${nav.dataset.tabs === k ? 'on' : ''}"><span class="ic">${svg(ic)}</span>${label}</a>`).join('')
+  })
+  document.querySelectorAll('[data-sbicons]').forEach((el) => {
+    el.innerHTML = '<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .7 10.4 10.4 0 0 0 .8 3.6L2 4.9a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.8 6.8 0 0 0 8 4.3a6.8 6.8 0 0 0-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 9.6c-.6 0-1.1.2-1.5.6L8 11.8l1.5-1.6c-.4-.4-.9-.6-1.5-.6z"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>'
+  })
+  const s = new URLSearchParams(location.search).get('s')
+  if (s) { document.body.classList.add('single'); document.querySelector(`[data-s="${s}"]`).classList.add('on') }
+</script>
+</body>
+</html>
