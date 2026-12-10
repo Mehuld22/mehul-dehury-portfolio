@@ -445,6 +445,78 @@ export const premiumUllu = {
     },
   },
 
+  ia: {
+    heading: 'six pages, one trust layer',
+    sub: 'the header follows the buyer’s questions — what is it, is it legal, who makes it — before the bag.',
+    root: 'premiumullu.in · past the 18+ gate',
+    sections: [
+      { title: 'collection', why: 'shop by need, not by category', nodes: ['shop by need: sleep, stress, pain, nutrition', 'filter by format & strength', 'first-timer friendly · thc-free', '60-second quiz', 'product page', 'dosage ladder', 'lab report (coa)'] },
+      { title: 'hemp 101', why: 'myths answered before the sale', nodes: ['one plant, two crops', 'hemp vs marijuana', 'myths, checked', 'how cbd works', 'where to start', 'dosage guide', 'journal'] },
+      { title: 'is it legal?', why: 'the doubt that blocks the sale', nodes: ['the short answer', 'the law, 1985 → today', 'what you can and can’t do', 'questions we get asked'] },
+      { title: 'our story', why: 'who grows it, who tests it', nodes: ['himalayan origin', 'farmers → extraction → lab', 'our values'] },
+      { title: 'bag & checkout', why: 'no surprises at the till', nodes: ['free-delivery progress', '18+ check', 'pairs well with', 'upi, card, netbanking, cod', 'plain packaging', 'order tracking'] },
+      { title: 'account', why: 'refills without searching again', nodes: ['google or phone otp', 'orders · reorder', 'subscriptions', 'lab reports', 'dosage log', 'saved · addresses'] },
+    ],
+    global: {
+      label: 'on every page — the trust layer',
+      items: ['18+ age gate on arrival', 'thc & cbd on every product card', 'a certificate for every batch', 'legal status on every product', 'plain packaging by default', 'clear, non-medical claims'],
+    },
+  },
+
+  userFlows: {
+    heading: 'four journeys, start to refill',
+    sub: 'from a first visit to a third bottle — each one answers a doubt before asking for a step.',
+    items: [
+      {
+        title: 'first purchase',
+        trigger: 'a student hears cbd might help with exam stress.',
+        outcome: 'a first-timer product in the bag, with a dose they understand.',
+        steps: [
+          { kind: 'decision', title: 'are you 18 or older?', yes: { title: 'welcome in', body: 'the home page, myth vs fact up front.' }, no: { title: 'polite exit', body: 'no browsing — come back at 18.', end: true } },
+          { kind: 'screen', title: 'shop by need', body: 'stress & mood, filtered to first-timer friendly.' },
+          { kind: 'decision', title: 'knows what to pick?', yes: { title: 'product page', body: 'thc < 0.3%, cbd per ml, the batch certificate.' }, no: { title: '60-second quiz', body: 'a few questions → a gentle, low-dose pick.' } },
+          { kind: 'screen', title: 'dosage ladder', body: 'start low, go slow — the first week in drops.' },
+          { kind: 'screen', title: 'bag', body: 'an 18+ check and free-delivery progress.' },
+        ],
+      },
+      {
+        title: 'convincing family',
+        trigger: 'a caregiver’s mother refuses anything that sounds like cannabis.',
+        outcome: 'the family is convinced by evidence, not a sales pitch.',
+        steps: [
+          { kind: 'screen', title: 'hemp 101', body: 'one plant, two crops — hemp and marijuana side by side.' },
+          { kind: 'screen', title: 'myths, checked', body: 'the common myths, answered in plain words.' },
+          { kind: 'decision', title: 'still worried about the law?', yes: { title: 'is it legal?', body: 'the short answer, then the law from 1985 to today.' }, no: { title: 'straight to the product', body: 'legal status sits on every product page too.' } },
+          { kind: 'screen', title: 'lab report (coa)', body: 'batch ul-2611: thc 0.08%, tested in dehradun.' },
+          { kind: 'outcome', title: 'add to bag', body: 'a product with its proof attached.' },
+        ],
+      },
+      {
+        title: 'checkout',
+        trigger: 'two products in the bag, ready to pay.',
+        outcome: 'paid in a minute, delivered in a plain box, dose guided.',
+        steps: [
+          { kind: 'screen', title: 'bag', body: 'order summary, pairs well with, free delivery over ₹999.' },
+          { kind: 'decision', title: 'signed in?', yes: { title: 'saved address', body: 'confirm it, or tap change.' }, no: { title: 'phone otp or google', body: 'or continue with email.' } },
+          { kind: 'decision', title: 'how to pay?', yes: { label: 'upi', title: 'upi', body: 'instant, the most popular — shown first.' }, no: { label: 'other', title: 'card, netbanking or cod', body: 'cash on delivery adds a ₹49 fee.' } },
+          { kind: 'screen', title: 'order confirmed', body: 'tracking: packed in a plain box, out for delivery.' },
+          { kind: 'decision', title: 'turn on dose reminders?', yes: { title: 'reminders on', body: 'the first two weeks, guided.' }, no: { title: 'keep shopping', body: 'reminders stay in the account.' } },
+        ],
+      },
+      {
+        title: 'refill',
+        trigger: 'two weeks in, the bottle is running low.',
+        outcome: 'a refill in one tap, at a dose that works.',
+        steps: [
+          { kind: 'screen', title: 'account', body: 'orders, subscriptions and the dosage log.' },
+          { kind: 'screen', title: 'dosage log', body: '10 drops a night — sleep rated 4/5.' },
+          { kind: 'decision', title: 'is the dose working?', yes: { title: 'keep the dose', body: 'same strength, same drops.' }, no: { title: 'dosage guide', body: 'step up slowly, one rung at a time.' } },
+          { kind: 'decision', title: 'reorder how?', yes: { label: 'once', title: 'reorder', body: 'one tap from past orders.' }, no: { label: 'regularly', title: 'subscribe', body: 'refills on a schedule you can pause.' } },
+        ],
+      },
+    ],
+  },
+
   whyApp: {
     label: 'the brand',
     heading: 'hemp, honestly',
@@ -639,6 +711,93 @@ export const nyaySetu = {
     items: [
       { name: 'savitri devi, 42', from: 'domestic worker · govindpuri', goal: 'follow her husband’s case and visit him in tihar without losing a day’s wage.', friction: 'reads hindi slowly, no english; never used ecourts.', answer: 'one obvious action, in hindi, explaining the slip she holds.' },
       { name: 'mohammed irfan, 55', from: 'retired tailor · okhla', goal: 'know his son’s next hearing and what happened last.', friction: 'reads urdu, not english.', answer: 'urdu, big targets and a case that updates itself.' },
+    ],
+  },
+
+  ia: {
+    heading: 'five sections, five opportunities',
+    sub: 'each top-level section answers one opportunity area from the research.',
+    root: 'nyay setu · saket court support',
+    sections: [
+      { title: 'emergency guide', tab: 'home', why: 'the first 24 hours after an arrest', nodes: ['rights at arrest', 'first 24 hours', 'who to call', 'south delhi → saket', 'fir — your rights', 'dlsa saket contact', 'nalsa 15100'] },
+      { title: 'case tracker', tab: 'my cases', why: 'hearings without calling the lawyer', nodes: ['add case', 'hearing date + block', 'status decoder', 'adjournment alerts', 'case history', 'verdict guide'] },
+      { title: 'document guides', tab: 'help', why: 'papers written for lawyers, explained', nodes: ['bail order', 'remand order', 'charge sheet', 'court summons', 'ecourts decoder', 'glossary'] },
+      { title: 'saket + tihar', tab: 'help', why: 'the right block, gate and day', nodes: ['saket court map', 'block a / b / c guide', 'dlsa office location', 'tihar jail no. 8', 'e-mulakat guide', 'visit checklist'] },
+      { title: 'after verdict', tab: 'help', why: 'what to do once it ends', nodes: ['bail process', 'surety guide', 'your rights', 'nalsa scheme', 'after verdict'] },
+    ],
+    app: {
+      label: 'how it lands in the ecourts redesign',
+      tabs: [
+        { title: 'home', color: '#8fb0ff', holds: 'find your case, free legal aid (15100) and guides to your papers.' },
+        { title: 'my cases', color: '#9fdcb0', holds: 'the case tracker: next date, block and room, decoded status, reminders.' },
+        { title: 'today', color: '#f3c97a', note: 'new · from the walkthrough', holds: 'the cause list — is your case listed, and where.' },
+        { title: 'help', color: '#d7a6ff', holds: 'document guides, saket and tihar visits, and what to do after a verdict.' },
+      ],
+    },
+  },
+
+  userFlows: {
+    heading: 'five moments that matter',
+    sub: 'one flow per crisis point in the journey, in plain hindi by default.',
+    items: [
+      {
+        title: 'arrest crisis',
+        trigger: 'someone in the family has just been arrested.',
+        outcome: 'the family knows their rights, has free legal help and the first court date.',
+        steps: [
+          { kind: 'screen', title: 'home', body: 'an emergency banner: “koi giraftaar hua?”' },
+          { kind: 'screen', title: 'emergency guide', body: 'four steps in hindi, from arrest to saket court.' },
+          { kind: 'decision', title: 'needs free legal help?', yes: { title: 'call dlsa', body: 'block b, ground floor · nalsa 15100, one tap.' }, no: { title: 'set up the case', body: 'name and district, optional; hearing reminders on.' } },
+          { kind: 'screen', title: 'case tracker', body: '14 jan, 11 am · block b, room 47 · alert set.' },
+          { kind: 'system', title: 'ecourts / njdg lookup', body: 'case found by name and district.' },
+        ],
+      },
+      {
+        title: 'case tracker',
+        trigger: 'a returning family checks on the next hearing.',
+        outcome: 'a wasted trip saved — or the right room, on the right day.',
+        steps: [
+          { kind: 'screen', title: 'home', body: 'case card: block b, room 47, in 4 days.' },
+          { kind: 'screen', title: 'case tracker', body: 'full history, with “iska matlab?” beside every status.' },
+          { kind: 'decision', title: 'status code clear?', yes: { title: 'reminder sent', body: 'a push the day before, with an sms fallback.' }, no: { title: 'status explainer', body: 'senp = hearing moved to the next date.' } },
+          { kind: 'decision', title: 'hearing adjourned?', yes: { title: 'trip saved', body: '“don’t go today” — the new date updates itself.' }, no: { title: 'attend court', body: 'block b, room 47, with saket directions.' } },
+          { kind: 'system', title: 'ecourts / njdg sync', body: 'status refreshed after every hearing.' },
+        ],
+      },
+      {
+        title: 'document guide',
+        trigger: 'the family is handed an english legal document.',
+        outcome: 'they understand what it says and what happens next.',
+        steps: [
+          { kind: 'screen', title: 'home', body: '“kaagaz samjhein?” quick access.' },
+          { kind: 'screen', title: 'document selector', body: 'six types, bail order first.' },
+          { kind: 'decision', title: 'which document?', yes: { label: 'bail order', title: 'bail order explainer', body: 'what “bail denied” means, the grounds, the 30-day re-apply rule.' }, no: { label: 'remand · status', title: 'remand or ecourts decoder', body: '14-day custody explained; 20 status codes in plain hindi.' } },
+          { kind: 'screen', title: 'share on whatsapp', body: 'a lawyer can send any guide in one tap.' },
+        ],
+      },
+      {
+        title: 'tihar visit',
+        trigger: 'the family wants to visit tihar jail no. 8.',
+        outcome: 'a visit booked first time, with the right documents.',
+        steps: [
+          { kind: 'screen', title: 'home', body: 'a “tihar no. 8 visit plan” card.' },
+          { kind: 'screen', title: 'tihar jail no. 8', body: 'mon · wed · fri, 10 am–12 pm, gate no. 8.' },
+          { kind: 'decision', title: 'book online?', yes: { title: 'e-mulakat guide', body: 'step by step in hindi, with labelled screenshots.' }, no: { title: 'visit checklist', body: 'aadhaar + relation proof, no phone, gate 8.' } },
+          { kind: 'decision', title: 'has all documents?', yes: { title: 'visit set', body: 'slot confirmed by sms.' }, no: { title: 'alternatives', body: 'voter id or ration card, then back to the checklist.' } },
+        ],
+      },
+      {
+        title: 'after the verdict',
+        trigger: 'ecourts shows the case is decided — acquitted.',
+        outcome: 'the family leaves with dignity, knowing about compensation; the case is archived.',
+        steps: [
+          { kind: 'system', title: 'status change detected', body: 'ecourts status → acquitted.' },
+          { kind: 'screen', title: 'verdict card', body: '“bari ho gayi! aage kya karein?”' },
+          { kind: 'screen', title: 'post-verdict guide', body: 'three parts: immediate steps, nalsa, support.' },
+          { kind: 'decision', title: 'what do they need?', yes: { label: 'papers', title: 'documents & release', body: 'saket copy counter, block b; tihar release process.' }, no: { label: 'help', title: 'nalsa & support', body: 'compensation, who qualifies, 15100; ngo and counselling contacts.' } },
+          { kind: 'outcome', title: 'case archived', body: 'with an anonymous feedback option.' },
+        ],
+      },
     ],
   },
 

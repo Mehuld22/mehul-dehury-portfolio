@@ -809,6 +809,301 @@ function Canvas({ study, n }) {
   )
 }
 
+/* ============================== information architecture ============================== */
+
+function InfoArch({ study, n }) {
+  const a = study.ia
+  const tabColor = Object.fromEntries((a.app?.tabs ?? []).map((t) => [t.title, t.color]))
+  const wide = a.sections.length > 5
+  const tree = wide ? 'hidden lg:block' : 'hidden md:block'
+  return (
+    <Section index={n} label="information architecture" heading={a.heading} sub={a.sub} className="bg-ink-2">
+      {/* sitemap */}
+      <div className="relative mt-16 overflow-hidden rounded-[2rem] border border-white/10 bg-ink p-5 md:p-10">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
+        />
+        <FadeUp className="relative flex justify-center">
+          <div className="rounded-2xl border px-6 py-4 text-center" style={{ borderColor: study.tint, background: `${study.tint}14` }}>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-white/50">app root</p>
+            <p className="mt-1 font-display text-xl md:text-2xl" style={{ color: study.tint }}>
+              {a.root}
+            </p>
+          </div>
+        </FadeUp>
+        {/* connectors: trunk + bus */}
+        <div aria-hidden className={clsx('relative', tree)}>
+          <div className="mx-auto h-8 w-px bg-white/25" />
+          <div className="h-px bg-white/25" style={{ marginInline: `calc((100% - ${(a.sections.length - 1) * (wide ? 12 : 16)}px) / ${a.sections.length * 2})` }} />
+        </div>
+
+        <ol className={clsx('relative mt-8 grid gap-6 sm:grid-cols-2', wide ? 'md:grid-cols-3 lg:mt-0 lg:grid-cols-6 lg:gap-3' : 'md:mt-0 md:grid-cols-5 md:gap-4')}>
+          {a.sections.map((s, i) => {
+            const c = tabColor[s.tab] || study.tint
+            return (
+              <motion.li
+                key={s.title}
+                className={clsx('relative', wide ? 'lg:pt-8' : 'md:pt-8')}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.8, ease: EASE_OUT, delay: i * 0.08 }}
+              >
+                <span aria-hidden className={clsx('absolute left-1/2 top-0 h-8 w-px bg-white/25', tree)} />
+                <div className="relative rounded-2xl border border-white/10 bg-ink-3 p-4" style={{ borderTop: `3px solid ${c}` }}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] tabular-nums text-white/45">{String(i + 1).padStart(2, '0')}</span>
+                    {s.tab && (
+                      <span className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ color: c, background: `${c}1f` }}>
+                        → {s.tab}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-2 font-display text-xl leading-tight">{s.title}</h3>
+                  <p className="mt-1 text-xs leading-snug text-white/55">{s.why}</p>
+                </div>
+                {/* children, tree style */}
+                <ul className="relative ml-5 mt-0 border-l border-white/20 pt-3">
+                  {s.nodes.map((node, j) => (
+                    <motion.li
+                      key={node}
+                      className="relative pb-2 pl-4 last:pb-0"
+                      initial={{ opacity: 0, x: -8 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.3 + i * 0.08 + j * 0.04 }}
+                    >
+                      <span aria-hidden className="absolute left-0 top-1/2 h-px w-3 bg-white/20" />
+                      <span className="block rounded-lg border border-white/10 bg-ink-2/80 px-2.5 py-1.5 text-[13px] leading-snug text-white/80">
+                        {node}
+                      </span>
+                    </motion.li>
+                  ))}
+                </ul>
+              </motion.li>
+            )
+          })}
+        </ol>
+
+        {a.global && (
+          <FadeUp className="relative mt-10">
+           <div className="rounded-2xl border border-dashed p-5" style={{ borderColor: `${study.tint}66` }}>
+            <p className="text-[10px] uppercase tracking-[0.3em]" style={{ color: study.tint }}>
+              {a.global.label}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {a.global.items.map((g) => (
+                <span key={g} className="rounded-full px-3 py-1.5 text-[13px] text-white/85" style={{ background: `${study.tint}1a` }}>
+                  {g}
+                </span>
+              ))}
+            </div>
+           </div>
+          </FadeUp>
+        )}
+      </div>
+
+      {/* how the sections land in the app's tab bar */}
+      {a.app && (
+        <FadeUp className="mt-14">
+          <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">{a.app.label}</p>
+          <div className="mt-5 grid gap-3 rounded-[2rem] border border-white/10 bg-ink p-3 sm:grid-cols-2 lg:grid-cols-4">
+            {a.app.tabs.map((t) => {
+              const from = a.sections.filter((s) => s.tab === t.title)
+              return (
+                <div key={t.title} className="flex flex-col rounded-[1.4rem] p-5" style={{ background: `${t.color}10`, boxShadow: `inset 0 0 0 1px ${t.color}33` }}>
+                  <div className="flex items-center gap-2">
+                    <span className="size-2 rounded-full" style={{ background: t.color }} />
+                    <p className="font-display text-xl" style={{ color: t.color }}>
+                      {t.title}
+                    </p>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-white/70">{t.holds}</p>
+                  <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
+                    {from.length ? (
+                      from.map((s) => (
+                        <span key={s.title} className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/75">
+                          {s.title}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="rounded-full px-2.5 py-1 text-[11px] font-medium" style={{ color: t.color, background: `${t.color}1f` }}>
+                        {t.note}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </FadeUp>
+      )}
+    </Section>
+  )
+}
+
+/* ============================== user flows ============================== */
+
+const FLOW_GREEN = '#9fdcb0'
+const FLOW_RED = '#ef8a7f'
+
+function FlowArrow({ h = 'h-8' }) {
+  return (
+    <div aria-hidden className={clsx('relative mx-auto w-px bg-white/30', h)}>
+      <span className="absolute -bottom-px left-1/2 size-0 -translate-x-1/2 border-x-[5px] border-t-[6px] border-x-transparent border-t-white/40" />
+    </div>
+  )
+}
+
+function FlowTerminal({ text, tag, study, end }) {
+  return (
+    <div
+      className="mx-auto max-w-sm rounded-full border px-6 py-3 text-center"
+      style={end ? { borderColor: study.tint, background: `${study.tint}1a` } : { borderColor: 'rgba(255,255,255,0.3)' }}
+    >
+      <p className="text-[10px] uppercase tracking-[0.3em]" style={{ color: end ? study.tint : 'rgba(255,255,255,0.5)' }}>
+        {tag}
+      </p>
+      <p className="mt-1 text-sm leading-snug text-white/90">{text}</p>
+    </div>
+  )
+}
+
+function FlowBox({ node, study, small }) {
+  const system = node.kind === 'system'
+  const outcome = node.kind === 'outcome'
+  return (
+    <div
+      className={clsx('mx-auto w-full rounded-2xl border text-center', small ? 'flex-1 p-3' : 'max-w-sm p-4', system ? 'border-dashed border-white/30 bg-transparent' : 'border-white/10 bg-ink-3')}
+      style={outcome ? { borderColor: study.tint, background: `${study.tint}14` } : node.end ? { borderRadius: 999, borderStyle: 'dashed', borderColor: 'rgba(239,138,127,0.5)', background: 'transparent' } : undefined}
+    >
+      {node.end && <p className="mb-1 text-[10px] uppercase tracking-[0.25em] text-[#ef8a7f]">exit</p>}
+      {system && <p className="mb-1 text-[10px] uppercase tracking-[0.25em] text-white/45">system</p>}
+      <p className={clsx('font-display leading-snug', small ? 'text-base' : 'text-lg')}>{node.title}</p>
+      {node.body && <p className={clsx('mt-1 leading-relaxed text-white/60', small ? 'text-xs' : 'text-sm')}>{node.body}</p>}
+    </div>
+  )
+}
+
+function FlowDecision({ step, study }) {
+  const opts = [
+    { node: step.yes, label: step.yes.label ?? 'yes', color: step.yes.label ? 'rgba(255,255,255,0.75)' : FLOW_GREEN },
+    { node: step.no, label: step.no.label ?? 'no', color: step.no.label ? 'rgba(255,255,255,0.75)' : FLOW_RED },
+  ]
+  return (
+    <div>
+      {/* diamond */}
+      <div className="relative mx-auto grid h-28 w-64 place-items-center">
+        <svg aria-hidden viewBox="0 0 256 112" className="absolute inset-0 size-full" preserveAspectRatio="none">
+          <polygon points="128,2 254,56 128,110 2,56" fill={`${study.tint}14`} stroke={study.tint} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <p className="relative px-14 text-center font-display text-base leading-tight" style={{ color: study.tint }}>
+          {step.title}
+        </p>
+      </div>
+      {/* split */}
+      <div aria-hidden className="relative h-10">
+        <span className="absolute left-1/2 top-0 h-5 w-px bg-white/30" />
+        <span className="absolute left-1/4 right-1/4 top-5 h-px bg-white/30" />
+        <span className="absolute left-1/4 top-5 h-5 w-px bg-white/30" />
+        <span className="absolute right-1/4 top-5 h-5 w-px bg-white/30" />
+      </div>
+      <div className="grid grid-cols-2">
+        {opts.map((o) => (
+          <div key={o.label} className="flex flex-col items-center px-1.5 sm:px-3">
+            <span className="mb-2 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: o.color, background: `${o.color.startsWith('#') ? o.color + '22' : 'rgba(255,255,255,0.08)'}` }}>
+              {o.label}
+            </span>
+            <FlowBox node={o.node} study={study} small />
+          </div>
+        ))}
+      </div>
+      {/* merge — a branch that ends (node.end) doesn't rejoin */}
+      <div aria-hidden className="relative h-10">
+        {!step.yes.end && <span className="absolute left-1/4 top-0 h-5 w-px bg-white/30" />}
+        {!step.no.end && <span className="absolute right-1/4 top-0 h-5 w-px bg-white/30" />}
+        <span className={clsx('absolute top-5 h-px bg-white/30', step.yes.end ? 'left-1/2' : 'left-1/4', step.no.end ? 'right-1/2' : 'right-1/4')} />
+        <span className="absolute left-1/2 top-5 h-5 w-px bg-white/30" />
+      </div>
+    </div>
+  )
+}
+
+function UserFlows({ study, n }) {
+  const f = study.userFlows
+  const [active, setActive] = useState(0)
+  const flow = f.items[active]
+  return (
+    <Section index={n} label="user flows" heading={f.heading} sub={f.sub}>
+      <div className="mt-14 grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-12">
+        {/* flow picker */}
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <ol className="space-y-2" role="tablist" aria-label="user flows">
+            {f.items.map((it, i) => (
+              <li key={it.title}>
+                <button
+                  role="tab"
+                  aria-selected={i === active}
+                  onClick={() => setActive(i)}
+                  className={clsx(
+                    'w-full rounded-2xl border p-4 text-left transition-colors duration-300',
+                    i === active ? 'border-transparent' : 'border-white/10 hover:border-white/30',
+                  )}
+                  style={i === active ? { background: `${study.tint}1a`, boxShadow: `inset 0 0 0 1px ${study.tint}66` } : undefined}
+                >
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-xs tabular-nums" style={{ color: i === active ? study.tint : 'rgba(255,255,255,0.4)' }}>
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className={clsx('font-display text-lg', i === active ? 'text-white' : 'text-white/70')}>{it.title}</span>
+                  </div>
+                  {i === active && <p className="mt-1 pl-8 text-sm leading-snug text-white/65">{it.trigger}</p>}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 pl-1 text-xs text-white/55">
+            <span className="flex items-center gap-2"><span className="h-3 w-5 rounded-full border border-white/40" />start / end</span>
+            <span className="flex items-center gap-2"><span className="size-3 rounded-[3px] border border-white/30 bg-ink-3" />screen</span>
+            <span className="flex items-center gap-2"><span className="size-2.5 rotate-45 border" style={{ borderColor: study.tint }} />decision</span>
+            <span className="flex items-center gap-2"><span className="size-3 rounded-[3px] border border-dashed border-white/40" />system</span>
+          </div>
+        </div>
+
+        {/* flowchart */}
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-ink-2 px-3 py-8 sm:px-8 md:py-10">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-60"
+            style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
+          />
+          <motion.div key={active} className="relative" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.07 } } }}>
+            {[
+              { kind: 'start' },
+              ...flow.steps,
+              { kind: 'end' },
+            ].map((s, i, all) => (
+              <motion.div
+                key={i}
+                variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } } }}
+              >
+                {s.kind === 'start' && <FlowTerminal text={flow.trigger} tag="trigger" study={study} />}
+                {s.kind === 'end' && <FlowTerminal text={flow.outcome} tag="outcome" study={study} end />}
+                {s.kind === 'decision' && <FlowDecision step={s} study={study} />}
+                {!['start', 'end', 'decision'].includes(s.kind) && <FlowBox node={s} study={study} />}
+                {i < all.length - 1 && s.kind !== 'decision' && <FlowArrow />}
+                {s.kind === 'decision' && i < all.length - 1 && <FlowArrow h="h-4" />}
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
 /* ============================== heuristic audit ============================== */
 
 const HEURISTICS = [
@@ -1206,6 +1501,8 @@ const SECTIONS = [
   ['insights', Insights],
   ['archetypes', Archetypes],
   ['canvas', Canvas],
+  ['ia', InfoArch],
+  ['userFlows', UserFlows],
   ['audit', Audit],
   ['whyApp', WhyApp],
   ['flow', Flow],
