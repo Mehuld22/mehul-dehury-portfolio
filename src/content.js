@@ -6,8 +6,16 @@ export const links = {
 
 export const hero = {
   eyebrow: 'mehul dehury — designer',
+  // *word* = set in the serif italic
+  title: 'designing *products* and *campaigns*, starting with the people who use them.',
   headline: 'passionate about crafting meaningful digital interactions and elevating user experiences.',
   highlight: ['meaningful', 'digital', 'interactions'],
+  meta: [
+    { k: 'discipline', v: 'product & communication design' },
+    { k: 'based in', v: 'india' },
+    { k: 'latest', v: 'head of communication design, coca-cola ahm ’26' },
+    { k: 'status', v: 'available for work' },
+  ],
 }
 
 export const approach = {
@@ -18,13 +26,14 @@ export const approach = {
 
 export const clients = {
   heading: 'designed solutions built for users — and used by thousands.',
+  // crop = visible-ink box inside the file (x0, y0, x1, y1); aspect/density of that box drive optical sizing
   logos: [
-    { name: '91 Astrology', image: 'logo-91.png', width: 54 },
-    { name: 'Internshala', image: 'logo-internshala.png', width: 102 },
-    { name: 'Morris Garages', image: 'logo-mg.svg', width: 50 },
-    { name: 'Honda', image: 'logo-honda.svg', width: 58 },
-    { name: 'Binge Networks', image: 'logo-binge.png', width: 60 },
-    { name: 'Foreantech', image: 'logo-foreantech.png', width: 70 },
+    { name: '91 Astrology', image: 'logo-91.png', width: 54, crop: [0.118, 0.026, 0.872, 0.989], aspect: 0.83, density: 0.52 },
+    { name: 'Internshala', image: 'logo-internshala.png', width: 102, crop: [0.053, 0.165, 0.938, 0.68], aspect: 4.04, density: 0.23 },
+    { name: 'Morris Garages', image: 'logo-mg.svg', width: 50, aspect: 1.07, density: 0.51 },
+    { name: 'Honda', image: 'logo-honda.svg', width: 58, aspect: 1.14, density: 0.41 },
+    { name: 'Binge Networks', image: 'logo-binge.png', width: 60, aspect: 1.1, density: 0.28 },
+    { name: 'Foreantech', image: 'logo-foreantech.png', width: 70, aspect: 1.77, density: 0.23 },
   ],
 }
 
@@ -33,7 +42,49 @@ export const experience = {
   lead: 'worked as the',
   role: 'head – communication design (perfect pitch)',
   body: 'for the coca-cola all hands meet 2026 in udaipur, overseeing the project’s design and communication requirements from concept to execution.',
-  href: 'https://drive.google.com/drive/folders/1JCIfNMOeOSb2g2yoHHwchoDHgRfN3VFk?usp=sharing',
+  // every file made for the campaign in drive: options, iterations and finals
+  designed: 164,
+  stats: [
+    { value: '03', label: 'campaign phases' },
+    { value: '11', label: 'finals shown here' },
+    { value: '04', label: 'formats — emailers, posters, gifs, guides' },
+    { value: '02', label: 'days in udaipur' },
+  ],
+  // finalised graphics only (no caricatures of colleagues) from the AHM '26 "Gameplan" campaign, told in the order employees saw it
+  phases: [
+    {
+      id: 'buildup',
+      label: 'build-up',
+      note: 'building excitement in the weeks before the event.',
+      items: [
+        { src: 'coke/theme-launch.gif', w: 1200, h: 1500, title: 'what does gameplan mean to you?', kind: 'theme launch', motion: true },
+        { src: 'coke/playlist.gif', w: 1200, h: 1500, title: 'every great gameplan starts with the right soundtrack', kind: 'playlist emailer', motion: true },
+        { src: 'coke/know-before.jpg', w: 1600, h: 1037, title: 'know before you go', kind: 'destination emailer', wide: true },
+        { src: 'coke/emcee.jpg', w: 1515, h: 1600, title: 'ready for your mic drop moment?', kind: 'emcee call-out' },
+        { src: 'coke/app-download.jpg', w: 993, h: 1600, title: '#ahm26goesviral', kind: 'event app launch' },
+      ],
+    },
+    {
+      id: 'lineup',
+      label: 'line-up reveals',
+      note: 'silhouette teasers that turned the speaker and artist line-up into a guessing game.',
+      items: [
+        { src: 'coke/speakers-day1.jpg', w: 659, h: 1600, title: 'the stars of indian cricket & indie pop', kind: 'speaker teaser · day 1' },
+        { src: 'coke/speakers-day2.jpg', w: 822, h: 1600, title: 'two icons. one stage.', kind: 'speaker teaser · day 2' },
+        { src: 'coke/lineup.jpg', w: 791, h: 1600, title: 'crack the line-up', kind: 'performer teaser' },
+        { src: 'coke/kakkar-teaser.jpg', w: 1200, h: 1600, title: 'guess who’s performing at ahm’26?', kind: 'artist teaser' },
+      ],
+    },
+    {
+      id: 'wrap',
+      label: 'wrap-up',
+      note: 'closing the loop after the event — results and the moments people talked about.',
+      items: [
+        { src: 'coke/face-off-results.jpg', w: 735, h: 1600, title: 'winner announcement', kind: 'results mailer' },
+        { src: 'coke/manganiyar.jpg', w: 1082, h: 1600, title: 'the manganiyar seduction', kind: 'performance recap' },
+      ],
+    },
+  ],
 }
 
 export const work = {
@@ -49,7 +100,8 @@ export const work = {
         description: 'Premium Ullu is a hemp and CBD brand and online store that explains the science, the dosage and the law before it asks for a sale.',
         href: 'https://www.figma.com/design/Pd9zv6wajGXdsIoDtqV8Oo/Premium-Ullu?node-id=0-1&t=Wl1giNBSHBxrlBzi-1',
         kind: 'laptop',
-        images: ['ullu-cover.png'],
+        frame: true,
+        images: ['ullu-home.jpg'],
         tint: '#8fbf9f',
         tags: ['branding', 'e-commerce'],
       },
@@ -69,6 +121,7 @@ export const work = {
         description: 'Field research with families of undertrials at Saket court and Tihar, and a redesign of the eCourts Services app tested through a cognitive walkthrough.',
         href: '#/work/nyay-setu',
         kind: 'phones',
+        frame: true,
         images: ['ecourts-v2-case.jpg', 'ecourts-v2-home.jpg', 'ecourts-v2-today.jpg'],
         tint: '#8fb0ff',
         tags: ['ux research', 'app redesign'],
@@ -79,7 +132,7 @@ export const work = {
     id: 'real-work',
     label: 'real work',
     heading: 'shipped for clients',
-    sub: 'interfaces designed with real teams, for real users — from b2b dashboards to a consumer app.',
+    sub: 'interfaces designed with real teams, for real users — b2b platforms and dashboards.',
     projects: [
       {
         slug: 'verdis',
@@ -100,16 +153,6 @@ export const work = {
         images: ['binge.png'],
         tint: '#e03024',
         tags: ['dashboard', 'media'],
-      },
-      {
-        slug: '91-astrology',
-        title: '91 astrology',
-        description: 'Redesigned the 91 Astrology app and website UI for better usability and visual hierarchy.',
-        href: 'https://www.91astrology.com/store',
-        kind: 'phones',
-        images: ['astro-1.png', 'astro-2.png', 'astro-3.png'],
-        tint: '#7b4dff',
-        tags: ['mobile app', 'website', 'ui redesign'],
       },
     ],
   },

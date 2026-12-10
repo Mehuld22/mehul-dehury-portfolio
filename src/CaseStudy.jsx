@@ -79,7 +79,8 @@ function CaseHero({ study, index, total }) {
   const glow = useTransform(scrollYProgress, [0, 1], [1, 0.4])
 
   return (
-    <section ref={ref} className="grain relative overflow-hidden px-5 pb-20 pt-32 md:px-8 md:pb-28 md:pt-40">
+    <section ref={ref} className="relative overflow-hidden px-5 pb-20 pt-36 md:px-8 md:pb-28 md:pt-48">
+      <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
       <motion.div
         aria-hidden
         className="pointer-events-none absolute -right-[20%] top-[10%] h-[80vmax] w-[80vmax] rounded-full blur-3xl"
@@ -89,12 +90,12 @@ function CaseHero({ study, index, total }) {
         <div>
           <motion.a
             href="#work"
-            className="group inline-flex items-center gap-2 rounded-full border border-white/15 py-1.5 pl-2 pr-4 text-xs uppercase tracking-[0.25em] text-white/75 transition-colors hover:border-white hover:text-white"
+            className="group inline-flex items-center gap-2 rounded-md border border-white/15 py-1.5 pl-1.5 pr-3 font-mono text-xs text-white/75 transition-colors hover:border-white hover:text-white"
             initial={{ opacity: 0, y: 20 }}
             animate={ready ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.2 }}
           >
-            <span className="grid size-6 place-items-center rounded-full bg-white text-black transition-transform duration-500 group-hover:-translate-x-0.5">
+            <span className="grid size-6 place-items-center rounded-[4px] bg-white text-black transition-transform duration-500 group-hover:-translate-x-0.5">
               <ArrowLeft className="size-3" />
             </span>
             all work
@@ -119,7 +120,7 @@ function CaseHero({ study, index, total }) {
             className="mt-6 font-display text-[clamp(3.6rem,10vw,8.5rem)] leading-[0.92]"
           />
           <motion.p
-            className="mt-3 font-display text-2xl italic md:text-3xl"
+            className="mt-3 font-display text-2xl md:text-3xl"
             style={{ color: study.tint }}
             initial={{ opacity: 0, y: 20 }}
             animate={ready ? { opacity: 1, y: 0 } : {}}
@@ -167,7 +168,7 @@ function CaseHero({ study, index, total }) {
       </div>
 
       <motion.dl
-        className="relative mx-auto mt-20 grid max-w-6xl grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 md:mt-28 md:grid-cols-5"
+        className="relative mx-auto mt-20 grid max-w-6xl grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 md:mt-28 md:grid-cols-5"
         initial="hidden"
         animate={ready ? 'show' : 'hidden'}
         variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 1.1 } } }}
@@ -225,7 +226,7 @@ function Problem({ study, n }) {
         {p.journey.map((j, i) => (
           <motion.li
             key={j.step}
-            className="group relative overflow-hidden rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-8"
+            className="group relative overflow-hidden rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8"
             variants={{ hidden: { opacity: 0, y: 60 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE_OUT } } }}
           >
             <span
@@ -256,7 +257,7 @@ function Goals({ study, n }) {
         {g.items.map((item, i) => (
           <li key={item.title} className={clsx(i < 2 ? 'md:col-span-3' : 'md:col-span-2')}>
             <FadeUp delay={(i % 3) * 0.1} className="h-full">
-              <TiltCard className="h-full rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-8">
+              <TiltCard className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
                 <span className="text-xs uppercase tracking-[0.3em]" style={{ color: study.tint }}>
                   goal {String(i + 1).padStart(2, '0')}
                 </span>
@@ -298,7 +299,7 @@ function Method({ study, n }) {
         <div className="grid grid-cols-3 gap-3 self-start md:gap-4">
           {m.stats.map((s, i) => (
             <FadeUp key={s.label} delay={i * 0.12}>
-              <div className="flex aspect-[3/4] flex-col justify-between rounded-3xl border border-white/10 bg-ink-3 p-4 md:p-6">
+              <div className="flex aspect-[3/4] flex-col justify-between rounded-xl border border-white/10 bg-ink-3 p-4 md:p-6">
                 <CountUp value={s.value} className="font-display text-[clamp(2.6rem,6vw,5rem)] leading-none" />
                 <span className="text-xs uppercase tracking-[0.2em] text-white/60 md:text-sm md:normal-case md:tracking-normal">{s.label}</span>
               </div>
@@ -348,7 +349,7 @@ function Donut({ chart, delay, tones = DONUT_TONES }) {
   const lead = chart.data[0]
   let offset = 0
   return (
-    <div ref={ref} className="flex h-full flex-col rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-7">
+    <div ref={ref} className="flex h-full flex-col rounded-xl border border-white/10 bg-ink-3 p-6 md:p-7">
       <h3 className="min-h-[3rem] font-display text-xl leading-tight md:text-2xl">{chart.title}</h3>
       <div className="relative mx-auto my-6 w-[70%] max-w-[200px]">
         <svg viewBox="0 0 120 120" className="-rotate-90">
@@ -455,7 +456,7 @@ function Archetypes({ study, n }) {
       <div className={clsx('mt-14 grid gap-4', a.items.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3')}>
         {a.items.map((p, i) => (
           <FadeUp key={p.name} delay={i * 0.12} className="h-full">
-            <TiltCard className="flex h-full flex-col rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-8">
+            <TiltCard className="flex h-full flex-col rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
               <span className="font-display text-6xl leading-none tabular-nums" style={{ color: tonesOf(study)[i] }}>
                 {String(i + 1).padStart(2, '0')}
               </span>
@@ -560,7 +561,7 @@ function System({ study, n }) {
     <Section index={n} label="design system" heading={s.heading} sub={s.sub}>
       <div className="mt-14 grid gap-4 lg:grid-cols-2">
         <FadeUp className="h-full">
-          <div className="h-full rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-10">
+          <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-10">
             <div className="flex items-start justify-between gap-6">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">typeface</p>
@@ -598,7 +599,7 @@ function System({ study, n }) {
           </div>
         </FadeUp>
         <FadeUp delay={0.1} className="h-full">
-          <div className="h-full rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-10">
+          <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-10">
             <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">colour</p>
             <motion.ul
               className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
@@ -614,7 +615,7 @@ function System({ study, n }) {
                   variants={{ hidden: { opacity: 0, scale: 0.8 }, show: { opacity: 1, scale: 1, transition: { duration: 0.7, ease: EASE_OUT } } }}
                 >
                   <span
-                    className="block aspect-square rounded-2xl border border-white/10 transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[-3deg]"
+                    className="block aspect-square rounded-lg border border-white/10 transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[-3deg]"
                     style={{ background: c.hex }}
                   />
                   <span className="mt-2 block text-sm text-white">{c.name}</span>
@@ -647,7 +648,7 @@ function Screens({ study, n }) {
         {s.items.map((item, i) => (
           <FadeUp key={item.image} delay={i * 0.12} amount={0.2}>
             <figure className="group">
-              <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-ink-3 px-10 pt-10">
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-ink-3 px-10 pt-10">
                 <div
                   aria-hidden
                   className="absolute inset-x-0 bottom-0 h-2/3 opacity-50 blur-2xl transition-opacity duration-700 group-hover:opacity-90"
@@ -677,7 +678,7 @@ function Screens({ study, n }) {
 function BrowserShot({ study, item, tall }) {
   return (
     <figure className="group">
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+      <div className="overflow-hidden rounded-lg border border-white/10 bg-ink-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
         <div className="flex h-9 items-center gap-1.5 border-b border-white/10 px-4">
           {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
             <span key={c} className="size-2.5 rounded-full" style={{ background: c }} />
@@ -777,7 +778,7 @@ function Canvas({ study, n }) {
   const block = (key, cls) => {
     const b = c.blocks[key]
     return (
-      <div className={clsx('rounded-3xl border border-white/10 bg-ink-3 p-5 md:p-6', cls)}>
+      <div className={clsx('rounded-xl border border-white/10 bg-ink-3 p-5 md:p-6', cls)}>
         <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
           {b.title}
         </p>
@@ -819,14 +820,14 @@ function InfoArch({ study, n }) {
   return (
     <Section index={n} label="information architecture" heading={a.heading} sub={a.sub} className="bg-ink-2">
       {/* sitemap */}
-      <div className="relative mt-16 overflow-hidden rounded-[2rem] border border-white/10 bg-ink p-5 md:p-10">
+      <div className="relative mt-16 overflow-hidden rounded-xl border border-white/10 bg-ink p-5 md:p-10">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-60"
           style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
         />
         <FadeUp className="relative flex justify-center">
-          <div className="rounded-2xl border px-6 py-4 text-center" style={{ borderColor: study.tint, background: `${study.tint}14` }}>
+          <div className="rounded-lg border px-6 py-4 text-center" style={{ borderColor: study.tint, background: `${study.tint}14` }}>
             <p className="text-[10px] uppercase tracking-[0.3em] text-white/50">app root</p>
             <p className="mt-1 font-display text-xl md:text-2xl" style={{ color: study.tint }}>
               {a.root}
@@ -852,7 +853,7 @@ function InfoArch({ study, n }) {
                 transition={{ duration: 0.8, ease: EASE_OUT, delay: i * 0.08 }}
               >
                 <span aria-hidden className={clsx('absolute left-1/2 top-0 h-8 w-px bg-white/25', tree)} />
-                <div className="relative rounded-2xl border border-white/10 bg-ink-3 p-4" style={{ borderTop: `3px solid ${c}` }}>
+                <div className="relative rounded-lg border border-white/10 bg-ink-3 p-4" style={{ borderTop: `3px solid ${c}` }}>
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] tabular-nums text-white/45">{String(i + 1).padStart(2, '0')}</span>
                     {s.tab && (
@@ -889,7 +890,7 @@ function InfoArch({ study, n }) {
 
         {a.global && (
           <FadeUp className="relative mt-10">
-           <div className="rounded-2xl border border-dashed p-5" style={{ borderColor: `${study.tint}66` }}>
+           <div className="rounded-lg border border-dashed p-5" style={{ borderColor: `${study.tint}66` }}>
             <p className="text-[10px] uppercase tracking-[0.3em]" style={{ color: study.tint }}>
               {a.global.label}
             </p>
@@ -909,11 +910,11 @@ function InfoArch({ study, n }) {
       {a.app && (
         <FadeUp className="mt-14">
           <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">{a.app.label}</p>
-          <div className="mt-5 grid gap-3 rounded-[2rem] border border-white/10 bg-ink p-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid gap-3 rounded-xl border border-white/10 bg-ink p-3 sm:grid-cols-2 lg:grid-cols-4">
             {a.app.tabs.map((t) => {
               const from = a.sections.filter((s) => s.tab === t.title)
               return (
-                <div key={t.title} className="flex flex-col rounded-[1.4rem] p-5" style={{ background: `${t.color}10`, boxShadow: `inset 0 0 0 1px ${t.color}33` }}>
+                <div key={t.title} className="flex flex-col rounded-lg p-5" style={{ background: `${t.color}10`, boxShadow: `inset 0 0 0 1px ${t.color}33` }}>
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full" style={{ background: t.color }} />
                     <p className="font-display text-xl" style={{ color: t.color }}>
@@ -976,7 +977,7 @@ function FlowBox({ node, study, small }) {
   const outcome = node.kind === 'outcome'
   return (
     <div
-      className={clsx('mx-auto w-full rounded-2xl border text-center', small ? 'flex-1 p-3' : 'max-w-sm p-4', system ? 'border-dashed border-white/30 bg-transparent' : 'border-white/10 bg-ink-3')}
+      className={clsx('mx-auto w-full rounded-lg border text-center', small ? 'flex-1 p-3' : 'max-w-sm p-4', system ? 'border-dashed border-white/30 bg-transparent' : 'border-white/10 bg-ink-3')}
       style={outcome ? { borderColor: study.tint, background: `${study.tint}14` } : node.end ? { borderRadius: 999, borderStyle: 'dashed', borderColor: 'rgba(239,138,127,0.5)', background: 'transparent' } : undefined}
     >
       {node.end && <p className="mb-1 text-[10px] uppercase tracking-[0.25em] text-[#ef8a7f]">exit</p>}
@@ -1048,7 +1049,7 @@ function UserFlows({ study, n }) {
                   aria-selected={i === active}
                   onClick={() => setActive(i)}
                   className={clsx(
-                    'w-full rounded-2xl border p-4 text-left transition-colors duration-300',
+                    'w-full rounded-lg border p-4 text-left transition-colors duration-300',
                     i === active ? 'border-transparent' : 'border-white/10 hover:border-white/30',
                   )}
                   style={i === active ? { background: `${study.tint}1a`, boxShadow: `inset 0 0 0 1px ${study.tint}66` } : undefined}
@@ -1073,7 +1074,7 @@ function UserFlows({ study, n }) {
         </div>
 
         {/* flowchart */}
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-ink-2 px-3 py-8 sm:px-8 md:py-10">
+        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-ink-2 px-3 py-8 sm:px-8 md:py-10">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 opacity-60"
@@ -1283,7 +1284,7 @@ function Walkthrough({ study, n }) {
     <Section index={n} label="cognitive walkthrough" heading={w.heading} sub={w.sub} className="bg-ink-2">
       <div className="mt-14 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <FadeUp className="h-full">
-          <div className="h-full rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-8">
+          <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
             <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
               the user
             </p>
@@ -1291,7 +1292,7 @@ function Walkthrough({ study, n }) {
           </div>
         </FadeUp>
         <FadeUp delay={0.1} className="h-full">
-          <ol className="grid h-full gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2">
+          <ol className="grid h-full gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-2">
             {w.questions.map((q, i) => (
               <li key={q.short} className="bg-ink-3 p-5 md:p-6">
                 <span className="text-[11px] uppercase tracking-[0.25em] text-white/50">
@@ -1307,7 +1308,7 @@ function Walkthrough({ study, n }) {
       <FadeUp className="mt-6">
         <div className="grid gap-4 sm:grid-cols-2">
           {totals.map(([label, v], i) => (
-            <div key={label} className="flex items-end justify-between gap-6 rounded-3xl border border-white/10 bg-ink-3 p-6 md:p-8">
+            <div key={label} className="flex items-end justify-between gap-6 rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">{label}</p>
                 <p className="mt-2 text-sm text-white/70">checks answered “yes” across all {all.length} steps</p>
@@ -1329,7 +1330,7 @@ function Walkthrough({ study, n }) {
             aria-selected={i === active}
             onClick={() => setActive(i)}
             className={clsx(
-              'rounded-full border px-5 py-2.5 text-sm transition-colors duration-300',
+              'rounded-md border px-4 py-2.5 font-mono text-[13px] transition-colors duration-300',
               i === active ? 'border-white bg-white text-black' : 'border-white/15 text-white/75 hover:border-white/50 hover:text-white',
             )}
           >
@@ -1425,7 +1426,7 @@ function Reflection({ study, n }) {
         <ul className="grid gap-3 sm:grid-cols-2">
           {r.next.map((n, i) => (
             <FadeUp key={n.title} delay={(i % 2) * 0.1} className="h-full">
-              <li className="h-full rounded-3xl border border-white/10 bg-ink-3 p-6">
+              <li className="h-full rounded-xl border border-white/10 bg-ink-3 p-6">
                 <span className="text-xs uppercase tracking-[0.3em]" style={{ color: study.tint }}>
                   next {String(i + 1).padStart(2, '0')}
                 </span>
@@ -1442,42 +1443,33 @@ function Reflection({ study, n }) {
 
 function Outro({ study }) {
   return (
-    <section className="grain relative overflow-hidden px-5 py-32 text-center md:px-8 md:py-44">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 size-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{ background: `radial-gradient(circle, ${study.tint}33, transparent 55%)` }}
-      />
+    <section className="relative overflow-hidden border-t border-white/10 px-5 py-32 text-center md:px-8 md:py-44">
       <div className="relative mx-auto max-w-4xl">
-        <FlipLetters text={study.links.behance || study.links.figma ? 'see it in full' : 'thanks for reading'} className="font-display text-[clamp(2.8rem,8vw,7rem)] leading-[0.98]" />
-        <FadeUp delay={0.3} className="mt-12 flex flex-wrap items-center justify-center gap-4">
+        <FlipLetters text={study.links.behance || study.links.figma ? 'see it in full' : 'thanks for reading'} className="font-display text-[clamp(2.8rem,8vw,6.4rem)] leading-[0.98]" />
+        <FadeUp delay={0.3} className="mt-12 flex flex-wrap items-center justify-center gap-3">
           {[
             ['behance', study.links.behance],
             ['figma file', study.links.figma],
           ]
             .filter(([, href]) => href)
             .map(([label, href], i) => (
-            <Magnetic key={label}>
               <a
+                key={label}
                 href={href}
                 target="_blank"
                 rel="noreferrer"
                 className={clsx(
-                  'group relative inline-flex items-center gap-3 overflow-hidden rounded-full py-3 pl-7 pr-3 font-medium',
-                  i === 0 ? 'bg-white text-black' : 'border border-white/20 text-white',
+                  'group inline-flex h-12 items-center gap-2 rounded-md px-5 font-mono text-sm transition-colors',
+                  i === 0 ? 'bg-white text-black hover:bg-frost' : 'border border-white/20 text-white hover:border-white/60',
                 )}
               >
-                <span className="absolute inset-0 origin-left scale-x-0 rounded-full bg-ember transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-x-100" />
-                <RollText text={label} className="relative transition-colors duration-500 group-hover:text-white" />
-                <span className="relative grid size-9 place-items-center rounded-full bg-black text-white transition-transform duration-500 group-hover:rotate-45">
-                  <ArrowUpRight className="size-4" />
-                </span>
+                <RollText text={label} />
+                <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
               </a>
-            </Magnetic>
-          ))}
+            ))}
         </FadeUp>
         <FadeUp delay={0.5} className="mt-16">
-          <a href="#work" className="group inline-flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-white/70 transition-colors hover:text-white">
+          <a href="#work" className="group inline-flex items-center gap-3 font-mono text-sm text-white/70 transition-colors hover:text-white">
             <ArrowLeft className="size-4 transition-transform duration-500 group-hover:-translate-x-1" />
             <RollText text="back to all work" />
           </a>

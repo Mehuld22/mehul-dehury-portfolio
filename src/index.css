@@ -1,13 +1,19 @@
 @import 'tailwindcss';
 
+/* Visual language: charcoal with gold and ember accents, thin grotesk headlines, monospace labels, square-ish corners. */
 @theme {
   --color-ink: #0d0d0d;
   --color-ink-2: #121212;
   --color-ink-3: #171717;
+  --color-ice: #ffffff;
+  --color-frost: #ffffff;
+  --color-paper: #f3efe7;
   --color-lamp: #f6a53a;
   --color-ember: #e03024;
-  --font-display: 'DM Serif Text', Georgia, serif;
-  --font-logo: 'Danfo', 'DM Serif Text', serif;
+  --font-display: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-logo: 'Danfo', 'Satoshi', serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-satoshi: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
 }
 
@@ -33,6 +39,27 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@layer base {
+/* thin, tightly tracked headlines */
+.font-display {
+  font-weight: 300;
+  letter-spacing: -0.035em;
+}
+h1.font-display,
+h2.font-display,
+h3.font-display,
+p.font-display {
+  color: var(--color-frost);
+}
+.on-paper .font-display { color: var(--ink); }
+
+/* every small-caps label speaks in monospace */
+.uppercase {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em !important;
+}
+}
+
 ::selection {
   background: var(--ember);
   color: #fff;
@@ -43,26 +70,16 @@ html.has-custom-cursor * {
   cursor: none !important;
 }
 
-/* film grain overlay */
-.grain::after {
-  content: '';
-  pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 1.2s steps(6, end) infinite;
-  position: absolute;
-  inset: -50%;
-}
-@keyframes grain {
-  0% { transform: translate(0) }
-  20% { transform: translate(-6%, 4%) }
-  40% { transform: translate(4%, -8%) }
-  60% { transform: translate(-10%, -2%) }
-  80% { transform: translate(8%, 6%) }
-  to { transform: translate(0) }
+/* faint dot grid used behind diagrams and dark panels */
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
-/* gold sweep across highlighted words */
+/* kept as a no-op hook: the old film grain is gone in this style */
+.grain { position: relative; }
+
+/* highlighted words: the gold sweep */
 .text-shimmer {
   background: linear-gradient(100deg, #fff 0%, #fff 35%, var(--lamp) 50%, #fff 65%, #fff 100%);
   color: transparent;
@@ -70,10 +87,11 @@ html.has-custom-cursor * {
   -webkit-background-clip: text;
   background-clip: text;
   animation: shimmer 5s ease-in-out infinite;
-  /* background-clip:text only paints inside the box, so extend it to cover
-     italic descenders (g, y) and the right-hand overhang, without shifting layout */
-  padding: 0 0.12em 0.22em 0;
-  margin: 0 -0.12em -0.22em 0;
+  padding: 0 0.06em 0.18em 0;
+  margin: 0 -0.06em -0.18em 0;
+}
+.on-paper .text-shimmer {
+  background-image: linear-gradient(100deg, #0d0d0d 0%, #0d0d0d 35%, #e03024 50%, #0d0d0d 65%, #0d0d0d 100%);
 }
 @keyframes shimmer {
   0% { background-position: 120% 0 }
@@ -82,16 +100,16 @@ html.has-custom-cursor * {
 
 .outline-text {
   color: transparent;
-  -webkit-text-stroke: 1.5px #ffffff73;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28);
 }
 
 /* rotating conic border on the experience card */
 .spin-border {
   background:
     linear-gradient(var(--ink-3), var(--ink-3)) padding-box,
-    conic-gradient(from var(--border-angle), transparent 0deg, transparent 250deg, var(--lamp) 300deg, var(--ember) 340deg, transparent 360deg) border-box;
+    conic-gradient(from var(--border-angle), rgba(255,255,255,0.1) 0deg, rgba(255,255,255,0.1) 250deg, var(--lamp) 310deg, var(--ember) 345deg, rgba(255,255,255,0.1) 360deg) border-box;
   border: 1px solid transparent;
-  animation: border-spin 6s linear infinite;
+  animation: border-spin 7s linear infinite;
 }
 @keyframes border-spin {
   to { --border-angle: 360deg }
@@ -107,7 +125,6 @@ html.has-custom-cursor * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain::after,
   .text-shimmer,
   .spin-border { animation: none }
 }
