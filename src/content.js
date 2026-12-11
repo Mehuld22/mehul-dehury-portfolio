@@ -186,6 +186,16 @@ export const education = [
   },
 ]
 
+// From LinkedIn → licences & certifications, newest first.
+export const certifications = [
+  { title: 'strategies for sustainable design', issuer: 'department of design, IIT hyderabad', date: 'may 2024' },
+  { title: 'figma', issuer: 'internshala', date: 'jul 2023' },
+  { title: 'IITB DSCE — understanding incubation and entrepreneurship', issuer: 'IIT bombay', date: 'may 2023' },
+  { title: 'IITB IDC — design, technology and innovation', issuer: 'IIT bombay', date: 'apr 2023' },
+  { title: 'complete web and mobile designer 2022: UI/UX, figma + more', issuer: 'udemy', date: 'sep 2022' },
+  { title: 'fundamentals of digital marketing', issuer: 'google digital garage', date: 'jul 2022', credential: 'L4D 4MJ CD6' },
+]
+
 export const contact = {
   heading: 'let’s build better, together',
   body: 'i believe great design doesn’t just look good — it works, it feels right, and it solves real problems. Whether it’s refining an interaction or shaping a complete product journey, I’m here to design with purpose and precision.',

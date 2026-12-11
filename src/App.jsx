@@ -1129,8 +1129,47 @@ function Education() {
             ))}
           </div>
         </div>
+        <Certifications />
       </div>
     </section>
+  )
+}
+
+function Certifications() {
+  const list = C.certifications
+  return (
+    <div className="mt-24 md:mt-32">
+      <FadeUp className="flex items-baseline justify-between border-b border-white/10 pb-4 font-mono text-[11px] text-white/45">
+        <span>certifications</span>
+        <span className="tabular-nums">({String(list.length).padStart(2, '0')})</span>
+      </FadeUp>
+      <motion.ol initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} transition={{ staggerChildren: 0.07 }}>
+        {list.map((c, i) => (
+          <motion.li
+            key={c.title}
+            className="group relative grid grid-cols-[2.25rem_1fr] gap-x-3 gap-y-1.5 border-b border-white/10 py-5 md:grid-cols-[3rem_1fr_16rem_5.5rem] md:items-baseline md:gap-x-6 md:py-6"
+            variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}
+            transition={{ duration: 0.7, ease: EASE_OUT }}
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 w-px origin-top scale-y-0 bg-lamp transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
+            />
+            <span className="font-mono text-[11px] tabular-nums text-white/35 transition-colors duration-500 group-hover:text-lamp md:pl-3">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <p className="text-[17px] leading-snug text-white/90 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 md:text-xl">
+                {c.title}
+              </p>
+              {c.credential && <p className="mt-1.5 font-mono text-[11px] text-white/35">credential id <span className="normal-case">{c.credential}</span></p>}
+            </div>
+            <span className="col-start-2 text-sm text-white/60 md:col-start-auto">{c.issuer}</span>
+            <span className="col-start-2 font-mono text-[11px] tabular-nums text-white/45 md:col-start-auto md:text-right">{c.date}</span>
+          </motion.li>
+        ))}
+      </motion.ol>
+    </div>
   )
 }
 
