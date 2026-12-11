@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
-import { animate, motion, useInView, useScroll, useSpring, useTransform } from 'framer-motion'
+import { animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import clsx from 'clsx'
 import {
@@ -70,6 +70,92 @@ const HERO_PHONES = [
   'left-1/2 top-0 z-10 w-[40%] -translate-x-1/2',
   'right-0 top-[12%] w-[34%] rotate-[10deg]',
 ]
+
+/** One light browser window with a page inside it, as in the original cover. */
+function CoverWindow({ study, page, aspect, children }) {
+  return (
+    <div className="overflow-hidden rounded-[10px] bg-[#F5F2EA] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.85)] ring-1 ring-black/20">
+      <div className="flex h-[clamp(14px,2.6vw,30px)] items-center gap-[clamp(3px,0.5vw,6px)] px-[clamp(6px,1.2vw,14px)]">
+        {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
+          <span key={c} className="size-[clamp(4px,0.75vw,9px)] shrink-0 rounded-full" style={{ background: c }} />
+        ))}
+        <span
+          className="ml-[clamp(4px,1vw,12px)] h-[62%] min-w-0 flex-1 truncate rounded-[4px] bg-white px-2 text-[clamp(5px,0.85vw,11px)] leading-[1.9] text-[#5D6A63]"
+          style={{ textTransform: 'none' }}
+        >
+          {study.domain}
+          {page.path === '/' ? '' : page.path}
+        </span>
+      </div>
+      <div className="relative overflow-hidden bg-[#0B2C1B]" style={{ aspectRatio: aspect }}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Premium Ullu's hero: three real pages in browser windows. On load the home page rises and the two
+ * pages behind it slide out from under it; while you scroll, the windows spread and the home page
+ * scrolls inside its window, so the cover reads as a working site rather than a flat picture.
+ */
+function CoverWindows({ study, play, progress }) {
+  const reduce = useReducedMotion()
+  const { front, left, right } = study.cover
+  const spread = useTransform(progress, [0, 1], ['0%', reduce ? '0%' : '9%'])
+  const spreadNeg = useTransform(spread, (v) => `-${v}`)
+  const lift = useTransform(progress, [0, 1], ['0%', reduce ? '0%' : '-6%'])
+  const pageScroll = useTransform(progress, [0, 0.9], ['0%', reduce ? '0%' : '-14%'])
+  const ease = EASE_OUT
+  const side = (dir, delay) => ({
+    initial: reduce ? { opacity: 0 } : { opacity: 0, x: `${dir * -38}%`, scale: 0.9, rotateY: dir * -10 },
+    animate: play ? { opacity: 1, x: '0%', scale: 1, rotateY: dir * -10 } : {},
+    transition: { duration: 1.5, ease, delay },
+  })
+  return (
+    <div className="relative mx-auto aspect-[1200/800] w-full max-w-[760px] [perspective:1600px] md:-mr-4 md:w-[106%]">
+      {/* soft floor shadow, as in the original cover */}
+      <motion.span
+        aria-hidden
+        className="absolute inset-x-[18%] bottom-[2%] h-[10%] rounded-[50%] bg-black/60 blur-2xl"
+        initial={{ opacity: 0 }}
+        animate={play ? { opacity: 1 } : {}}
+        transition={{ duration: 1.5, delay: 0.8 }}
+      />
+      {/* the two pages behind */}
+      {[
+        { page: left, dir: -1, pos: 'left-0', origin: 'origin-right', x: spreadNeg },
+        { page: right, dir: 1, pos: 'right-0', origin: 'origin-left', x: spread },
+      ].map(({ page, dir, pos, origin, x }) => (
+        <motion.div key={page.image} className={clsx('absolute top-[19%] w-[44%]', pos)} style={{ x }}>
+          <motion.div className={clsx('[transform-style:preserve-3d]', origin)} {...side(dir, 0.95)}>
+            <CoverWindow study={study} page={page} aspect="10 / 11">
+              <img src={img(page.image)} alt="" className="absolute inset-x-0 top-0 w-full" />
+              <span aria-hidden className="absolute inset-0 bg-black/25" />
+            </CoverWindow>
+          </motion.div>
+        </motion.div>
+      ))}
+      {/* the home page in front */}
+      <motion.div className="absolute left-[15%] top-[2%] w-[70%]" style={{ y: lift }}>
+        <motion.div
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 90, scale: 0.94 }}
+          animate={play ? { opacity: 1, y: 0, scale: 1 } : {}}
+          transition={{ duration: 1.3, ease, delay: 0.5 }}
+        >
+          <CoverWindow study={study} page={front} aspect="16 / 10.4">
+            <motion.img
+              src={img(front.image)}
+              alt={`${study.title} — home, product and hemp 101 pages`}
+              className="absolute inset-x-0 top-0 w-full"
+              style={{ y: pageScroll }}
+            />
+          </CoverWindow>
+        </motion.div>
+      </motion.div>
+    </div>
+  )
+}
 
 function CaseHero({ study, index, total }) {
   const ready = useReady()
@@ -146,16 +232,7 @@ function CaseHero({ study, index, total }) {
         </div>
 
         {study.cover ? (
-          <motion.div className="relative mx-auto w-full max-w-[680px] md:-mr-10" style={{ y: phonesY }}>
-            <motion.img
-              src={img(study.cover)}
-              alt={`${study.title} website screens`}
-              className="w-full drop-shadow-[0_40px_50px_rgba(0,0,0,0.6)]"
-              initial={{ opacity: 0, y: 120, scale: 0.96 }}
-              animate={ready ? { opacity: 1, y: 0, scale: 1 } : {}}
-              transition={{ duration: 1.3, ease: EASE_OUT, delay: 0.5 }}
-            />
-          </motion.div>
+          <CoverWindows study={study} play={ready} progress={scrollYProgress} />
         ) : (
         <motion.div className="relative mx-auto aspect-[1/0.95] w-full max-w-[620px]" style={{ y: phonesY }}>
           {study.hero.map((src, i) => (
@@ -303,12 +380,12 @@ function Method({ study, n }) {
             ))}
           </ol>
         </div>
-        <div className="grid grid-cols-3 gap-3 self-start md:gap-4">
+        <div className="grid gap-3 self-start md:grid-cols-3 md:gap-4">
           {m.stats.map((s, i) => (
             <FadeUp key={s.label} delay={i * 0.12}>
-              <div className="flex aspect-[3/4] flex-col justify-between rounded-xl border border-white/10 bg-ink-3 p-4 md:p-6">
-                <CountUp value={s.value} className="font-display text-[clamp(2.6rem,6vw,5rem)] leading-none" />
-                <span className="text-xs uppercase tracking-[0.2em] text-white/60 md:text-sm md:lowercase md:tracking-normal">{s.label}</span>
+              <div className="flex items-center gap-5 rounded-xl border border-white/10 bg-ink-3 px-5 py-4 md:aspect-[3/4] md:flex-col md:items-start md:justify-between md:p-6">
+                <CountUp value={s.value} className="w-16 shrink-0 font-display text-5xl leading-none md:w-auto md:text-[clamp(2.6rem,6vw,5rem)]" />
+                <span className="text-sm text-white/65">{s.label}</span>
               </div>
             </FadeUp>
           ))}
@@ -413,6 +490,7 @@ function Survey({ study, n }) {
           </FadeUp>
         ))}
       </div>
+      {s.note && <p className="mt-10 max-w-3xl border-t border-white/10 pt-6 text-sm text-white/50">{s.note}</p>}
     </Section>
   )
 }
@@ -441,17 +519,18 @@ function Insights({ study, n }) {
               {r.stat}
             </span>
             <p className="font-display text-xl leading-snug md:text-2xl">{r.finding}</p>
-            <p className="leading-relaxed text-white/70">
-              <span className="mr-2 text-[11px] uppercase tracking-[0.2em] text-white/45 md:hidden">means</span>
-              {r.meaning}
+            <p className="grid grid-cols-[3.25rem_minmax(0,1fr)] leading-relaxed text-white/70 md:block">
+              <span className="pt-[0.3em] text-[11px] uppercase tracking-[0.2em] text-white/45 md:hidden">means</span>
+              <span>{r.meaning}</span>
             </p>
-            <p className="leading-relaxed text-white">
-              <span className="mr-2 text-[11px] uppercase tracking-[0.2em] text-white/45 md:hidden">so</span>
-              {r.decision}
+            <p className="grid grid-cols-[3.25rem_minmax(0,1fr)] leading-relaxed text-white md:block">
+              <span className="pt-[0.3em] text-[11px] uppercase tracking-[0.2em] text-white/45 md:hidden">so</span>
+              <span>{r.decision}</span>
             </p>
           </motion.li>
         ))}
       </ul>
+      {s.note && <p className="mt-10 max-w-3xl text-sm text-white/50">{s.note}</p>}
     </Section>
   )
 }
@@ -562,85 +641,242 @@ function Flow({ study, n }) {
   )
 }
 
+const WEIGHT_NAME = { 300: 'light', 400: 'regular', 500: 'medium', 600: 'semibold', 700: 'bold' }
+
+/** WCAG relative luminance and contrast ratio, from hex. */
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+const grade = (r) => (r >= 7 ? 'aaa' : r >= 4.5 ? 'aa' : r >= 3 ? 'aa large' : 'fails')
+
+/** Specimen size: the real size on wide screens, scaled down on small ones but never below 16px (or its own size). */
+const specimenSize = (px) => `clamp(${Math.min(px, 16)}px, ${px * 0.5}px + ${(px * 0.04).toFixed(2)}vw, ${px}px)`
+
+const cardCls = 'h-full min-w-0 rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8'
+const capLabel = 'text-[11px] uppercase tracking-[0.25em] text-white/50'
+const asDesigned = { textTransform: 'none' }
+
 function System({ study, n }) {
   const s = study.system
+  const groups = [...new Set(s.colors.map((c) => c.group))]
   return (
     <Section index={n} label="design system" heading={s.heading} sub={s.sub}>
-      <div className="mt-14 grid min-w-0 gap-4 lg:grid-cols-2">
-        <FadeUp className="h-full min-w-0">
-          <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-10">
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">typeface</p>
-                <p className="mt-2 text-[clamp(2rem,9vw,3rem)] font-semibold leading-tight tracking-tight" style={{ fontFamily: s.font.family }}>
-                  {s.font.name}
-                </p>
-              </div>
-              <span className="shrink-0 text-6xl font-bold leading-none md:text-7xl" style={{ fontFamily: s.font.family, color: study.tint }}>
-                Aa
-              </span>
-            </div>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">{s.font.note}</p>
-            <div className="mt-10 flex items-end justify-between gap-2 border-t border-white/10 pt-6" style={{ fontFamily: s.font.family }}>
-              {s.scale.map((px, i) => (
-                <motion.span
-                  key={px}
-                  className="font-medium"
-                  style={{ fontSize: `clamp(11px, ${px * 0.2}vw, ${px * 1.6}px)` }}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8, ease: EASE_OUT, delay: i * 0.08 }}
+      {/* typefaces */}
+      <div className="mt-14 grid gap-4 md:grid-cols-2">
+        {s.typefaces.map((f, i) => (
+          <FadeUp key={f.name} delay={i * 0.1} className="h-full min-w-0">
+            <div className={clsx(cardCls, 'flex flex-col')}>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className={capLabel}>typeface {String(i + 1).padStart(2, '0')}</p>
+                  <p className="mt-3 text-[clamp(1.8rem,6vw,2.6rem)] leading-tight" style={{ ...asDesigned, fontFamily: f.family, fontWeight: f.weight, fontStyle: f.italic ? 'italic' : 'normal' }}>
+                    {f.name}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-white/65">{f.role}</p>
+                </div>
+                <span
+                  aria-hidden
+                  className="shrink-0 text-[clamp(3.6rem,11vw,6rem)] leading-none"
+                  style={{ ...asDesigned, fontFamily: f.family, fontWeight: f.weight, fontStyle: f.italic ? 'italic' : 'normal', color: study.tint }}
                 >
-                  {px}px
-                </motion.span>
-              ))}
-            </div>
-            <div className="mt-6 grid grid-cols-3 gap-2" style={{ fontFamily: s.font.bodyFamily ?? s.font.family }}>
-              {s.weights.map((w, i) => (
-                <span key={w.label} className="rounded-xl px-2 py-3 text-center text-[13px] text-white ring-1 ring-inset ring-white/15 sm:px-3 sm:text-sm" style={{ background: study.brand, fontWeight: w.weight }}>
-                  {w.label}
+                  {f.sample ?? 'Aa'}
                 </span>
+              </div>
+              <p className="mt-8 truncate text-lg text-white/70" style={{ ...asDesigned, fontFamily: f.family }}>
+                {f.sample ? 'अ आ इ ई उ ऊ क ख ग घ ० १ २ ३' : 'Aa Bb Cc Dd Ee Ff Gg 0123456789 ₹'}
+              </p>
+              <p className="mt-auto border-t border-white/10 pt-4 font-mono text-[11px] text-white/50">{f.styles}</p>
+            </div>
+          </FadeUp>
+        ))}
+      </div>
+
+      {/* type scale: every style, set in its real size, weight and line height */}
+      <FadeUp amount={0.05}>
+        <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-ink-3">
+          <div className="flex flex-col gap-1 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:px-8">
+            <p className={capLabel}>type scale</p>
+            <p className="font-mono text-[11px] text-white/50">{s.type.length} styles · size / line height in px</p>
+          </div>
+          <ul>
+            {s.type.map((t) => (
+              <li key={t.token} className="grid min-w-0 gap-2 border-t border-white/10 px-6 py-5 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-8 md:px-8">
+                <div className="min-w-0">
+                  <p className="text-sm text-white">{t.token}</p>
+                  <p className="mt-1 font-mono text-[11px] text-white/50">
+                    {t.size}
+                    {t.line ? ` / ${t.line}` : ''} · {WEIGHT_NAME[t.weight]}
+                    {t.tracking ? ` · +${t.tracking}` : ''}
+                  </p>
+                </div>
+                <p
+                  className="min-w-0 text-balance break-words text-white md:truncate"
+                  style={{
+                    fontFamily: t.family,
+                    fontWeight: t.weight,
+                    fontSize: specimenSize(t.size),
+                    lineHeight: t.line ? t.line / t.size : 1.25,
+                    letterSpacing: t.tracking,
+                    textTransform: t.upper ? 'uppercase' : 'none',
+                  }}
+                >
+                  {t.sample}
+                  {t.italicTail && <em className="italic"> {t.italicTail}</em>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </FadeUp>
+
+      {/* colour and contrast */}
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <FadeUp className="h-full min-w-0">
+          <div className={cardCls}>
+            <p className={capLabel}>colour</p>
+            <div className="mt-6 space-y-7">
+              {groups.map((g) => (
+                <div key={g}>
+                  <p className="text-xs text-white/55">{g}</p>
+                  <ul className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
+                    {s.colors
+                      .filter((c) => c.group === g)
+                      .map((c) => (
+                        <li key={c.hex + c.name} className="group min-w-0">
+                          <span
+                            className="grid aspect-[4/3] place-items-center rounded-lg border border-white/15 text-sm font-semibold transition-transform duration-500 group-hover:-translate-y-1"
+                            style={{ background: c.hex, color: c.ink }}
+                          >
+                            {c.ink ? <span style={asDesigned}>Aa</span> : null}
+                          </span>
+                          <span className="mt-2 block truncate text-sm text-white">{c.name}</span>
+                          <span className="block font-mono text-[11px] text-white/50">{c.hex.toLowerCase()}</span>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
               ))}
             </div>
           </div>
         </FadeUp>
         <FadeUp delay={0.1} className="h-full min-w-0">
-          <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-10">
-            <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">colour</p>
-            <motion.ul
-              className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
-            >
-              {s.colors.map((c) => (
-                <motion.li
-                  key={c.hex + c.name}
-                  className="group"
-                  variants={{ hidden: { opacity: 0, scale: 0.8 }, show: { opacity: 1, scale: 1, transition: { duration: 0.7, ease: EASE_OUT } } }}
-                >
-                  <span
-                    className="block aspect-square rounded-lg border border-white/20 transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[-3deg]"
-                    style={{ background: c.hex }}
-                  />
-                  <span className="mt-2 block text-sm text-white">{c.name}</span>
-                  <span className="block text-[11px] uppercase tracking-[0.15em] text-white/50">
-                    {c.group} · {c.hex}
-                  </span>
-                </motion.li>
-              ))}
-            </motion.ul>
-            <div className="mt-8 flex flex-wrap gap-2 border-t border-white/10 pt-6">
-              {s.principles.map((p) => (
-                <span key={p} className="rounded-full border border-white/15 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-white/80">
-                  {p}
-                </span>
-              ))}
-            </div>
+          <div className={clsx(cardCls, 'flex flex-col')}>
+            <p className={capLabel}>contrast · wcag 2.2</p>
+            <ul className="mt-6 space-y-3">
+              {s.contrast.map((c) => {
+                const r = contrast(c.fg, c.bg)
+                return (
+                  <li key={c.label} className="flex items-center gap-4 rounded-lg px-4 py-3" style={{ background: c.bg, color: c.fg }}>
+                    <span className="text-2xl font-semibold leading-none" style={asDesigned}>
+                      Aa
+                    </span>
+                    <span className="min-w-0 flex-1 text-sm leading-tight">{c.label}</span>
+                    <span className="shrink-0 font-mono text-xs">
+                      {r.toFixed(1)}:1 · {grade(r)}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="mt-auto pt-6 text-xs leading-relaxed text-white/45">ratios worked out from the hex values; aa needs 4.5:1 for body text, 3:1 for large text.</p>
           </div>
         </FadeUp>
+      </div>
+
+      {/* tokens and components */}
+      {(s.spacing || s.radius || s.targets || s.components) && (
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {s.spacing && (
+            <FadeUp className="h-full min-w-0">
+              <div className={cardCls}>
+                <p className={capLabel}>spacing · 4px grid</p>
+                <ul className="mt-6 space-y-2.5">
+                  {s.spacing.map((x) => (
+                    <li key={x.name} className="flex items-center gap-4">
+                      <span className="w-10 font-mono text-[11px] text-white/55">{x.name}</span>
+                      <span className="h-3 rounded-sm" style={{ width: x.value * 4, background: study.tint }} />
+                      <span className="font-mono text-[11px] text-white/70">{x.value}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </FadeUp>
+          )}
+          {(s.radius || s.targets) && (
+            <FadeUp delay={0.1} className="h-full min-w-0">
+              <div className={clsx(cardCls, 'space-y-8')}>
+                {s.radius && (
+                  <div>
+                    <p className={capLabel}>corner radius</p>
+                    <ul className="mt-6 grid grid-cols-4 gap-3 sm:flex sm:flex-wrap sm:gap-5">
+                      {s.radius.map((x) => (
+                        <li key={x.name} className="min-w-0 text-center">
+                          <span className="mx-auto block size-12 border-2 border-b-0 border-r-0 sm:size-14" style={{ borderColor: study.tint, borderTopLeftRadius: Math.min(x.value, 56) }} />
+                          <span className="mt-2 block font-mono text-[11px] text-white/70">{x.value >= 999 ? 'full' : x.value}</span>
+                          <span className="block text-[11px] leading-tight text-white/45">{x.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {s.targets && (
+                  <div>
+                    <p className={capLabel}>touch targets · actual height</p>
+                    <ul className="mt-6 grid grid-cols-3 items-end gap-3 sm:flex sm:flex-wrap sm:gap-4">
+                      {s.targets.map((x) => (
+                        <li key={x.name} className="min-w-0 text-center">
+                          <span className="mx-auto grid w-full place-items-center sm:w-24 rounded-xl border border-white/20 font-mono text-[11px] text-white/70" style={{ height: x.value }}>
+                            {x.value}px
+                          </span>
+                          <span className="mt-2 block text-[11px] leading-tight text-white/45">{x.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </FadeUp>
+          )}
+          {s.components && (
+            <FadeUp className="min-w-0 md:col-span-2">
+              <div className={cardCls}>
+                <div className="flex items-center justify-between gap-4">
+                  <p className={capLabel}>components</p>
+                  <p className="font-mono text-[11px] text-white/50">{s.components.length} in the library</p>
+                </div>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {s.components.map((c) => (
+                    <li key={c.name} className="rounded-lg border border-white/15 px-3.5 py-2 text-sm text-white/85">
+                      {c.name}
+                      {c.variants && <span className="ml-2 font-mono text-[11px] text-white/45">{c.variants} variants</span>}
+                      {c.note && <span className="ml-2 text-[11px] text-white/45">{c.note}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </FadeUp>
+          )}
+        </div>
+      )}
+
+      {/* principles and where all of this was read from */}
+      <div className="mt-10 flex flex-col gap-6 border-t border-white/10 pt-8 md:flex-row md:items-start md:justify-between">
+        <div>
+          <p className={capLabel}>{s.chipsLabel ?? 'principles'}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {s.principles.map((p) => (
+              <span key={p} className="rounded-full border border-white/15 px-4 py-1.5 text-sm text-white/80">
+                {p}
+              </span>
+            ))}
+          </div>
+        </div>
+        {s.source && <p className="max-w-sm text-sm leading-relaxed text-white/50 md:text-right">{s.source}</p>}
       </div>
     </Section>
   )
@@ -685,12 +921,16 @@ function Screens({ study, n }) {
 function BrowserShot({ study, item, tall }) {
   return (
     <figure className="group">
-      <div className="overflow-hidden rounded-lg border border-white/10 bg-ink-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+      <div
+        tabIndex={0}
+        aria-label={`${item.title} page — scroll the full page`}
+        className="cursor-pointer overflow-hidden rounded-lg border border-white/10 bg-ink-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+      >
         <div className="flex h-9 items-center gap-1.5 border-b border-white/10 px-4">
           {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
             <span key={c} className="size-2.5 rounded-full" style={{ background: c }} />
           ))}
-          <span className="ml-4 h-5 flex-1 rounded-md bg-white/5 px-3 text-[11px] leading-5 text-white/40">{study.domain}{item.path ?? ''}</span>
+          <span className="ml-4 h-5 flex-1 rounded-md bg-white/5 px-3 text-[11px] leading-5 text-white/40">{study.domain}{item.path && item.path !== '/' ? item.path : ''}</span>
         </div>
         <div className={clsx('relative overflow-hidden', tall ? 'aspect-[16/10]' : 'aspect-[16/11]')}>
           <img
@@ -722,7 +962,7 @@ function DesktopScreens({ study, n }) {
       <FadeUp className="mt-16" amount={0.15}>
         <BrowserShot study={study} item={lead} tall />
       </FadeUp>
-      <p className="mt-10 text-xs uppercase tracking-[0.3em] text-white/45">hover a page to scroll it</p>
+      <p className="mt-10 text-xs uppercase tracking-[0.3em] text-white/45"><span className="md:hidden">tap</span><span className="hidden md:inline">hover</span> a page to scroll it</p>
       <div className="mt-6 grid gap-x-6 gap-y-14 md:grid-cols-2">
         {rest.map((item, i) => (
           <FadeUp key={item.image} delay={(i % 2) * 0.1} amount={0.15}>

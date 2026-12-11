@@ -124,7 +124,8 @@ html.has-custom-cursor * {
 .scroll-shot {
   transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.group:hover .scroll-shot {
+.group:hover .scroll-shot,
+.group:focus-within .scroll-shot {
   transform: translateY(calc(-100% + var(--frame, 0px)));
   transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 }

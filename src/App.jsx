@@ -26,7 +26,6 @@ import {
   useReady,
 } from './motion.jsx'
 import CaseStudy from './CaseStudy.jsx'
-import { Galaxy } from './Sky.jsx'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { caseStudies } from './caseStudies.js'
 
@@ -169,10 +168,10 @@ function Hero() {
           ))}
         </motion.dl>
 
-        <div className="grid grid-cols-[1fr_7.5rem] gap-x-4 gap-y-10 pb-24 pt-10 sm:grid-cols-[1fr_12rem] md:pb-32 md:pt-14 lg:grid-cols-12 lg:gap-x-10">
+        <div className="grid gap-10 pb-24 pt-10 md:pb-32 md:pt-14 lg:grid-cols-12 lg:items-end lg:gap-8">
           <motion.h1
             style={{ y: titleY }}
-            className="col-span-2 font-display text-[clamp(2.7rem,5.4vw,5.6rem)] leading-[0.98] tracking-[-0.045em] lg:col-span-8"
+            className="font-display text-[clamp(2.7rem,5.4vw,5.6rem)] leading-[0.98] tracking-[-0.045em] lg:col-span-9"
           >
             {words.map((w, i) => {
               const serif = w.startsWith('*')
@@ -194,7 +193,7 @@ function Hero() {
               )
             })}
           </motion.h1>
-          <motion.div {...show(1)} className="max-w-sm self-end lg:col-span-8 lg:row-start-2">
+          <motion.div {...show(1)} className="max-w-sm lg:col-span-3 lg:pb-4">
             <p className="text-[15px] leading-relaxed text-white/65">{C.hero.headline}</p>
             <div className="mt-6 flex flex-wrap gap-6">
               <a href="#work" className={linkLine} onClick={(e) => (e.preventDefault(), scrollToTarget('#work'))}>
@@ -205,20 +204,6 @@ function Hero() {
               </a>
             </div>
           </motion.div>
-          {/* the milky way beside the headline: move the pointer to tilt it */}
-          <motion.figure
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={ready ? { opacity: 1, scale: 1 } : undefined}
-            transition={{ duration: 1.4, ease: EASE_OUT, delay: 0.8 }}
-            className="col-start-2 row-start-2 flex flex-col items-center self-center lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1"
-          >
-            <div className="aspect-square w-full max-w-[26rem]">
-              <Galaxy />
-            </div>
-            <figcaption className="mt-2 hidden text-center font-mono text-[11px] text-white/45 sm:block">
-              the milky way
-            </figcaption>
-          </motion.figure>
         </div>
       </div>
     </section>

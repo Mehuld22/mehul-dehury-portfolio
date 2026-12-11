@@ -1,5 +1,8 @@
-// Long-form case study content. Survey numbers come straight from the original
-// Woodpicker's case study (Behance, 2023); the surrounding analysis expands on them.
+// Long-form case study content. Every number is traceable:
+// - Woodpicker's survey: the original case study on Behance (2023), checked chart by chart.
+// - Premium Ullu research: the 2022 presentation in its Figma file; the legal timeline is cited secondary research.
+// - Nyay Setu: the compiled field research (5 families, 3 DLSA lawyers) and public reports named in the notes.
+// - Design specifications: read from each project's Figma file (or, for Nyay Setu, the screens' source CSS).
 
 export const woodpickers = {
   slug: 'woodpickers',
@@ -68,7 +71,7 @@ export const woodpickers = {
     stats: [
       { value: 30, label: 'stakeholders surveyed' },
       { value: 6, label: 'user groups' },
-      { value: 8, label: 'questions asked' },
+      { value: 7, label: 'key findings' },
     ],
   },
 
@@ -87,7 +90,8 @@ export const woodpickers = {
 
   survey: {
     heading: 'what the survey said',
-    sub: 'six of the eight questions, charted.',
+    sub: 'six questions, charted as in the original study.',
+    note: 'source: woodpicker’s user survey of 30 stakeholders (behance, 2023). the deciding-factor chart shows each factor’s share of all answers; asked per person, 78% picked convenience, 60% variety and 45% pricing.',
     charts: [
       { title: 'purchase preference', data: [{ label: 'mobile app', value: 85 }, { label: 'traditional method', value: 15 }] },
       {
@@ -123,8 +127,8 @@ export const woodpickers = {
         decision: 'familiar payments and a clear confirm step.',
       },
       {
-        stat: '33.5%',
-        finding: 'pick convenience as the deciding factor',
+        stat: '78%',
+        finding: 'name convenience as a deciding factor',
         meaning: 'every extra step is a reason to leave.',
         decision: 'swipe-to-browse and a built-in cost calculator.',
       },
@@ -204,27 +208,76 @@ export const woodpickers = {
 
   system: {
     heading: 'design specification',
-    sub: 'a small token-based system, so every screen behaves the same.',
-    font: {
-      name: 'Satoshi',
-      family: "'Satoshi', system-ui, sans-serif",
-      note: 'a clean geometric sans for the ui, paired with fraunces for headings and prices.',
-    },
-    scale: [32, 24, 20, 16, 12],
-    weights: [
-      { label: 'regular', weight: 400 },
-      { label: 'medium', weight: 500 },
-      { label: 'bold', weight: 700 },
+    sub: 'a token-based system on a 4px grid, so every screen behaves the same.',
+    source: 'read from the woodpicker’s figma file: 13 text styles, 26 variables and 11 components.',
+    typefaces: [
+      { name: 'Fraunces', family: "'Fraunces', Georgia, serif", weight: 600, role: 'display, headings & prices', styles: 'semibold' },
+      { name: 'Satoshi', family: "'Satoshi', system-ui, sans-serif", weight: 500, role: 'interface: titles, body & labels', styles: 'regular · medium · bold' },
+    ],
+    type: [
+      { token: 'display / large', font: 'Fraunces', family: "'Fraunces', Georgia, serif", weight: 600, size: 36, line: 40, sample: 'Wood, cut to your project' },
+      { token: 'display / medium', font: 'Fraunces', family: "'Fraunces', Georgia, serif", weight: 600, size: 32, line: 36, sample: 'My orders' },
+      { token: 'heading / large', font: 'Fraunces', family: "'Fraunces', Georgia, serif", weight: 600, size: 28, line: 32, sample: 'Choose a variety' },
+      { token: 'price / large', font: 'Fraunces', family: "'Fraunces', Georgia, serif", weight: 600, size: 24, line: 28, sample: '₹22,500' },
+      { token: 'heading / small', font: 'Fraunces', family: "'Fraunces', Georgia, serif", weight: 600, size: 20, line: 24, sample: 'Set your dimensions' },
+      { token: 'title / large', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 700, size: 20, line: 24, sample: 'Popular species' },
+      { token: 'title / medium', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 700, size: 16, line: 20, sample: 'Orders' },
+      { token: 'body / large', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 400, size: 16, line: 24, sample: 'Mehul Dehury' },
+      { token: 'body / medium', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 400, size: 16, line: 20, sample: 'Search beech, teak, walnut…' },
+      { token: 'label / button', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 700, size: 16, line: 20, sample: 'Confirm & pay ₹22,500' },
+      { token: 'body / small', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 400, size: 12, line: 16, sample: '₹4,500 / cu ft' },
+      { token: 'label / medium', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 500, size: 12, line: 16, sample: 'Hardwood' },
+      { token: 'label / eyebrow', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 700, size: 12, line: 16, tracking: '0.18em', upper: true, sample: 'Woodpicker design system · v2' },
     ],
     colors: [
-      { group: 'surface', hex: '#F6F0E8', name: 'paper' },
-      { group: 'surface', hex: '#EFE5D8', name: 'sand' },
+      { group: 'background', hex: '#F6F0E8', name: 'paper' },
+      { group: 'background', hex: '#FFFFFF', name: 'surface' },
+      { group: 'background', hex: '#EFE5D8', name: 'sand' },
       { group: 'brand', hex: '#551E19', name: 'walnut' },
       { group: 'brand', hex: '#3A120F', name: 'walnut deep' },
       { group: 'brand', hex: '#C0793A', name: 'oak' },
       { group: 'brand', hex: '#F3E3D1', name: 'oak soft' },
+      { group: 'text', hex: '#24140F', name: 'ink' },
+      { group: 'text', hex: '#86716A', name: 'muted' },
+      { group: 'line', hex: '#E7DBCD', name: 'line' },
       { group: 'status', hex: '#2F7D4F', name: 'success' },
       { group: 'status', hex: '#B3261E', name: 'danger' },
+    ],
+    contrast: [
+      { fg: '#24140F', bg: '#F6F0E8', label: 'ink on paper' },
+      { fg: '#FFFFFF', bg: '#551E19', label: 'white on walnut' },
+      { fg: '#86716A', bg: '#FFFFFF', label: 'muted on surface' },
+      { fg: '#551E19', bg: '#F3E3D1', label: 'walnut on oak soft' },
+    ],
+    spacing: [
+      { name: '2xs', value: 4 },
+      { name: 'xs', value: 8 },
+      { name: 'sm', value: 12 },
+      { name: 'md', value: 16 },
+      { name: 'lg', value: 20 },
+      { name: 'xl', value: 24 },
+      { name: '2xl', value: 32 },
+      { name: '3xl', value: 40 },
+    ],
+    radius: [
+      { name: 'sm', value: 12 },
+      { name: 'md', value: 16 },
+      { name: 'lg', value: 20 },
+      { name: 'xl', value: 28 },
+      { name: 'full', value: 999 },
+    ],
+    components: [
+      { name: 'button', variants: 3 },
+      { name: 'chip', variants: 2 },
+      { name: 'input', variants: 2 },
+      { name: 'stepper' },
+      { name: 'option card', variants: 2 },
+      { name: 'address card', variants: 2 },
+      { name: 'saved item card' },
+      { name: 'top bar' },
+      { name: 'bottom nav', variants: 4 },
+      { name: 'snackbar' },
+      { name: 'status bar' },
     ],
     principles: ['consistency', 'predictability', 'responsiveness', 'usability'],
   },
@@ -273,7 +326,11 @@ export const premiumUllu = {
   tones: ['#8fbf9f', '#cfd9d4', '#3f7a57', '#b39457'],
   device: 'desktop',
   domain: 'premiumullu.in',
-  cover: 'ullu-cover.png',
+  cover: {
+    front: { image: 'ullu-home.jpg', path: '/' },
+    left: { image: 'ullu-product.jpg', path: '/shop/cbd-relief-oil' },
+    right: { image: 'ullu-learn.jpg', path: '/learn/hemp-101' },
+  },
   hero: [],
   meta: [
     { label: 'role', value: 'research, branding & ui design' },
@@ -364,10 +421,11 @@ export const premiumUllu = {
   insights: {
     heading: 'from findings to decisions',
     sub: 'each finding became a design decision.',
+    note: 'sources: the 58 / 49 / 39% figures are secondary research quoted in the 2022 presentation (its customer-segment slide); the presentation does not name the original study. the other signals come from its surveys and interviews, and from the legal timeline above.',
     rows: [
       {
         stat: '58%',
-        finding: 'of daily symptom sufferers report anxiety (49% depression, 39% arthritis)',
+        finding: 'of daily symptom sufferers in the segment research report anxiety (49% depression, 39% arthritis)',
         meaning: 'people shop for an outcome, not a category.',
         decision: '“shop by need” leads the home page and filters.',
       },
@@ -545,27 +603,42 @@ export const premiumUllu = {
   system: {
     heading: 'design specification',
     sub: 'logo and palette kept; type modernised — a bookish serif for the brand, a clean sans for reading.',
-    font: {
-      name: 'Newsreader',
-      family: "'Newsreader', Georgia, serif",
-      bodyFamily: "'DM Sans', system-ui, sans-serif",
-      note: 'an old-style serif for headlines and prices, with dm sans for the interface.',
-    },
-    scale: [48, 32, 20, 16, 12],
-    weights: [
-      { label: 'dm sans 400', weight: 400 },
-      { label: 'dm sans 500', weight: 500 },
-      { label: 'dm sans 700', weight: 700 },
+    source: 'summarised from the text and colour styles of the 2026 screens in figma. the screens were built in html first, so the sizes are grouped into the tiers shown here rather than named tokens.',
+    typefaces: [
+      { name: 'Newsreader', family: "'Newsreader', Georgia, serif", weight: 300, italic: true, role: 'display, headings & prices', styles: 'light · light italic · regular' },
+      { name: 'DM Sans', family: "'DM Sans', system-ui, sans-serif", weight: 500, role: 'interface & reading', styles: 'regular · medium · semibold · bold' },
+    ],
+    type: [
+      { token: 'display / hero', font: 'Newsreader', family: "'Newsreader', Georgia, serif", weight: 300, size: 88, line: 88, sample: 'The plant India', italicTail: 'misunderstood.' },
+      { token: 'display / numeral', font: 'Newsreader', family: "'Newsreader', Georgia, serif", weight: 300, size: 76, line: 76, sample: '1985' },
+      { token: 'display / section', font: 'Newsreader', family: "'Newsreader', Georgia, serif", weight: 300, size: 68, line: 68, sample: 'Start low.', italicTail: 'Go slow.' },
+      { token: 'heading / large', font: 'Newsreader', family: "'Newsreader', Georgia, serif", weight: 300, size: 56, line: 56, sample: 'What’s in the bottle.' },
+      { token: 'heading / product', font: 'Newsreader', family: "'Newsreader', Georgia, serif", weight: 400, size: 32, line: 36, sample: 'CBD Relief Oil' },
+      { token: 'price', font: 'Newsreader', family: "'Newsreader', Georgia, serif", weight: 400, size: 24, line: 32, sample: '₹1,499' },
+      { token: 'body / large', font: 'DM Sans', family: "'DM Sans', sans-serif", weight: 400, size: 20, line: 32, sample: 'Do I need a prescription?' },
+      { token: 'body', font: 'DM Sans', family: "'DM Sans', sans-serif", weight: 400, size: 16, line: 24, sample: 'Full spectrum · 500 mg · 30 ml' },
+      { token: 'label', font: 'DM Sans', family: "'DM Sans', sans-serif", weight: 600, size: 16, line: 24, sample: 'Take the quiz' },
+      { token: 'caption', font: 'DM Sans', family: "'DM Sans', sans-serif", weight: 500, size: 12, line: 20, sample: 'Batch UL-2611' },
+      { token: 'navigation', font: 'DM Sans', family: "'DM Sans', sans-serif", weight: 400, size: 12, line: 20, tracking: '0.22em', upper: true, sample: 'Is it legal?' },
     ],
     colors: [
       { group: 'brand', hex: '#114027', name: 'forest' },
       { group: 'brand', hex: '#0B2C1B', name: 'deep forest' },
+      { group: 'brand', hex: '#082215', name: 'night' },
       { group: 'brand', hex: '#CFD9D4', name: 'mint' },
       { group: 'accent', hex: '#B39457', name: 'brass' },
+      { group: 'accent', hex: '#7A5A1F', name: 'bronze' },
       { group: 'surface', hex: '#F5F2EA', name: 'paper' },
       { group: 'surface', hex: '#FFFFFF', name: 'white' },
       { group: 'text', hex: '#121212', name: 'ink' },
       { group: 'text', hex: '#5D6A63', name: 'moss grey' },
+      { group: 'status', hex: '#A5352B', name: 'brick' },
+    ],
+    contrast: [
+      { fg: '#121212', bg: '#F5F2EA', label: 'ink on paper' },
+      { fg: '#F5F2EA', bg: '#114027', label: 'paper on forest' },
+      { fg: '#5D6A63', bg: '#F5F2EA', label: 'moss grey on paper' },
+      { fg: '#B39457', bg: '#0B2C1B', label: 'brass on deep forest' },
     ],
     principles: ['honest', 'consistent', 'educational', 'responsible'],
   },
@@ -648,7 +721,7 @@ export const nyaySetu = {
     sub: 'a family’s journey from arrest to verdict.',
     journey: [
       { step: 'arrest', pain: 'no one explains what’s next; few know free legal aid (15100) exists.' },
-      { step: 'remand', pain: '128 courtrooms in three blocks — 4 of 5 families went to the wrong one.' },
+      { step: 'remand', pain: '128 courtrooms in three blocks, and nothing tells a family which room is theirs.' },
       { step: 'custody', pain: 'set visit days and paperwork; every family made wasted trips.' },
       { step: 'bail', pain: 'the most confusing document — 10–20 minutes for a lawyer to explain.' },
       { step: 'hearing', pain: 'codes like senp mean nothing, so families call the lawyer weekly.' },
@@ -663,12 +736,12 @@ export const nyaySetu = {
       'where do first-time families get lost?',
       'what do they need explained?',
       'does the official app help, or add confusion?',
-      'can the first step be obvious for a slow hindi reader?',
+      'can the first step be obvious to someone who reads no english?',
     ],
     stats: [
-      { value: 5, label: 'families followed' },
+      { value: 5, label: 'families interviewed' },
+      { value: 3, label: 'legal aid lawyers' },
       { value: 6, label: 'usability issues rated' },
-      { value: 8, label: 'screens redesigned' },
     ],
   },
 
@@ -701,8 +774,9 @@ export const nyaySetu = {
   insights: {
     heading: 'five things the fieldwork made obvious',
     sub: 'three of them pointed straight at the ecourts app.',
+    note: 'sources: interviews with 5 families and 3 dlsa saket lawyers, and the saket court layout (128 courtrooms, 3 blocks).',
     rows: [
-      { stat: '4/5', finding: 'families went to the wrong block at saket.', meaning: 'the building is the first barrier.', decision: 'show block and room with the case; never ask twice.' },
+      { stat: '128', finding: 'courtrooms across three blocks at saket — families need the block and room before they travel.', meaning: 'the building is the first barrier.', decision: 'show block and room with the case; never ask twice.' },
       { stat: '10–20m', finding: 'is how long a lawyer spends explaining one bail order.', meaning: 'documents are written for lawyers.', decision: 'plain help beside every term, in six languages.' },
       { stat: '5/5', finding: 'families made two or more wasted trips to tihar.', meaning: 'visit rules are learnt by failing.', decision: 'a visit guide linked from the case.' },
       { stat: '3/3', finding: 'lawyers would share a dlsa-backed guide on whatsapp.', meaning: 'trust travels through legal aid.', decision: 'shareable screens; legal aid one tap away.' },
@@ -715,7 +789,7 @@ export const nyaySetu = {
     sub: 'two personas; the walkthrough follows savitri.',
     answerLabel: 'what the app must do',
     items: [
-      { name: 'savitri devi, 42', from: 'domestic worker · govindpuri', goal: 'follow her husband’s case and visit him in tihar without losing a day’s wage.', friction: 'reads hindi slowly, no english; never used ecourts.', answer: 'one obvious action, in hindi, explaining the slip she holds.' },
+      { name: 'savitri devi, 42', from: 'domestic worker · govindpuri', goal: 'follow her husband’s case and visit him in tihar without losing a day’s wage.', friction: 'reads no english; every court paper she gets is in english. never used ecourts.', answer: 'one obvious action, in hindi, explaining the slip she holds.' },
       { name: 'mohammed irfan, 55', from: 'retired tailor · okhla', goal: 'know his son’s next hearing and what happened last.', friction: 'reads urdu, not english.', answer: 'urdu, big targets and a case that updates itself.' },
     ],
   },
@@ -830,27 +904,67 @@ export const nyaySetu = {
 
   system: {
     heading: 'design specification',
-    sub: 'calm and official, with colour saved for case status.',
-    font: {
-      name: 'Satoshi',
-      family: "'Satoshi', system-ui, sans-serif",
-      note: 'a friendly geometric sans, with noto sans for indian scripts — set large for people new to smartphones.',
-    },
-    scale: [24, 20, 16, 12],
-    weights: [
-      { label: 'regular', weight: 400 },
-      { label: 'medium', weight: 500 },
-      { label: 'bold', weight: 700 },
+    sub: 'calm and official, with colour saved for case status — and room for six scripts.',
+    source: 'read from the redesign’s source css: its colour variables, type sizes, radii and components.',
+    typefaces: [
+      { name: 'Satoshi', family: "'Satoshi', system-ui, sans-serif", weight: 600, role: 'latin interface', styles: 'medium · semibold · bold' },
+      { name: 'Noto Sans', family: "'Noto Sans Devanagari', sans-serif", weight: 600, sample: 'अआ', role: 'devanagari, gurmukhi & bengali; noto naskh for urdu', styles: 'regular · semibold · bold' },
+    ],
+    type: [
+      { token: 'language title', font: 'Noto Sans Devanagari', family: "'Noto Sans Devanagari', sans-serif", weight: 700, size: 32, line: 40, sample: 'अपनी भाषा चुनें' },
+      { token: 'key date', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 700, size: 26, sample: 'Wed, 14 January' },
+      { token: 'page title', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 700, size: 24, sample: 'Find your case' },
+      { token: 'screen title · figure', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 700, size: 22, sample: 'B-47' },
+      { token: 'section heading', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 700, size: 17, sample: 'Free legal help' },
+      { token: 'body · button · input', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 600, size: 16, sample: 'Find my case' },
+      { token: 'list item', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 600, size: 15.5, sample: 'Saket District Court' },
+      { token: 'small', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 400, size: 13, sample: 'South Delhi · Blocks A–C' },
+      { token: 'eyebrow · pill', font: 'Satoshi', family: "'Satoshi', sans-serif", weight: 600, size: 12, tracking: '0.08em', upper: true, sample: 'Pending' },
     ],
     colors: [
       { group: 'brand', hex: '#14213D', name: 'navy' },
-      { group: 'brand', hex: '#1D4ED8', name: 'royal blue' },
+      { group: 'brand', hex: '#1E2F55', name: 'navy 2' },
+      { group: 'brand', hex: '#1D4ED8', name: 'blue' },
+      { group: 'brand', hex: '#E8EEFC', name: 'blue soft' },
       { group: 'surface', hex: '#F6F5F1', name: 'mist' },
       { group: 'surface', hex: '#FFFFFF', name: 'white' },
-      { group: 'status', hex: '#FEF3C7', name: 'pending' },
-      { group: 'status', hex: '#DCFCE7', name: 'disposed' },
+      { group: 'surface', hex: '#E7E5DF', name: 'line' },
+      { group: 'text', hex: '#4B5468', name: 'ink 2' },
+      { group: 'text', hex: '#7A8191', name: 'ink 3' },
+      { group: 'status', hex: '#FEF3C7', name: 'pending', ink: '#8A5A00' },
+      { group: 'status', hex: '#DCFCE7', name: 'decided', ink: '#166534' },
+      { group: 'status', hex: '#DBEAFE', name: 'today', ink: '#1D4ED8' },
     ],
-    principles: ['hindi', 'english', 'punjabi', 'bengali', 'marathi', 'urdu'],
+    contrast: [
+      { fg: '#14213D', bg: '#F6F5F1', label: 'navy on mist' },
+      { fg: '#FFFFFF', bg: '#1D4ED8', label: 'white on blue' },
+      { fg: '#8A5A00', bg: '#FEF3C7', label: 'pending pill' },
+      { fg: '#7A8191', bg: '#FFFFFF', label: 'ink 3 on white' },
+    ],
+    radius: [
+      { name: 'icon button', value: 12 },
+      { name: 'button · field', value: 16 },
+      { name: 'card', value: 20 },
+      { name: 'chip · pill', value: 999 },
+    ],
+    targets: [
+      { name: 'icon button', value: 40 },
+      { name: 'primary button', value: 54 },
+      { name: 'text field', value: 56 },
+    ],
+    components: [
+      { name: 'button', variants: 3, note: 'primary · dark · ghost' },
+      { name: 'status pill', variants: 3, note: 'pending · decided · today' },
+      { name: 'language card' },
+      { name: 'segmented control' },
+      { name: 'text field' },
+      { name: 'chip' },
+      { name: 'card' },
+      { name: 'top bar' },
+      { name: 'tab bar', variants: 4 },
+    ],
+    chipsLabel: 'six languages, each in its own script',
+    principles: ['हिन्दी', 'english', 'ਪੰਜਾਬੀ', 'বাংলা', 'मराठी', 'اردو'],
   },
 
   compare: {
@@ -868,7 +982,7 @@ export const nyaySetu = {
   walkthrough: {
     heading: 'walking it through as savitri',
     sub: 'three tasks, four questions at every step — old app vs redesign.',
-    persona: 'savitri has a court slip, reads hindi slowly and has never used ecourts. she wants to find the case, know if it’s listed today, and keep following it.',
+    persona: 'savitri has a court slip, reads no english and has never used ecourts. she wants to find the case, know if it’s listed today, and keep following it.',
     questions: [
       { short: 'goal', text: 'will she try to do the right thing here?' },
       { short: 'notice', text: 'will she notice the control that does it?' },
