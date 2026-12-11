@@ -12,7 +12,7 @@ export const hero = {
   highlight: ['meaningful', 'digital', 'interactions'],
   meta: [
     { k: 'discipline', v: 'product & communication design' },
-    { k: 'based in', v: 'india' },
+    { k: 'based in', v: 'new delhi, india' },
     { k: 'latest', v: 'head of communication design, coca-cola ahm ’26' },
     { k: 'status', v: 'available for work' },
   ],
