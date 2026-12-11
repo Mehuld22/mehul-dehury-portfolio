@@ -50,8 +50,8 @@ export function setScrollLocked(locked) {
   document.documentElement.style.overflow = locked ? 'hidden' : ''
 }
 
-export function scrollToTarget(target) {
-  if (lenisInstance) lenisInstance.scrollTo(target, { duration: 1.4, offset: 0 })
+export function scrollToTarget(target, offset = 0) {
+  if (lenisInstance) lenisInstance.scrollTo(target, { duration: 1.4, offset })
   else if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'smooth' })
   else document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' })
 }

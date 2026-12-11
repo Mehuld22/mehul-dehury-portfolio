@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
-import { animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { AnimatePresence, animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { ArrowLeft, ArrowUpRight, ChevronUp } from 'lucide-react'
 import clsx from 'clsx'
 import {
   EASE_IN_OUT,
@@ -16,6 +16,7 @@ import {
   TiltCard,
   img,
   phoneClip,
+  scrollToTarget,
   useReady,
 } from './motion.jsx'
 
@@ -1735,6 +1736,187 @@ function Outro({ study }) {
 /* ============================== page ============================== */
 
 // Each section renders only when the study has data for it; numbering follows what is shown.
+/** What each section is called in the case study index. */
+const INDEX_LABEL = {
+  overview: 'overview',
+  problem: 'the problem',
+  goals: 'goals',
+  method: 'research',
+  stakeholders: 'stakeholders',
+  landscape: (s) => s.landscape.label ?? 'landscape',
+  survey: 'survey results',
+  insights: 'insights',
+  archetypes: 'archetypes',
+  canvas: 'business model',
+  ia: 'information architecture',
+  userFlows: 'user flows',
+  audit: 'heuristic review',
+  whyApp: (s) => s.whyApp.label ?? 'the platform',
+  flow: 'the flow',
+  system: 'design system',
+  screens: 'final designs',
+  compare: 'before & after',
+  walkthrough: 'cognitive walkthrough',
+  reflection: 'reflection',
+}
+
+const HEADER_OFFSET = -96
+
+/**
+ * Case study index: a pill at the bottom of the screen names the section you're in and opens the full list;
+ * on wide screens a rail on the left lists every section. Both jump straight to the section.
+ */
+function CaseIndex({ items, tint }) {
+  const [active, setActive] = useState(-1)
+  const [open, setOpen] = useState(false)
+  const [shown, setShown] = useState(false)
+  const [progress, setProgress] = useState(0)
+  useEffect(() => {
+    const els = items.map((it) => document.getElementById(it.id))
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const line = window.innerHeight * 0.35
+      let cur = -1
+      els.forEach((el, i) => {
+        if (el && el.getBoundingClientRect().top <= line) cur = i
+      })
+      const first = els[0]?.getBoundingClientRect().top ?? 0
+      const last = els[els.length - 1]?.getBoundingClientRect().bottom ?? 0
+      setActive(cur)
+      setShown(first < window.innerHeight * 0.6 && last > window.innerHeight * 0.4)
+      setProgress(Math.min(1, Math.max(0, (line - first) / Math.max(1, last - first))))
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [items])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+  useEffect(() => {
+    if (!shown) setOpen(false)
+  }, [shown])
+
+  const go = (i) => {
+    setOpen(false)
+    scrollToTarget(document.getElementById(items[i].id), HEADER_OFFSET)
+  }
+  const num = (i) => String(i + 1).padStart(2, '0')
+  const cur = items[active] ?? items[0]
+
+  return (
+    <>
+      {/* wide screens: a rail of every section */}
+      <motion.nav
+        aria-label="case study sections"
+        className="fixed left-6 top-1/2 z-40 hidden -translate-y-1/2 min-[1720px]:block"
+        initial={false}
+        animate={{ opacity: shown ? 1 : 0, x: shown ? 0 : -12 }}
+        transition={{ duration: 0.4, ease: EASE_OUT }}
+        style={{ pointerEvents: shown ? 'auto' : 'none' }}
+      >
+        <ol className="space-y-0.5">
+          {items.map((it, i) => (
+            <li key={it.id}>
+              <button
+                type="button"
+                onClick={() => go(i)}
+                aria-current={i === active ? 'true' : undefined}
+                className={clsx(
+                  'group flex items-center gap-3 py-1 text-left font-mono text-[11px] transition-colors duration-300',
+                  i === active ? 'text-white' : 'text-white/40 hover:text-white/80',
+                )}
+              >
+                <span
+                  className="h-px transition-all duration-500"
+                  style={{ width: i === active ? 28 : 12, background: i === active ? tint : 'rgba(255,255,255,0.3)' }}
+                />
+                <span className="tabular-nums">{num(i)}</span>
+                <span className="max-w-[180px] truncate">{it.label}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </motion.nav>
+
+      {/* every screen: a contents pill with the full list behind it */}
+      <motion.div
+        className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-5 min-[1720px]:hidden"
+        initial={false}
+        animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 24 }}
+        transition={{ duration: 0.45, ease: EASE_OUT }}
+        style={{ pointerEvents: shown ? 'auto' : 'none' }}
+      >
+        <div className="relative w-full max-w-sm">
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                id="case-index-list"
+                className="absolute inset-x-0 bottom-full mb-3 max-h-[min(60vh,520px)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-ink-3/95 p-2 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
+                data-lenis-prevent
+                initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.98 }}
+                transition={{ duration: 0.3, ease: EASE_OUT }}
+              >
+                <p className="px-3 pb-2 pt-2 font-mono text-[11px] text-white/45">contents · {items.length} sections</p>
+                <ol>
+                  {items.map((it, i) => (
+                    <li key={it.id}>
+                      <button
+                        type="button"
+                        onClick={() => go(i)}
+                        aria-current={i === active ? 'true' : undefined}
+                        className={clsx(
+                          'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors',
+                          i === active ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white',
+                        )}
+                      >
+                        <span className="w-6 font-mono text-[11px] tabular-nums" style={{ color: i === active ? tint : undefined }}>
+                          {num(i)}
+                        </span>
+                        {it.label}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="case-index-list"
+            className="relative flex w-full items-center gap-3 overflow-hidden rounded-full border border-white/15 bg-ink-3/90 py-2.5 pl-4 pr-3 text-left shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] backdrop-blur-md transition-colors hover:border-white/30"
+          >
+            <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 origin-left" style={{ background: tint, transform: `scaleX(${progress})` }} />
+            <span className="font-mono text-[11px] text-white/50">contents</span>
+            <span className="h-3 w-px bg-white/20" />
+            <span className="font-mono text-[11px] tabular-nums" style={{ color: tint }}>
+              {num(Math.max(active, 0))}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-sm text-white">{cur.label}</span>
+            <ChevronUp className={clsx('size-4 shrink-0 text-white/60 transition-transform duration-300', open ? '' : 'rotate-180')} />
+          </button>
+        </div>
+      </motion.div>
+    </>
+  )
+}
+
 const SECTIONS = [
   ['overview', Overview],
   ['problem', Problem],
@@ -1767,6 +1949,12 @@ export default function CaseStudy({ study, index, total }) {
     }
   }, [study])
 
+  const sections = SECTIONS.filter(([key]) => study[key])
+  const indexItems = useMemo(
+    () => sections.map(([key]) => ({ id: `cs-${key}`, label: typeof INDEX_LABEL[key] === 'function' ? INDEX_LABEL[key](study) : INDEX_LABEL[key] })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [study],
+  )
   const t = study.theme
   const themeVars = t
     ? { '--color-ink': t.ink, '--color-ink-2': t.ink2, '--color-ink-3': t.ink3, '--color-lamp': study.tint, '--pattern': patternFor(study.slug, t.line) }
@@ -1774,10 +1962,13 @@ export default function CaseStudy({ study, index, total }) {
   return (
     <div className="study-theme bg-ink" style={themeVars}>
       <CaseHero study={study} index={index} total={total} />
-      {SECTIONS.filter(([key]) => study[key]).map(([key, Comp], i) => (
-        <Comp key={key} study={study} n={String(i + 1).padStart(2, '0')} />
+      {sections.map(([key, Comp], i) => (
+        <div key={key} id={`cs-${key}`}>
+          <Comp study={study} n={String(i + 1).padStart(2, '0')} />
+        </div>
       ))}
       <Outro study={study} />
+      <CaseIndex items={indexItems} tint={study.tint} />
     </div>
   )
 }
