@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowUp, ArrowUpRight, PenTool, Rocket, SearchCheck, Sparkles } from 'lucide-react'
 import clsx from 'clsx'
 import * as C from './content.js'
@@ -28,7 +28,7 @@ import {
 import CaseStudy from './CaseStudy.jsx'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { caseStudies } from './caseStudies.js'
-import { INDIA, INDIA_PATH } from './indiaShape.js'
+import { DELHI_PATH, INDIA, INDIA_PATH, STATES_PATH } from './indiaShape.js'
 
 /* ============================== header ============================== */
 
@@ -136,94 +136,174 @@ const btnLine = 'group inline-flex h-12 items-center gap-2 rounded-md border bor
 const linkLine =
   'group inline-flex items-center gap-2 border-b border-white/25 pb-1 font-mono text-[13px] text-white transition-colors hover:border-lamp hover:text-lamp'
 
-/** Where I'm based: India draws itself in, then the crosshairs close in on Delhi and a pin drops there. */
+/**
+ * Where I'm based. India draws itself in, crosshairs close in on Delhi and a pin drops there.
+ * Hover (or tap) the map to fly into Delhi: the borders around it come up and the neighbouring states are named.
+ */
 const PAD = 40
+const ZOOM = 12
+const geo = (lon, lat) => {
+  const [minx, maxy, kx, ky] = INDIA.proj
+  return [(lon - minx) * kx, (maxy - lat) * ky]
+}
+const NEIGHBOURS = [
+  { name: 'haryana', at: geo(76.93, 28.93) },
+  { name: 'uttar pradesh', at: geo(77.62, 28.45) },
+]
+
+const canHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
 function HeroMap() {
   const ready = useReady()
   const reduce = useReducedMotion()
-  const [dx, dy] = INDIA.delhi
-  const vb = `${-PAD} ${-PAD} ${INDIA.w + PAD * 2} ${INDIA.h + PAD * 2}`
-  const at = (delay, dur = 1) => ({ duration: reduce ? 0 : dur, ease: EASE_OUT, delay: reduce ? 0 : delay })
   const on = ready || reduce
+  const [zoomed, setZoomed] = useState(false)
+  const [dx, dy] = INDIA.delhi
+  const W = INDIA.w + PAD * 2
+  const H = INDIA.h + PAD * 2
+  const cx = INDIA.w / 2
+  const cy = INDIA.h * 0.44
+  const vb = `${-PAD} ${-PAD} ${W} ${H}`
+
+  // one value drives the whole fly-in: 0 = all of india, 1 = zoomed into delhi
+  const z = useMotionValue(0)
+  const zoomRef = useRef(null)
+  const pinRef = useRef(null)
+  const labelRefs = useRef([])
+  const at = (delay, dur = 1) => ({ duration: reduce ? 0 : dur, ease: EASE_OUT, delay: reduce ? 0 : delay })
+  useEffect(() => {
+    const c = animate(z, zoomed ? 1 : 0, { duration: reduce ? 0 : 1.1, ease: EASE_IN_OUT })
+    return () => c.stop()
+  }, [zoomed, reduce, z])
+  const place = useCallback(
+    (p) => {
+      const k = 1 + (ZOOM - 1) * p
+      const px = dx + (cx - dx) * p
+      const py = dy + (cy - dy) * p
+      zoomRef.current?.setAttribute('transform', `translate(${px} ${py}) scale(${k}) translate(${-dx} ${-dy})`)
+      pinRef.current?.setAttribute('transform', `translate(${px} ${py})`)
+      NEIGHBOURS.forEach((n, i) => {
+        const el = labelRefs.current[i]
+        if (!el) return
+        el.setAttribute('x', (n.at[0] - dx) * k + px)
+        el.setAttribute('y', (n.at[1] - dy) * k + py)
+        el.style.opacity = Math.max(0, (p - 0.6) / 0.4)
+      })
+    },
+    [dx, dy, cx, cy],
+  )
+  useMotionValueEvent(z, 'change', place)
+  useEffect(() => place(z.get()), [place, z])
+  const ink = useTransform(z, [0, 1], [0.16, 0])
+  const stateLines = useTransform(z, [0, 1], [0.16, 0.45])
+  const delhiFill = useTransform(z, [0, 0.5, 1], [0, 0, 1])
+  const glow = useTransform(z, [0, 0.4], [1, 0])
+
   return (
     <motion.figure
       initial={{ opacity: 0 }}
       animate={on ? { opacity: 1 } : undefined}
       transition={at(0.4, 0.8)}
-      className="relative w-full max-w-[260px] lg:max-w-none"
+      className="relative mx-auto w-full max-w-[340px] md:mx-0 md:max-w-none"
     >
-      <div className="relative">
+      <div
+        className="group relative cursor-zoom-in border border-white/10 bg-white/[0.015] data-[zoomed=true]:cursor-zoom-out"
+        data-zoomed={zoomed}
+        onMouseEnter={() => canHover() && setZoomed(true)}
+        onMouseLeave={() => canHover() && setZoomed(false)}
+        onClick={() => !canHover() && setZoomed((v) => !v)}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setZoomed((v) => !v))}
+        role="button"
+        tabIndex={0}
+        aria-pressed={zoomed}
+        aria-label={zoomed ? 'zoomed into new delhi. press to see all of india' : 'map of india with a pin on new delhi. press to zoom into delhi'}
+      >
         <Corners />
-        <svg viewBox={vb} className="block h-auto w-full overflow-visible" role="img" aria-label="map of india with a pin on new delhi">
+        <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 font-mono text-[10px] text-white/40">
+          <span className="tabular-nums text-lamp">{zoomed ? `${ZOOM}×` : '1×'}</span>
+          <span>{zoomed ? 'nct of delhi' : 'india'}</span>
+        </div>
+        <motion.span
+          className="pointer-events-none absolute bottom-3 right-3 z-10 font-mono text-[10px] text-white/35"
+          initial={{ opacity: 0 }}
+          animate={on ? { opacity: zoomed ? 0 : 1 } : undefined}
+          transition={at(zoomed ? 0 : 3.6, 0.5)}
+        >
+          <span className="hidden [@media(hover:hover)]:inline">hover to zoom</span>
+          <span className="[@media(hover:hover)]:hidden">tap to zoom</span>
+        </motion.span>
+
+        <svg viewBox={vb} className="block h-auto w-full overflow-hidden">
           <defs>
-            <pattern id="india-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="11" cy="11" r="2.6" fill="#fff" />
+            <pattern id="india-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle cx="10" cy="10" r="2.4" fill="#fff" />
             </pattern>
             <clipPath id="india-clip">
               <path d={INDIA_PATH} />
             </clipPath>
             <radialGradient id="delhi-glow">
-              <stop offset="0%" stopColor="var(--lamp)" stopOpacity="0.35" />
+              <stop offset="0%" stopColor="var(--lamp)" stopOpacity="0.32" />
               <stop offset="100%" stopColor="var(--lamp)" stopOpacity="0" />
             </radialGradient>
           </defs>
 
-          <motion.g
-            style={{ transformOrigin: `${dx}px ${dy}px` }}
-            initial={{ scale: reduce ? 1.04 : 0.96 }}
-            animate={on ? { scale: 1.04 } : undefined}
-            transition={at(1.6, 2.4)}
-          >
-            {/* dot-matrix land */}
-            <motion.rect
-              x={-PAD} y={-PAD} width={INDIA.w + PAD * 2} height={INDIA.h + PAD * 2}
-              fill="url(#india-dots)" clipPath="url(#india-clip)"
-              initial={{ opacity: 0 }}
-              animate={on ? { opacity: 0.16 } : undefined}
-              transition={at(1.7, 1.2)}
+          <g ref={zoomRef}>
+            {/* dot-matrix land, fades as we fly in */}
+            <motion.rect x={-PAD} y={-PAD} width={W} height={H} fill="url(#india-dots)" clipPath="url(#india-clip)" style={{ opacity: on ? ink : 0 }} />
+            <motion.g initial={{ opacity: 0 }} animate={on ? { opacity: 1 } : undefined} transition={at(2.6, 1.2)}>
+              <motion.circle cx={dx} cy={dy} r="200" fill="url(#delhi-glow)" style={{ opacity: glow }} />
+            </motion.g>
+            {/* state borders */}
+            <motion.g initial={{ opacity: 0 }} animate={on ? { opacity: 1 } : undefined} transition={at(1.8, 1.2)}>
+              <motion.path
+                d={STATES_PATH} fill="none" stroke="#fff" strokeWidth="0.75" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
+                style={{ strokeOpacity: stateLines }}
+              />
+            </motion.g>
+            {/* delhi itself, filled once we're close */}
+            <motion.path
+              d={DELHI_PATH} fill="var(--lamp)" fillOpacity="0.14" stroke="var(--lamp)" strokeWidth="1.25" strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke" style={{ opacity: delhiFill }}
             />
             {/* the outline draws itself */}
             <motion.path
-              d={INDIA_PATH}
-              fill="none"
-              stroke="rgba(255,255,255,0.5)"
-              strokeWidth="1"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
+              d={INDIA_PATH} fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
               initial={{ pathLength: reduce ? 1 : 0 }}
               animate={on ? { pathLength: 1 } : undefined}
-              transition={at(0.5, 2.2)}
+              transition={at(0.5, 2.4)}
             />
-            <motion.circle
-              cx={dx} cy={dy} r="210" fill="url(#delhi-glow)"
-              initial={{ opacity: 0 }}
-              animate={on ? { opacity: 1 } : undefined}
-              transition={at(2.6, 1.2)}
-            />
-          </motion.g>
+          </g>
 
-          {/* crosshairs close in on delhi */}
-          {[
-            [-PAD, dy, dx - 70, dy],
-            [INDIA.w + PAD, dy, dx + 70, dy],
-            [dx, -PAD, dx, dy - 130],
-            [dx, INDIA.h + PAD, dx, dy + 70],
-          ].map(([x1, y1, x2, y2], i) => (
-            <motion.line
-              key={i}
-              x1={x1} y1={y1} x2={x2} y2={y2}
-              stroke="var(--lamp)"
-              strokeOpacity="0.45"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-              initial={{ pathLength: reduce ? 1 : 0 }}
-              animate={on ? { pathLength: 1 } : undefined}
-              transition={at(2.1 + i * 0.08, 1.1)}
-            />
+          {NEIGHBOURS.map((n, i) => (
+            <text
+              key={n.name}
+              ref={(el) => (labelRefs.current[i] = el)}
+              textAnchor="middle"
+              className="pointer-events-none fill-white/45 font-mono"
+              fontSize="26"
+              style={{ opacity: 0 }}
+            >
+              {n.name}
+            </text>
           ))}
 
-          {/* the pin */}
-          <g transform={`translate(${dx} ${dy})`}>
+          {/* the pin, with crosshairs that close in on it */}
+          <g ref={pinRef}>
+            {[
+              [-1200, 0, -70, 0],
+              [1200, 0, 70, 0],
+              [0, -1400, 0, -130],
+              [0, 1400, 0, 60],
+            ].map(([x1, y1, x2, y2], i) => (
+              <motion.line
+                key={i}
+                x1={x1} y1={y1} x2={x2} y2={y2}
+                stroke="var(--lamp)" strokeOpacity="0.4" strokeWidth="1" vectorEffect="non-scaling-stroke"
+                initial={{ pathLength: reduce ? 1 : 0 }}
+                animate={on ? { pathLength: 1 } : undefined}
+                transition={at(1.9 + i * 0.08, 1.4)}
+              />
+            ))}
             {!reduce && on && (
               <circle r="22" fill="none" stroke="var(--lamp)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="map-ping" />
             )}
@@ -241,22 +321,19 @@ function HeroMap() {
               <path d="M0 0C-7-20-34-42-34-68A34 34 0 1 1 34-68C34-42 7-20 0 0Z" fill="var(--lamp)" />
               <circle cy="-68" r="12" fill="var(--color-ink)" />
             </motion.g>
+            <motion.text
+              x="52" y="-60" className="pointer-events-none fill-white font-mono" fontSize="30"
+              initial={{ opacity: 0 }}
+              animate={on ? { opacity: 0.9 } : undefined}
+              transition={at(3.3, 0.6)}
+            >
+              new delhi
+            </motion.text>
           </g>
         </svg>
-
-        {/* label beside the pin */}
-        <motion.span
-          className="pointer-events-none absolute whitespace-nowrap font-mono text-[10px] leading-none text-white/85"
-          style={{ left: `${((dx + PAD + 95) / (INDIA.w + PAD * 2)) * 100}%`, top: `${((dy + PAD - 92) / (INDIA.h + PAD * 2)) * 100}%` }}
-          initial={{ opacity: 0, x: -6 }}
-          animate={on ? { opacity: 1, x: 0 } : undefined}
-          transition={at(3.3, 0.6)}
-        >
-          new delhi
-        </motion.span>
       </div>
       <motion.figcaption
-        className="mt-4 flex items-center justify-between gap-4 border-t border-white/10 pt-3 font-mono text-[10px] text-white/40"
+        className="mt-3 flex items-center justify-between gap-4 font-mono text-[10px] text-white/40"
         initial={{ opacity: 0 }}
         animate={on ? { opacity: 1 } : undefined}
         transition={at(3.4, 0.8)}
@@ -301,8 +378,8 @@ function Hero() {
           ))}
         </motion.dl>
 
-        <div className="grid gap-10 pb-24 pt-10 md:pb-32 md:pt-14 lg:grid-cols-12 lg:items-end lg:gap-8">
-          <div className="lg:col-span-9">
+        <div className="grid gap-14 pb-24 pt-10 md:grid-cols-12 md:items-center md:gap-8 md:pb-32 md:pt-14 lg:gap-12">
+          <div className="md:col-span-7 lg:col-span-8">
           <motion.h1
             style={{ y: titleY }}
             className="font-display text-[clamp(2.7rem,5.4vw,5.6rem)] leading-[0.98] tracking-[-0.045em]"
@@ -339,7 +416,7 @@ function Hero() {
             </div>
           </motion.div>
           </div>
-          <div className="lg:col-span-3 lg:pb-1">
+          <div className="md:col-span-5 lg:col-span-4">
             <HeroMap />
           </div>
         </div>
