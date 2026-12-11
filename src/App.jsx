@@ -97,14 +97,6 @@ function Header({ onCase }) {
           </nav>
           <div className="flex items-center gap-2">
             <a
-              href={C.links.behance}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden h-10 items-center rounded-md border border-white/20 px-4 font-mono text-[13px] text-white transition-colors hover:border-white/50 sm:inline-flex"
-            >
-              behance ↗
-            </a>
-            <a
               href={C.links.getInTouch}
               target="_blank"
               rel="noreferrer"
@@ -1221,12 +1213,8 @@ function Contact() {
             <p className="leading-relaxed text-white/75 md:text-lg">{C.contact.body}</p>
           </FadeUp>
           <FadeUp delay={0.6} className="mt-10 flex flex-wrap items-center gap-3">
-            <a href={C.links.behance} target="_blank" rel="noreferrer" className={btnSolid}>
-              <MaskIcon src={img('icon-behance.png')} className="size-5 bg-black" />
-              <RollText text="behance" />
-            </a>
-            <a href={C.links.linkedin} target="_blank" rel="noreferrer" className={btnLine}>
-              <MaskIcon src={img('icon-linkedin.png')} className="size-4 bg-current" />
+            <a href={C.links.linkedin} target="_blank" rel="noreferrer" className={btnSolid}>
+              <MaskIcon src={img('icon-linkedin.png')} className="size-4 bg-black" />
               <RollText text="linkedin" />
             </a>
           </FadeUp>
@@ -1271,7 +1259,6 @@ function Footer({ onCase }) {
     {
       title: 'elsewhere',
       links: [
-        { label: 'behance', href: C.links.behance, external: true },
         { label: 'linkedin', href: C.links.linkedin, external: true },
         { label: 'portfolio files', href: C.links.getInTouch, external: true },
       ],

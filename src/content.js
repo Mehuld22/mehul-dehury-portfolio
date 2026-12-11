@@ -1,6 +1,5 @@
 export const links = {
   getInTouch: 'https://drive.google.com/drive/folders/1RZEFbbhnMr_p1m9fetlFrH8FXoJAxm39',
-  behance: 'https://www.behance.net/mehuldehury1',
   linkedin: 'https://www.linkedin.com/in/mehul-dehury-925ba2220/',
 }
 

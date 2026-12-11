@@ -23,7 +23,6 @@ export const woodpickers = {
     { label: 'year', value: '2023 · redesigned 2026' },
   ],
   links: {
-    behance: 'https://www.behance.net/gallery/167189649/Woodpickers-User-Interface-Project',
     figma: 'https://www.figma.com/design/yL7m0RCJEz8L1aLTxqzJO0/Woodpicker-s-Design-File?node-id=0-1&t=lHcPXG5EOyznj7rV-1',
   },
 
@@ -91,7 +90,7 @@ export const woodpickers = {
   survey: {
     heading: 'what the survey said',
     sub: 'six questions, charted as in the original study.',
-    note: 'source: woodpicker’s user survey of 30 stakeholders (behance, 2023). the deciding-factor chart shows each factor’s share of all answers; asked per person, 78% picked convenience, 60% variety and 45% pricing.',
+    note: 'source: woodpicker’s user survey of 30 stakeholders (original case study, 2023). the deciding-factor chart shows each factor’s share of all answers; asked per person, 78% picked convenience, 60% variety and 45% pricing.',
     charts: [
       { title: 'purchase preference', data: [{ label: 'mobile app', value: 85 }, { label: 'traditional method', value: 15 }] },
       {

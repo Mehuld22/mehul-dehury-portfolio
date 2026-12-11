@@ -1699,10 +1699,9 @@ function Outro({ study }) {
       />
       <div className="relative mx-auto max-w-4xl">
         <Mark slug={study.slug} color={study.tint} className="mx-auto mb-8 size-8" />
-        <FlipLetters text={study.links.behance || study.links.figma ? 'see it in full' : 'thanks for reading'} className="font-display text-[clamp(2.8rem,8vw,6.4rem)] leading-[0.98]" />
+        <FlipLetters text={study.links.figma ? 'see it in full' : 'thanks for reading'} className="font-display text-[clamp(2.8rem,8vw,6.4rem)] leading-[0.98]" />
         <FadeUp delay={0.3} className="mt-12 flex flex-wrap items-center justify-center gap-3">
           {[
-            ['behance', study.links.behance],
             ['figma file', study.links.figma],
           ]
             .filter(([, href]) => href)
