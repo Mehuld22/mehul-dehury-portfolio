@@ -26,6 +26,7 @@ import {
   useReady,
 } from './motion.jsx'
 import CaseStudy from './CaseStudy.jsx'
+import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { caseStudies } from './caseStudies.js'
 
 /* ============================== header ============================== */
@@ -204,7 +205,6 @@ function Hero() {
             </div>
           </motion.div>
         </div>
-
       </div>
     </section>
   )
@@ -681,11 +681,12 @@ function ProjectCard({ project, index, total, progress }) {
         data-cursor-label="view"
         aria-label={`${project.title} — ${hasCase ? 'read case study' : 'view project'}`}
         className="group relative flex h-[min(82svh,700px)] w-full origin-top flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-2"
-        style={{ scale, top: index * 14 }}
+        style={{ scale, top: index * 14, ...(study?.theme && { background: study.theme.ink2, borderColor: `${project.tint}33` }) }}
       >
         {/* header strip */}
         <div className="relative z-10 flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3 font-mono text-[11px] text-white/55 md:px-6">
           <span className="flex items-center gap-3">
+            {study && <Mark slug={project.slug} color={project.tint} className="size-3.5" />}
             <span className="tabular-nums" style={{ color: project.tint }}>
               {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>
@@ -728,7 +729,18 @@ function ProjectCard({ project, index, total, progress }) {
 
           {/* device stage */}
           <div className="relative min-h-0 flex-1 overflow-hidden">
-            <div aria-hidden className="dot-grid absolute inset-0 opacity-70" />
+            {study?.theme ? (
+              <>
+                <div aria-hidden className="absolute inset-0" style={{ backgroundImage: patternFor(project.slug, study.theme.line) }} />
+                <Motif
+                  slug={project.slug}
+                  color={study.theme.line}
+                  className="pointer-events-none absolute left-1/2 top-1/2 w-[105%] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-25"
+                />
+              </>
+            ) : (
+              <div aria-hidden className="dot-grid absolute inset-0 opacity-70" />
+            )}
             <motion.div
               aria-hidden
               className="pointer-events-none absolute left-1/2 top-1/2 size-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-3xl transition-opacity duration-700 group-hover:opacity-80"
@@ -1033,6 +1045,8 @@ function Footer({ onCase }) {
       kind: p.tags.join(' · '),
       year: caseStudies[p.slug]?.meta.find((m) => m.label === 'year')?.value.split(' ')[0],
       href: `#/work/${p.slug}`,
+      slug: p.slug,
+      tint: p.tint,
     })),
     { title: 'coca-cola ahm ’26', kind: 'campaign · communication design', year: '2026', href: home('#experience'), onClick: jump('#experience') },
     ...C.work.realWork.projects.map((p) => ({ title: p.title, kind: p.tags.join(' · '), href: p.href, external: true })),
@@ -1067,10 +1081,12 @@ function Footer({ onCase }) {
                   onClick={it.onClick}
                   {...(it.external ? ext : {})}
                   className="group grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-3 border-b border-white/10 py-4 transition-colors md:grid-cols-[2.5rem_1fr_14rem_3rem_1rem] md:py-5"
+                  style={it.tint ? { '--color-lamp': it.tint } : undefined}
                 >
                   <span className="font-mono text-[11px] text-white/35">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-tight text-white transition-[color,transform] duration-500 group-hover:translate-x-1 group-hover:text-lamp">
+                  <span className="flex items-center gap-3 font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-tight text-white transition-[color,transform] duration-500 group-hover:translate-x-1 group-hover:text-lamp">
                     {it.title}
+                    {it.slug && <Mark slug={it.slug} color={it.tint} className="size-4 shrink-0" />}
                   </span>
                   <span className="hidden font-mono text-[11px] text-white/45 md:block">{it.kind}</span>
                   <span className="font-mono text-[11px] text-white/35 md:text-right">{it.year ?? ''}</span>

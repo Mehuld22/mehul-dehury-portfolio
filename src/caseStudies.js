@@ -9,6 +9,8 @@ export const woodpickers = {
     'a mobile app to buy wood your way — the right species, cut to size, priced up front and delivered in six steps.',
   tint: '#c0793a',
   brand: '#551e19',
+  // page colours, derived from the brand's primary (walnut)
+  theme: { ink: '#150c0a', ink2: '#1c110d', ink3: '#251611', line: '#c0793a' },
   hero: ['wp-welcome.png', 'wp-product.png', 'wp-status.png'],
   meta: [
     { label: 'role', value: 'ux research & ui design' },
@@ -66,7 +68,7 @@ export const woodpickers = {
     stats: [
       { value: 30, label: 'stakeholders surveyed' },
       { value: 6, label: 'user groups' },
-      { value: 8, label: 'questions charted' },
+      { value: 8, label: 'questions asked' },
     ],
   },
 
@@ -85,7 +87,7 @@ export const woodpickers = {
 
   survey: {
     heading: 'what the survey said',
-    sub: 'eight questions on how people want to buy wood.',
+    sub: 'six of the eight questions, charted.',
     charts: [
       { title: 'purchase preference', data: [{ label: 'mobile app', value: 85 }, { label: 'traditional method', value: 15 }] },
       {
@@ -266,6 +268,8 @@ export const premiumUllu = {
     'a hemp and cbd store that explains the science, the dose and the law before it asks for a sale.',
   tint: '#8fbf9f',
   brand: '#114027',
+  // page colours, derived from the brand's primary (deep forest)
+  theme: { ink: '#06130c', ink2: '#091a11', ink3: '#0e2418', line: '#b39457' },
   tones: ['#8fbf9f', '#cfd9d4', '#3f7a57', '#b39457'],
   device: 'desktop',
   domain: 'premiumullu.in',
@@ -305,7 +309,7 @@ export const premiumUllu = {
   },
 
   goals: {
-    heading: 'three opportunity areas',
+    heading: 'three opportunities, two ground rules',
     items: [
       { title: 'dispel myths regarding hemp', body: 'separate hemp from marijuana, everywhere it matters.' },
       { title: 'make hemp an essential', body: 'an everyday product for young people, through wellness and sustainability.' },
@@ -617,6 +621,8 @@ export const nyaySetu = {
     'field research with families of undertrials, and a redesign of the ecourts app tested through their eyes.',
   tint: '#8fb0ff',
   brand: '#14213D',
+  // page colours, derived from the brand's primary (navy)
+  theme: { ink: '#090f1d', ink2: '#0c1426', ink3: '#121b33', line: '#8fb0ff' },
   tones: ['#8fb0ff', '#f4d27a', '#5b7be0', '#9fdcb0'],
   hero: ['ecourts-v2-case.jpg', 'ecourts-v2-home.jpg', 'ecourts-v2-today.jpg'],
   meta: [
@@ -662,7 +668,7 @@ export const nyaySetu = {
     stats: [
       { value: 5, label: 'families followed' },
       { value: 6, label: 'usability issues rated' },
-      { value: 10, label: 'screens redesigned' },
+      { value: 8, label: 'screens redesigned' },
     ],
   },
 
@@ -684,12 +690,12 @@ export const nyaySetu = {
     heading: 'the scale of waiting',
     sub: 'desk research set the stakes.',
     items: [
-      { year: '77%', title: 'are undertrials', body: 'of delhi’s prisoners are still waiting for trial.' },
-      { year: '13k+', title: 'in a jail built for 6,250', body: 'more than double capacity, so visits are rationed.' },
+      { year: '91%', title: 'are undertrials', body: 'of delhi’s prisoners are still waiting for trial.' },
+      { year: '14k+', title: 'in a jail built for 5,200', body: 'tihar holds nearly three times its capacity, so visits are rationed.' },
       { year: '128', title: 'courtrooms at saket', body: 'across three blocks; legal aid is in block b.' },
       { year: '60–70%', title: 'hearings adjourned', body: 'so undertrials wait two to three years.' },
     ],
-    note: 'public figures; field numbers come from five families and three legal aid lawyers.',
+    note: 'public figures: india justice report 2025 (undertrials), tihar headcount as of dec 2023. field numbers come from five families and three legal aid lawyers.',
   },
 
   insights: {

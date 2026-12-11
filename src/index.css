@@ -128,3 +128,8 @@ html.has-custom-cursor * {
   .text-shimmer,
   .spin-border { animation: none }
 }
+
+/* case studies: each project's texture on its alternate sections */
+.study-theme section.bg-ink-2 {
+  background-image: var(--pattern);
+}

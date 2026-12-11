@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { animate, motion, useInView, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import clsx from 'clsx'
@@ -86,6 +87,11 @@ function CaseHero({ study, index, total }) {
         className="pointer-events-none absolute -right-[20%] top-[10%] h-[80vmax] w-[80vmax] rounded-full blur-3xl"
         style={{ background: `radial-gradient(circle, ${study.tint}55, transparent 60%)`, opacity: glow }}
       />
+      <Motif
+        slug={study.slug}
+        color={study.theme?.line ?? study.tint}
+        className="pointer-events-none absolute -right-[18%] top-24 w-[86vw] max-w-[760px] opacity-30 md:-right-[4%] md:top-[12%] md:w-[52vw] md:opacity-40"
+      />
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[1.05fr_1fr]">
         <div>
           <motion.a
@@ -106,6 +112,7 @@ function CaseHero({ study, index, total }) {
             animate={ready ? { opacity: 1 } : {}}
             transition={{ delay: 0.35 }}
           >
+            <Mark slug={study.slug} color={study.tint} />
             <span className="tabular-nums" style={{ color: study.tint }}>
               {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>
@@ -541,7 +548,7 @@ function Flow({ study, n }) {
             >
                 <span
                   className="absolute -left-10 top-1 grid size-6 place-items-center rounded-full border text-[10px] tabular-nums md:-left-14 md:size-8 md:text-xs"
-                  style={{ borderColor: study.tint, background: '#121212', color: study.tint }}
+                  style={{ borderColor: study.tint, background: 'var(--color-ink-2)', color: study.tint }}
                 >
                   {i + 1}
                 </span>
@@ -559,17 +566,17 @@ function System({ study, n }) {
   const s = study.system
   return (
     <Section index={n} label="design system" heading={s.heading} sub={s.sub}>
-      <div className="mt-14 grid gap-4 lg:grid-cols-2">
-        <FadeUp className="h-full">
+      <div className="mt-14 grid min-w-0 gap-4 lg:grid-cols-2">
+        <FadeUp className="h-full min-w-0">
           <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-10">
-            <div className="flex items-start justify-between gap-6">
-              <div>
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
                 <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">typeface</p>
-                <p className="mt-2 text-5xl font-semibold tracking-tight" style={{ fontFamily: s.font.family }}>
+                <p className="mt-2 text-[clamp(2rem,9vw,3rem)] font-semibold leading-tight tracking-tight" style={{ fontFamily: s.font.family }}>
                   {s.font.name}
                 </p>
               </div>
-              <span className="text-7xl font-bold leading-none" style={{ fontFamily: s.font.family, color: study.tint }}>
+              <span className="shrink-0 text-6xl font-bold leading-none md:text-7xl" style={{ fontFamily: s.font.family, color: study.tint }}>
                 Aa
               </span>
             </div>
@@ -579,7 +586,7 @@ function System({ study, n }) {
                 <motion.span
                   key={px}
                   className="font-medium"
-                  style={{ fontSize: px * 1.6 }}
+                  style={{ fontSize: `clamp(11px, ${px * 0.2}vw, ${px * 1.6}px)` }}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -591,14 +598,14 @@ function System({ study, n }) {
             </div>
             <div className="mt-6 grid grid-cols-3 gap-2" style={{ fontFamily: s.font.bodyFamily ?? s.font.family }}>
               {s.weights.map((w, i) => (
-                <span key={w.label} className="rounded-xl px-3 py-3 text-center text-sm text-white" style={{ background: study.brand, fontWeight: w.weight }}>
+                <span key={w.label} className="rounded-xl px-2 py-3 text-center text-[13px] text-white ring-1 ring-inset ring-white/15 sm:px-3 sm:text-sm" style={{ background: study.brand, fontWeight: w.weight }}>
                   {w.label}
                 </span>
               ))}
             </div>
           </div>
         </FadeUp>
-        <FadeUp delay={0.1} className="h-full">
+        <FadeUp delay={0.1} className="h-full min-w-0">
           <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-10">
             <p className="text-[11px] uppercase tracking-[0.25em] text-white/50">colour</p>
             <motion.ul
@@ -615,7 +622,7 @@ function System({ study, n }) {
                   variants={{ hidden: { opacity: 0, scale: 0.8 }, show: { opacity: 1, scale: 1, transition: { duration: 0.7, ease: EASE_OUT } } }}
                 >
                   <span
-                    className="block aspect-square rounded-lg border border-white/10 transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[-3deg]"
+                    className="block aspect-square rounded-lg border border-white/20 transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[-3deg]"
                     style={{ background: c.hex }}
                   />
                   <span className="mt-2 block text-sm text-white">{c.name}</span>
@@ -756,7 +763,7 @@ function Landscape({ study, n }) {
             viewport={{ once: true, amount: 0.5 }}
             transition={{ duration: 0.9, ease: EASE_OUT, delay: i * 0.1 }}
           >
-            <span className="relative grid size-11 place-items-center rounded-full border text-xs tabular-nums" style={{ borderColor: study.tint, color: study.tint, background: '#121212' }}>
+            <span className="relative grid size-11 place-items-center rounded-full border text-xs tabular-nums" style={{ borderColor: study.tint, color: study.tint, background: 'var(--color-ink-2)' }}>
               {String(i + 1).padStart(2, '0')}
             </span>
             <p className="mt-6 font-display text-5xl leading-none" style={{ color: study.tint }}>
@@ -1444,7 +1451,13 @@ function Reflection({ study, n }) {
 function Outro({ study }) {
   return (
     <section className="relative overflow-hidden border-t border-white/10 px-5 py-32 text-center md:px-8 md:py-44">
+      <Motif
+        slug={study.slug}
+        color={study.theme?.line ?? study.tint}
+        className="pointer-events-none absolute left-1/2 top-1/2 w-[min(120vw,720px)] -translate-x-1/2 -translate-y-1/2 opacity-[0.16]"
+      />
       <div className="relative mx-auto max-w-4xl">
+        <Mark slug={study.slug} color={study.tint} className="mx-auto mb-8 size-8" />
         <FlipLetters text={study.links.behance || study.links.figma ? 'see it in full' : 'thanks for reading'} className="font-display text-[clamp(2.8rem,8vw,6.4rem)] leading-[0.98]" />
         <FadeUp delay={0.3} className="mt-12 flex flex-wrap items-center justify-center gap-3">
           {[
@@ -1514,13 +1527,17 @@ export default function CaseStudy({ study, index, total }) {
     }
   }, [study])
 
+  const t = study.theme
+  const themeVars = t
+    ? { '--color-ink': t.ink, '--color-ink-2': t.ink2, '--color-ink-3': t.ink3, '--color-lamp': study.tint, '--pattern': patternFor(study.slug, t.line) }
+    : undefined
   return (
-    <Fragment>
+    <div className="study-theme bg-ink" style={themeVars}>
       <CaseHero study={study} index={index} total={total} />
       {SECTIONS.filter(([key]) => study[key]).map(([key, Comp], i) => (
         <Comp key={key} study={study} n={String(i + 1).padStart(2, '0')} />
       ))}
       <Outro study={study} />
-    </Fragment>
+    </div>
   )
 }
