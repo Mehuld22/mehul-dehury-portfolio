@@ -26,6 +26,7 @@ import {
   useReady,
 } from './motion.jsx'
 import CaseStudy from './CaseStudy.jsx'
+import { PianoKeys, SoundToggle, useSound } from './Piano.jsx'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { caseStudies } from './caseStudies.js'
 
@@ -79,9 +80,12 @@ function Header({ onCase }) {
             scrolled ? 'border-white/10 bg-ink/95' : 'border-white/10 bg-ink/70',
           )}
         >
-          <a href="#top" aria-label="Mehul Dehury — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
-            <LogoMark />
-          </a>
+          <div className="flex items-center gap-4">
+            <a href="#top" aria-label="Mehul Dehury — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
+              <LogoMark />
+            </a>
+            <PianoKeys count={7} base={72} size="sm" label="mini piano — hover the keys" />
+          </div>
           <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
             {C.nav.map((item) => (
               <a
@@ -95,6 +99,7 @@ function Header({ onCase }) {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <SoundToggle />
             <a
               href={C.links.behance}
               target="_blank"
@@ -168,7 +173,7 @@ function Hero() {
           ))}
         </motion.dl>
 
-        <div className="grid gap-10 pb-24 pt-10 md:pb-32 md:pt-14 lg:grid-cols-12 lg:items-end lg:gap-8">
+        <div className="grid gap-10 pb-14 pt-10 md:pb-16 md:pt-14 lg:grid-cols-12 lg:items-end lg:gap-8">
           <motion.h1
             style={{ y: titleY }}
             className="font-display text-[clamp(2.7rem,5.4vw,5.6rem)] leading-[0.98] tracking-[-0.045em] lg:col-span-9"
@@ -205,8 +210,26 @@ function Hero() {
             </div>
           </motion.div>
         </div>
+        <motion.div {...show(1.2)} className="pb-20 md:pb-24">
+          <PianoCaption left="play me" right="hover, tap or type a – ’" />
+          <PianoKeys count={11} base={48} keyboard label="piano — hover, tap or type to play" className="mt-3" />
+        </motion.div>
       </div>
     </section>
+  )
+}
+
+function PianoCaption({ left, right }) {
+  const { muted, unlocked } = useSound()
+  const note = muted ? 'sound is off' : unlocked ? null : 'tap a key for sound'
+  return (
+    <p className="flex items-baseline justify-between gap-4 font-mono text-[11px] text-white/45">
+      <span>
+        {left}
+        {note && <span className="text-white/30"> · {note}</span>}
+      </span>
+      <span className="hidden sm:inline">{right}</span>
+    </p>
   )
 }
 
@@ -1143,7 +1166,12 @@ function Footer({ onCase }) {
         </div>
       </div>
 
-      <div className="mx-auto mt-20 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[11px] text-white/45 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto mt-20 max-w-7xl">
+        <PianoCaption left="sign-off · play my name" right="every letter is a note" />
+        <PianoKeys labels={['m', 'e', 'h', 'u', 'l', '·', 'd', 'e', 'h', 'u', 'r', 'y']} base={60} size="lg" label="piano spelling mehul dehury" className="mt-3" />
+      </div>
+
+      <div className="mx-auto mt-10 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[11px] text-white/45 md:flex-row md:items-center md:justify-between">
         <span>© {new Date().getFullYear()} mehul dehury · india</span>
         <span>set in satoshi, newsreader &amp; geist mono</span>
         <button type="button" onClick={() => scrollToTarget(0)} aria-label="Back to top" className="group inline-flex items-center gap-2 hover:text-white">

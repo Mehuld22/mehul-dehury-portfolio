@@ -138,3 +138,22 @@ html.has-custom-cursor * {
 .study-theme section.bg-ink-2 {
   background-image: var(--pattern);
 }
+
+/* piano keys: still until struck, then a quick press and a slow afterglow */
+.piano-key {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.7s ease;
+}
+.piano-key:hover { border-color: rgba(255, 255, 255, 0.28); }
+.piano-key-glow {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-lamp) 15%, transparent), var(--color-lamp));
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.piano-key-label { transition: color 0.9s ease; }
+.piano-key[data-down] {
+  transform: translateY(3px);
+  border-color: var(--color-lamp);
+  transition-duration: 0.04s;
+}
+.piano-key[data-down] .piano-key-glow { opacity: 1; transition-duration: 0.03s; }
+.piano-key[data-down] .piano-key-label { color: #0d0d0d; transition-duration: 0.03s; }
