@@ -234,7 +234,7 @@ function CaseHero({ study, index, total }) {
         {study.cover ? (
           <CoverWindows study={study} play={ready} progress={scrollYProgress} />
         ) : (
-        <motion.div className="relative mx-auto aspect-[1/0.95] w-full max-w-[620px]" style={{ y: phonesY }}>
+        <motion.div className="relative mx-auto aspect-[1/0.95] w-[90%] max-w-[620px] sm:w-full" style={{ y: phonesY }}>
           {study.hero.map((src, i) => (
             <motion.img
               key={src}
@@ -891,7 +891,7 @@ function Screens({ study, n }) {
         {s.items.map((item, i) => (
           <FadeUp key={item.image} delay={i * 0.12} amount={0.2}>
             <figure className="group">
-              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-ink-3 px-10 pt-10">
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-ink-3 px-10 py-10">
                 <div
                   aria-hidden
                   className="absolute inset-x-0 bottom-0 h-2/3 opacity-50 transition-opacity duration-700 group-hover:opacity-90"
@@ -902,7 +902,7 @@ function Screens({ study, n }) {
                   alt={`${study.title} — ${item.title} screen`}
                   style={phoneClip(item.image)}
                   loading="lazy"
-                  className="relative mx-auto w-full max-w-[260px] translate-y-6 drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0"
+                  className="relative mx-auto w-full max-w-[260px] drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2"
                 />
               </div>
               <figcaption className="mt-6">
