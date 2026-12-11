@@ -68,11 +68,8 @@ export function jumpTo(target) {
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
-      autoRaf: true,
-    })
+    // lerp keeps the glide but follows the wheel closely, so scrolling never feels behind
+    const lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1, autoRaf: true })
     lenisInstance = lenis
     return () => {
       lenisInstance = null
@@ -95,7 +92,7 @@ export function Preloader({ onDone }) {
     lenisInstance?.stop()
     let timer
     const controls = animate(0, 100, {
-      duration: reduce ? 0.3 : 1.7,
+      duration: reduce ? 0.3 : 1,
       ease: [0.65, 0, 0.35, 1],
       onUpdate: (v) => setCount(Math.round(v)),
       onComplete: () => {
@@ -104,7 +101,7 @@ export function Preloader({ onDone }) {
           root.style.overflow = ''
           lenisInstance?.start()
           onDone()
-        }, reduce ? 0 : 280)
+        }, reduce ? 0 : 120)
       },
     })
     return () => {
@@ -499,25 +496,23 @@ export function ScrollWords({ text, className, highlight = [] }) {
 
 function ScrollWord({ children, progress, range, accent }) {
   const opacity = useTransform(progress, range, [0.12, 1])
-  const blur = useTransform(progress, range, [6, 0])
   const y = useTransform(progress, range, [10, 0])
-  const filter = useMotionTemplate`blur(${blur}px)`
   return (
-    <motion.span aria-hidden className={clsx('inline-block', accent && 'text-lamp')} style={{ opacity, filter, y }}>
+    <motion.span aria-hidden className={clsx('inline-block', accent && 'text-lamp')} style={{ opacity, y }}>
       {children}
     </motion.span>
   )
 }
 
 /** Fade + rise + unblur when scrolled into view. */
-export function FadeUp({ children, className, delay = 0, y = 40, amount = 0.3 }) {
+export function FadeUp({ children, className, delay = 0, y = 32, amount = 0.15 }) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, filter: 'blur(10px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount }}
-      transition={{ duration: 1, ease: EASE_OUT, delay }}
+      transition={{ duration: 0.7, ease: EASE_OUT, delay: delay * 0.7 }}
     >
       {children}
     </motion.div>

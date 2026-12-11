@@ -393,7 +393,7 @@ function Experience() {
             className="spin-border group relative grid gap-10 overflow-hidden rounded-xl p-7 md:grid-cols-[1.4fr_1fr] md:items-center md:p-12"
           >
             <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
-            <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-ember/20 blur-3xl transition-transform duration-1000 group-hover:scale-150" />
+            <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[radial-gradient(circle,rgba(224,48,36,0.22),transparent_65%)] transition-transform duration-1000 group-hover:scale-150" />
             <div className="relative">
               <span className="mb-8 inline-flex items-center gap-2 rounded-[4px] border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-white/75">
                 <span className="relative flex size-2">
@@ -743,7 +743,7 @@ function ProjectCard({ project, index, total, progress }) {
             )}
             <motion.div
               aria-hidden
-              className="pointer-events-none absolute left-1/2 top-1/2 size-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-3xl transition-opacity duration-700 group-hover:opacity-80"
+              className="pointer-events-none absolute left-1/2 top-1/2 size-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 transition-opacity duration-700 group-hover:opacity-80"
               style={{ background: `radial-gradient(circle, ${project.tint}66, transparent 62%)`, scale: glowScale }}
             />
             <div aria-hidden className="absolute bottom-[7%] left-1/2 h-6 w-[62%] -translate-x-1/2 rounded-[50%] bg-black/70 blur-xl" />

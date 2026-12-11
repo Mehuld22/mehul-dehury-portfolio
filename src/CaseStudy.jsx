@@ -84,7 +84,7 @@ function CaseHero({ study, index, total }) {
       <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute -right-[20%] top-[10%] h-[80vmax] w-[80vmax] rounded-full blur-3xl"
+        className="pointer-events-none absolute -right-[20%] top-[10%] h-[80vmax] w-[80vmax] rounded-full"
         style={{ background: `radial-gradient(circle, ${study.tint}55, transparent 60%)`, opacity: glow }}
       />
       <Motif
@@ -137,8 +137,8 @@ function CaseHero({ study, index, total }) {
           </motion.p>
           <motion.p
             className="mt-8 max-w-lg leading-relaxed text-white/80 md:text-lg"
-            initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }}
-            animate={ready ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+            initial={{ opacity: 0, y: 30 }}
+            animate={ready ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 1, ease: EASE_OUT, delay: 0.9 }}
           >
             {study.intro}
@@ -541,8 +541,8 @@ function Flow({ study, n }) {
             <motion.li
               key={s.title}
               className="relative pb-16 last:pb-0"
-              initial={{ opacity: 0, y: 40, filter: 'blur(10px)' }}
-              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.6 }}
               transition={{ duration: 1, ease: EASE_OUT }}
             >
@@ -658,7 +658,7 @@ function Screens({ study, n }) {
               <div className="relative overflow-hidden rounded-xl border border-white/10 bg-ink-3 px-10 pt-10">
                 <div
                   aria-hidden
-                  className="absolute inset-x-0 bottom-0 h-2/3 opacity-50 blur-2xl transition-opacity duration-700 group-hover:opacity-90"
+                  className="absolute inset-x-0 bottom-0 h-2/3 opacity-50 transition-opacity duration-700 group-hover:opacity-90"
                   style={{ background: `radial-gradient(ellipse at bottom, ${study.tint}88, transparent 70%)` }}
                 />
                 <img
