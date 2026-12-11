@@ -58,6 +58,24 @@ function useVisibleLoop(ref, frame) {
 
 /* ============================== galaxy ============================== */
 
+const sprites = new Map()
+/** A small soft halo in a star's colour, drawn once and reused. */
+function glowSprite(color) {
+  if (!sprites.has(color)) {
+    const c = document.createElement('canvas')
+    c.width = c.height = 32
+    const g = c.getContext('2d')
+    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16)
+    grad.addColorStop(0, `rgba(${color},0.9)`)
+    grad.addColorStop(0.25, `rgba(${color},0.25)`)
+    grad.addColorStop(1, `rgba(${color},0)`)
+    g.fillStyle = grad
+    g.fillRect(0, 0, 32, 32)
+    sprites.set(color, c)
+  }
+  return sprites.get(color)
+}
+
 /** Gaussian-ish random from a seeded uniform one. */
 const gauss = (rnd) => (rnd() + rnd() + rnd() - 1.5) / 1.5
 
@@ -77,13 +95,13 @@ function buildGalaxy(count) {
     let th
     let lift = 0
     let warm = 0
-    if (kind < 0.16) {
+    if (kind < 0.12) {
       // the bulge: dense, round-ish, warm
-      r = Math.abs(gauss(rnd)) * 0.16
+      r = Math.abs(gauss(rnd)) * 0.2
       th = rnd() * Math.PI * 2
       lift = gauss(rnd) * 0.05
       warm = 1
-    } else if (kind < 0.24) {
+    } else if (kind < 0.19) {
       // the bar through the middle
       r = Math.abs(gauss(rnd)) * 0.26
       th = (rnd() < 0.5 ? 0 : Math.PI) + gauss(rnd) * 0.18
@@ -101,21 +119,29 @@ function buildGalaxy(count) {
       th = rnd() * Math.PI * 2
       warm = 0.3
     }
-    const b = rnd() ** 2.6
+    // most stars are faint; a few in a hundred are bright enough to glow
+    const b = rnd() ** 4
+    const bright = b > 0.85
+    const hue = rnd()
+    // colour by population: old gold stars in the core, young blue-white ones in the arms,
+    // and the odd red giant anywhere
+    const color =
+      hue < 0.05 ? '255,170,140' : warm > 0.6 ? (hue < 0.6 ? '255,214,170' : '255,236,214') : warm < 0.2 ? (hue < 0.55 ? '186,204,255' : '226,232,255') : '238,236,230'
     stars.push({
       r,
       th,
       lift,
-      size: 0.5 + b * 1.4,
-      a: 0.3 + b * 0.7,
-      warm,
+      size: bright ? 1.4 + (b - 0.85) * 5 : 0.55 + b * 0.9,
+      a: bright ? 1 : 0.2 + b * 1.1,
+      bright,
+      color,
       tw: rnd() * Math.PI * 2,
     })
   }
-  for (let i = 0; i < 360; i++) {
+  for (let i = 0; i < 240; i++) {
     const k = i % 2 ? 0 : 2
     const r = 0.12 + rnd() ** 0.9 * 0.8
-    haze.push({ r, th: arm(r, k) + gauss(rnd) * 0.22, size: 0.025 + rnd() * 0.04, a: 0.0025 + rnd() * 0.004 })
+    haze.push({ r, th: arm(r, k) + gauss(rnd) * 0.22, size: 0.025 + rnd() * 0.04, a: 0.0015 + rnd() * 0.0025 })
   }
   return { stars, haze }
 }
@@ -136,8 +162,8 @@ export function Galaxy({ className }) {
       tiltTo: 0.52,
       turn: -0.18,
       turnTo: -0.18,
-      ...buildGalaxy(window.innerWidth < 640 ? 5000 : 9000),
-      field: Array.from({ length: 160 }, () => ({ x: bg(), y: bg(), a: 0.1 + bg() ** 3 * 0.5, tw: bg() * 6.28, sp: 0.0008 + bg() * 0.002 })),
+      ...buildGalaxy(window.innerWidth < 640 ? 2600 : 5200),
+      field: Array.from({ length: 140 }, () => ({ x: bg(), y: bg(), a: 0.12 + bg() ** 3 * 0.6, tw: bg() * 6.28, sp: 0.0008 + bg() * 0.002 })),
     }
   }
   const canvasRef = useCanvas((w, h) => {
@@ -171,17 +197,15 @@ export function Galaxy({ className }) {
       ctx.fillRect(f.x * s.w, f.y * s.h, 1, 1)
     }
 
-    ctx.globalCompositeOperation = 'lighter'
-    // the glow of the core, flattened with the disc
+    // the faint warm glow of the core, flattened with the disc
     ctx.save()
     ctx.translate(cx, cy)
     ctx.rotate(s.turn)
     ctx.scale(1, s.tilt + 0.12)
-    const core = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.5)
-    core.addColorStop(0, 'rgba(255,240,220,0.55)')
-    core.addColorStop(0.15, 'rgba(255,232,205,0.2)')
-    core.addColorStop(0.5, 'rgba(220,220,235,0.05)')
-    core.addColorStop(1, 'rgba(0,0,0,0)')
+    const core = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.42)
+    core.addColorStop(0, 'rgba(255,214,170,0.16)')
+    core.addColorStop(0.25, 'rgba(255,205,160,0.06)')
+    core.addColorStop(1, 'rgba(255,200,150,0)')
     ctx.globalAlpha = 1
     ctx.fillStyle = core
     ctx.beginPath()
@@ -190,7 +214,7 @@ export function Galaxy({ className }) {
     ctx.restore()
 
     // haze along the arms
-    ctx.fillStyle = 'rgb(200,205,225)'
+    ctx.fillStyle = 'rgb(170,185,230)'
     for (const h of s.haze) {
       const [x, y] = proj(h.r, h.th + spin(h.r) * s.t)
       ctx.globalAlpha = h.a
@@ -204,12 +228,23 @@ export function Galaxy({ className }) {
       const [x, y] = proj(p.r, p.th + spin(p.r) * s.t, p.lift)
       const fade = Math.min(1, (1.05 - p.r) * 4)
       if (fade <= 0) continue
-      ctx.globalAlpha = p.a * fade * (p.size > 1.4 ? 0.75 + 0.25 * Math.sin(s.t * 0.003 + p.tw) : 1)
-      ctx.fillStyle = p.warm > 0.6 ? '#ffeedd' : p.warm > 0.2 ? '#f4f2ee' : '#e6ecff'
-      ctx.fillRect(x - p.size / 2, y - p.size / 2, p.size, p.size)
+      ctx.globalAlpha = Math.min(1, p.a) * fade
+      ctx.fillStyle = `rgb(${p.color})`
+      if (p.bright) {
+        // a bright star: a soft halo that breathes, and a crisp round point
+        const twinkle = 0.7 + 0.3 * Math.sin(s.t * 0.0025 + p.tw)
+        const halo = p.size * 3.2
+        ctx.globalAlpha = 0.5 * fade * twinkle
+        ctx.drawImage(glowSprite(p.color), x - halo, y - halo, halo * 2, halo * 2)
+        ctx.globalAlpha = fade
+        ctx.beginPath()
+        ctx.arc(x, y, p.size * 0.55, 0, Math.PI * 2)
+        ctx.fill()
+      } else {
+        ctx.fillRect(x - p.size / 2, y - p.size / 2, p.size, p.size)
+      }
     }
     ctx.globalAlpha = 1
-    ctx.globalCompositeOperation = 'source-over'
   }
 
   // a flat rotation curve: the same speed at every radius, so inner stars lap the outer ones
