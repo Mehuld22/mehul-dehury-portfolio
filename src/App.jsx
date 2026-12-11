@@ -1184,13 +1184,19 @@ function FooterMoon() {
           {phaseName(phase)} · {Math.round(illumination(phase) * 100)}% lit
         </p>
       </div>
-      <div className="order-1 mx-auto size-60 md:order-2 md:size-80">
-        <Moon onPhase={onPhase} />
+      <div className="order-1 mx-auto flex w-full max-w-[30rem] flex-col items-center md:order-2 md:w-[30rem]">
+        <div className="relative z-10 size-44 md:size-56">
+          <Moon onPhase={onPhase} />
+        </div>
+        {/* the moon's water: light rain, with its light laid across the surface */}
+        <div className="-mt-10 h-40 w-full md:-mt-12 md:h-48">
+          <Droplet variant="rain" moonlight label="light rain falling on dark water under the moon; tap to drop another" />
+        </div>
       </div>
       <p className="order-3 text-center text-white/40 md:text-right">
-        drag across the moon to change its phase
+        drag the moon to change its phase
         <br />
-        let go and it returns to tonight
+        tap the water to make it rain
       </p>
     </div>
   )
