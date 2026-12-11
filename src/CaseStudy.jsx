@@ -308,7 +308,7 @@ function Method({ study, n }) {
             <FadeUp key={s.label} delay={i * 0.12}>
               <div className="flex aspect-[3/4] flex-col justify-between rounded-xl border border-white/10 bg-ink-3 p-4 md:p-6">
                 <CountUp value={s.value} className="font-display text-[clamp(2.6rem,6vw,5rem)] leading-none" />
-                <span className="text-xs uppercase tracking-[0.2em] text-white/60 md:text-sm md:normal-case md:tracking-normal">{s.label}</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-white/60 md:text-sm md:lowercase md:tracking-normal">{s.label}</span>
               </div>
             </FadeUp>
           ))}
@@ -1521,7 +1521,7 @@ const SECTIONS = [
 export default function CaseStudy({ study, index, total }) {
   useEffect(() => {
     const prev = document.title
-    document.title = `${study.title.replace('’', "'")} — case study · Mehul Dehury`
+    document.title = `${study.title.replace('’', "'")} — case study · mehul dehury`
     return () => {
       document.title = prev
     }

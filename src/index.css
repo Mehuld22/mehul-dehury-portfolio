@@ -32,6 +32,8 @@
 
 body {
   margin: 0;
+  /* house style: everything in lowercase */
+  text-transform: lowercase;
   background-color: var(--ink);
   color: #fff;
   font-family: var(--font-satoshi);
@@ -53,10 +55,11 @@ p.font-display {
 }
 .on-paper .font-display { color: var(--ink); }
 
-/* every small-caps label speaks in monospace */
+/* every label speaks in lowercase monospace */
 .uppercase {
   font-family: var(--font-mono);
   letter-spacing: 0.08em !important;
+  text-transform: lowercase !important;
 }
 }
 
