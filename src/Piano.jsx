@@ -4,16 +4,6 @@ import clsx from 'clsx'
 
 /* ---------------- sound: one shared Web Audio synth ---------------- */
 
-// Major pentatonic steps: any run of keys sounds pleasant together.
-const STEPS = [0, 2, 4, 7, 9]
-const NAMES = ['c', 'd', 'e', 'g', 'a']
-
-/** The i-th pentatonic note above `base` (a MIDI note number). */
-export function pentatonic(i, base = 60) {
-  const midi = base + Math.floor(i / 5) * 12 + STEPS[i % 5]
-  return { midi, name: NAMES[i % 5], freq: 440 * 2 ** ((midi - 69) / 12) }
-}
-
 const store = {
   muted: typeof localStorage !== 'undefined' && localStorage.getItem('piano-muted') === '1',
   unlocked: false,
@@ -110,16 +100,32 @@ export function SoundToggle({ className }) {
 
 /* ---------------- keys ---------------- */
 
-const KEYMAP = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', "'"]
+const NOTE_NAMES = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b']
+const WHITE_STEPS = [0, 2, 4, 5, 7, 9, 11]
+// the usual music-app layout: home row = white keys, the row above = black keys
+const KEYBOARD = "awsedftgyhujkolp;'"
+const freqOf = (midi) => 440 * 2 ** ((midi - 69) / 12)
+
+/** White keys from `base` (a C), with black keys wherever a real piano has them. */
+function buildKeys(whiteCount, base) {
+  const whites = Array.from({ length: whiteCount }, (_, i) => base + Math.floor(i / 7) * 12 + WHITE_STEPS[i % 7])
+  const keys = whites.map((midi, i) => ({ midi, white: true, slot: i }))
+  whites.forEach((midi, i) => {
+    const pc = midi % 12
+    if (i < whiteCount - 1 && pc !== 4 && pc !== 11) keys.push({ midi: midi + 1, white: false, slot: i + 1 })
+  })
+  return keys.map((k) => ({ ...k, freq: freqOf(k.midi), name: NOTE_NAMES[k.midi % 12], char: KEYBOARD[k.midi - base] }))
+}
 
 /**
- * A strip of keys that play on hover (mouse), on tap, and on a finger dragged across them.
- * `labels` replaces the note names (e.g. letters of a word). `keyboard` maps a–l to the keys
- * while the strip is on screen. Nothing animates until a key is pressed.
+ * A black-and-white piano that plays on hover (mouse), tap, or a finger dragged across it.
+ * `vertical` turns it sideways: low notes at the bottom, black keys against the right edge.
+ * `labels` names the white keys (e.g. letters of a word). `keyboard` maps the computer keyboard
+ * while the piano is on screen. Nothing animates until a key is struck.
  */
-export function PianoKeys({ count = 12, base = 60, labels, keyboard = false, size = 'md', className, label = 'piano' }) {
-  const n = labels ? labels.length : count
-  const notes = useRef(Array.from({ length: n }, (_, i) => pentatonic(i, base))).current
+export function PianoKeys({ whites = 10, base = 48, labels, keyboard = false, vertical = false, size = 'md', className, label = 'piano' }) {
+  const W = labels ? labels.length : whites
+  const keys = useRef(buildKeys(W, base)).current
   const keyEls = useRef([])
   const timers = useRef([])
   const lastTouched = useRef(-1)
@@ -129,15 +135,14 @@ export function PianoKeys({ count = 12, base = 60, labels, keyboard = false, siz
     (i, velocity = 1) => {
       const el = keyEls.current[i]
       if (!el) return
-      playNote(notes[i].freq, velocity)
+      playNote(keys[i].freq, velocity)
       el.dataset.down = 'true'
       clearTimeout(timers.current[i])
-      timers.current[i] = setTimeout(() => delete el.dataset.down, 160)
+      timers.current[i] = setTimeout(() => delete el.dataset.down, 170)
     },
-    [notes],
+    [keys],
   )
 
-  // a–l on the keyboard while this strip is visible
   useEffect(() => {
     if (!keyboard) return
     let visible = false
@@ -146,16 +151,15 @@ export function PianoKeys({ count = 12, base = 60, labels, keyboard = false, siz
     const down = (e) => {
       if (!visible || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
       if (/input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable) return
-      const i = KEYMAP.indexOf(e.key.toLowerCase())
-      if (i >= 0 && i < n) press(i)
+      const i = keys.findIndex((k) => k.char === e.key.toLowerCase())
+      if (i >= 0) press(i)
     }
     window.addEventListener('keydown', down)
     return () => (io.disconnect(), window.removeEventListener('keydown', down))
-  }, [keyboard, n, press])
+  }, [keyboard, keys, press])
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
-  // touch / pen: play the key under the finger as it slides sideways
   const onPointerMove = (e) => {
     if (e.pointerType === 'mouse' || !e.buttons) return
     const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-key]')
@@ -167,53 +171,72 @@ export function PianoKeys({ count = 12, base = 60, labels, keyboard = false, siz
     }
   }
 
-  const tall = { sm: 'h-6', md: 'h-24 md:h-32', lg: 'h-28 md:h-44' }[size]
+  const small = size === 'sm'
+  const unit = 100 / W
+  const blackPos = (slot) =>
+    vertical
+      ? { bottom: `${slot * unit - unit * 0.32}%`, height: `${unit * 0.64}%`, right: 0, width: '60%' }
+      : { left: `${slot * unit - unit * 0.32}%`, width: `${unit * 0.64}%`, top: 0, height: '60%' }
 
   return (
     <div
       ref={root}
       role="group"
       aria-label={label}
-      className={clsx('flex select-none touch-pan-y', size === 'sm' ? 'gap-[3px]' : 'gap-1 md:gap-1.5', className)}
+      className={clsx(
+        'piano relative flex select-none overflow-hidden border border-black bg-black',
+        vertical ? 'touch-pan-x flex-col-reverse' : 'touch-pan-y',
+        small ? 'h-6 w-[78px] rounded-[3px]' : 'rounded-md',
+        className,
+      )}
       onPointerMove={onPointerMove}
       onPointerUp={() => (lastTouched.current = -1)}
       onPointerCancel={() => (lastTouched.current = -1)}
     >
-      {notes.map((note, i) => (
+      {keys.map((k, i) => (
         <button
-          key={i}
+          key={k.midi}
           type="button"
           tabIndex={-1}
           data-key={i}
+          data-white={k.white || undefined}
           ref={(el) => (keyEls.current[i] = el)}
-          aria-label={`play ${labels ? labels[i] : note.name}`}
+          aria-label={`play ${k.white && labels ? labels[k.slot] : k.name}`}
           onPointerEnter={(e) => e.pointerType === 'mouse' && press(i, 0.8)}
-          onPointerDown={(e) => {
+          onPointerDown={() => {
             lastTouched.current = i
-            if (e.pointerType !== 'mouse') press(i)
-            else press(i, 1)
+            press(i, 1)
           }}
+          style={k.white ? undefined : blackPos(k.slot)}
           className={clsx(
-            'piano-key group relative flex-1 overflow-hidden outline-none border border-white/10 bg-white/[0.03]',
-            size === 'sm' ? 'w-[5px] flex-none rounded-[2px]' : 'rounded-b-md rounded-t-[3px]',
-            tall,
+            'piano-key outline-none',
+            k.white
+              ? clsx('relative flex-1 bg-[#f4f4f2]', vertical ? 'border-t border-black/80' : 'border-l border-black/80', 'first:border-0')
+              : clsx('absolute z-10 bg-[#111]', small ? 'rounded-[1px]' : vertical ? 'rounded-l-[4px]' : 'rounded-b-[4px]'),
           )}
         >
-          <span aria-hidden className="piano-key-glow absolute inset-0" />
-          {keyboard && size !== 'sm' && i < KEYMAP.length && (
-            <span aria-hidden className="piano-key-label absolute left-2 top-2 hidden font-mono text-[10px] text-white/25 md:block">
-              {KEYMAP[i]}
-            </span>
-          )}
-          {size !== 'sm' && (
+          {!small && k.white && (
             <span
               aria-hidden
               className={clsx(
-                'piano-key-label absolute inset-x-0 bottom-2 text-center md:bottom-3',
-                labels ? 'font-display text-[clamp(1rem,3.2vw,2.6rem)] leading-none text-white/80' : 'font-mono text-[10px] text-white/35',
+                'piano-key-label absolute leading-none text-black/55',
+                vertical ? 'left-3 top-1/2 -translate-y-1/2' : 'inset-x-0 bottom-2 text-center md:bottom-3',
+                labels ? 'font-display text-[clamp(1rem,3vw,2.4rem)] text-black/80' : 'font-mono text-[10px]',
               )}
             >
-              {labels ? labels[i] : note.name}
+              {labels ? labels[k.slot] : k.name}
+            </span>
+          )}
+          {!small && keyboard && k.char && (
+            <span
+              aria-hidden
+              className={clsx(
+                'piano-key-char absolute hidden font-mono text-[9px] leading-none md:block',
+                k.white ? 'text-black/30' : 'text-white/35',
+                vertical ? (k.white ? 'right-2 top-1/2 -translate-y-1/2' : 'left-2 top-1/2 -translate-y-1/2') : k.white ? 'left-1/2 top-2 -translate-x-1/2' : 'bottom-2 left-1/2 -translate-x-1/2',
+              )}
+            >
+              {k.char}
             </span>
           )}
         </button>

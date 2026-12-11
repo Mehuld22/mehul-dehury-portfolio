@@ -84,7 +84,7 @@ function Header({ onCase }) {
             <a href="#top" aria-label="Mehul Dehury — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
               <LogoMark />
             </a>
-            <PianoKeys count={7} base={72} size="sm" label="mini piano — hover the keys" />
+            <PianoKeys whites={7} base={72} size="sm" label="mini piano — hover the keys" />
           </div>
           <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
             {C.nav.map((item) => (
@@ -173,10 +173,10 @@ function Hero() {
           ))}
         </motion.dl>
 
-        <div className="grid gap-10 pb-14 pt-10 md:pb-16 md:pt-14 lg:grid-cols-12 lg:items-end lg:gap-8">
+        <div className="grid grid-cols-[1fr_5.5rem] gap-x-6 gap-y-10 pb-24 pt-10 sm:grid-cols-[1fr_8rem] md:pb-32 md:pt-14 lg:grid-cols-12 lg:gap-x-10">
           <motion.h1
             style={{ y: titleY }}
-            className="font-display text-[clamp(2.7rem,5.4vw,5.6rem)] leading-[0.98] tracking-[-0.045em] lg:col-span-9"
+            className="col-span-2 font-display text-[clamp(2.7rem,5.4vw,5.6rem)] leading-[0.98] tracking-[-0.045em] lg:col-span-8"
           >
             {words.map((w, i) => {
               const serif = w.startsWith('*')
@@ -198,7 +198,7 @@ function Hero() {
               )
             })}
           </motion.h1>
-          <motion.div {...show(1)} className="max-w-sm lg:col-span-3 lg:pb-4">
+          <motion.div {...show(1)} className="max-w-sm self-end lg:col-span-8 lg:row-start-2">
             <p className="text-[15px] leading-relaxed text-white/65">{C.hero.headline}</p>
             <div className="mt-6 flex flex-wrap gap-6">
               <a href="#work" className={linkLine} onClick={(e) => (e.preventDefault(), scrollToTarget('#work'))}>
@@ -209,11 +209,15 @@ function Hero() {
               </a>
             </div>
           </motion.div>
+          {/* the piano, turned sideways beside the headline */}
+          <motion.div
+            {...show(1.2)}
+            className="col-start-2 row-start-2 flex flex-col lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:self-stretch"
+          >
+            <PianoCaption left="play me" right="hover, tap or type" />
+            <PianoKeys whites={10} base={48} keyboard vertical label="piano — hover, tap or type to play" className="mt-3 h-64 sm:h-72 lg:h-auto lg:min-h-[22rem] lg:flex-1" />
+          </motion.div>
         </div>
-        <motion.div {...show(1.2)} className="pb-20 md:pb-24">
-          <PianoCaption left="play me" right="hover, tap or type a – ’" />
-          <PianoKeys count={11} base={48} keyboard label="piano — hover, tap or type to play" className="mt-3" />
-        </motion.div>
       </div>
     </section>
   )
@@ -223,12 +227,12 @@ function PianoCaption({ left, right }) {
   const { muted, unlocked } = useSound()
   const note = muted ? 'sound is off' : unlocked ? null : 'tap a key for sound'
   return (
-    <p className="flex items-baseline justify-between gap-4 font-mono text-[11px] text-white/45">
+    <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[11px] text-white/45">
       <span>
         {left}
-        {note && <span className="text-white/30"> · {note}</span>}
+        {note && <span className="hidden text-white/30 sm:inline"> · {note}</span>}
       </span>
-      <span className="hidden sm:inline">{right}</span>
+      <span className="hidden lg:inline">{right}</span>
     </p>
   )
 }
@@ -1168,7 +1172,7 @@ function Footer({ onCase }) {
 
       <div className="mx-auto mt-20 max-w-7xl">
         <PianoCaption left="sign-off · play my name" right="every letter is a note" />
-        <PianoKeys labels={['m', 'e', 'h', 'u', 'l', '·', 'd', 'e', 'h', 'u', 'r', 'y']} base={60} size="lg" label="piano spelling mehul dehury" className="mt-3" />
+        <PianoKeys labels={['m', 'e', 'h', 'u', 'l', '·', 'd', 'e', 'h', 'u', 'r', 'y']} base={60} label="piano spelling mehul dehury" className="mt-3 h-32 md:h-48" />
       </div>
 
       <div className="mx-auto mt-10 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[11px] text-white/45 md:flex-row md:items-center md:justify-between">
