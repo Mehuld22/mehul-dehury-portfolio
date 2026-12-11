@@ -1943,7 +1943,7 @@ const SECTIONS = [
 export default function CaseStudy({ study, index, total }) {
   useEffect(() => {
     const prev = document.title
-    document.title = `${study.title.replace('’', "'")} — case study · mehul dehury`
+    document.title = `${study.title.replace('’', "'")} — case study · mehuldehurygithub`
     return () => {
       document.title = prev
     }

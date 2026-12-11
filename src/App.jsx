@@ -80,7 +80,7 @@ function Header({ onCase }) {
             scrolled ? 'border-white/10 bg-ink/95' : 'border-white/10 bg-ink/70',
           )}
         >
-          <a href="#top" aria-label="Mehul Dehury — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
+          <a href="#top" aria-label="mehuldehurygithub — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
             <LogoMark />
           </a>
           <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
@@ -1359,7 +1359,7 @@ function Footer({ onCase }) {
       </div>
 
       <div className="mx-auto mt-20 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[11px] text-white/45 md:flex-row md:items-center md:justify-between">
-        <span>© {new Date().getFullYear()} mehul dehury · india</span>
+        <span>© {new Date().getFullYear()} mehuldehurygithub · india</span>
         <span>set in satoshi, newsreader &amp; geist mono</span>
         <button type="button" onClick={() => scrollToTarget(0)} aria-label="Back to top" className="group inline-flex items-center gap-2 hover:text-white">
           back to top <ArrowUp className="size-3.5 transition-transform duration-500 group-hover:-translate-y-1" />
