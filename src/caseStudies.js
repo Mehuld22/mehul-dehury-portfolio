@@ -210,7 +210,7 @@ export const woodpickers = {
       family: "'Satoshi', system-ui, sans-serif",
       note: 'a clean geometric sans for the ui, paired with fraunces for headings and prices.',
     },
-    scale: [30, 24, 17, 15, 12],
+    scale: [32, 24, 20, 16, 12],
     weights: [
       { label: 'regular', weight: 400 },
       { label: 'medium', weight: 500 },
@@ -551,7 +551,7 @@ export const premiumUllu = {
       bodyFamily: "'DM Sans', system-ui, sans-serif",
       note: 'an old-style serif for headlines and prices, with dm sans for the interface.',
     },
-    scale: [48, 30, 18, 15, 12],
+    scale: [48, 32, 20, 16, 12],
     weights: [
       { label: 'dm sans 400', weight: 400 },
       { label: 'dm sans 500', weight: 500 },
@@ -836,7 +836,7 @@ export const nyaySetu = {
       family: "'Satoshi', system-ui, sans-serif",
       note: 'a friendly geometric sans, with noto sans for indian scripts — set large for people new to smartphones.',
     },
-    scale: [24, 18, 16, 14, 12],
+    scale: [24, 20, 16, 12],
     weights: [
       { label: 'regular', weight: 400 },
       { label: 'medium', weight: 500 },
