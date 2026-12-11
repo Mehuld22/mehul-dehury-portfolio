@@ -68,8 +68,8 @@ export function jumpTo(target) {
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    // lerp keeps the glide but follows the wheel closely, so scrolling never feels behind
-    const lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1, autoRaf: true })
+    // the wheel and trackpad scroll natively (no inertia lag); Lenis only animates jumps to sections
+    const lenis = new Lenis({ smoothWheel: false, syncTouch: false, autoRaf: true })
     lenisInstance = lenis
     return () => {
       lenisInstance = null
@@ -189,7 +189,7 @@ function CursorTrail() {
     let lx = null
     let ly = null
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = 1
       canvas.width = innerWidth * dpr
       canvas.height = innerHeight * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -277,8 +277,8 @@ export function Cursor() {
   const [pressed, setPressed] = useState(false)
   const x = useMotionValue(-100)
   const y = useMotionValue(-100)
-  const sx = useSpring(x, { stiffness: 260, damping: 28, mass: 0.6 })
-  const sy = useSpring(y, { stiffness: 260, damping: 28, mass: 0.6 })
+  const sx = useSpring(x, { stiffness: 700, damping: 45, mass: 0.4 })
+  const sy = useSpring(y, { stiffness: 700, damping: 45, mass: 0.4 })
 
   useEffect(() => {
     const fine = window.matchMedia('(pointer: fine)')
@@ -353,11 +353,12 @@ export function Cursor() {
           animate={{ opacity: mode === 'view' ? 0 : 1, scale: pressed ? 0.7 : mode === 'hover' ? 1.35 : 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 22 }}
         >
+          <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(246,165,58,0.55),transparent_65%)]" />
           <motion.svg
             viewBox="0 0 24 24"
-            className="size-full drop-shadow-[0_0_6px_rgba(246,165,58,0.9)]"
-            animate={{ rotate: 360 }}
-            transition={{ duration: mode === 'hover' ? 2.5 : 8, repeat: Infinity, ease: 'linear' }}
+            className="relative size-full"
+            animate={{ rotate: mode === 'hover' ? 45 : 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
           >
             <defs>
               <radialGradient id="cursor-star" cx="50%" cy="50%" r="50%">

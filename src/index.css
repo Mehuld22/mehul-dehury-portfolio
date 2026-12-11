@@ -89,7 +89,7 @@ html.has-custom-cursor * {
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: shimmer 5s ease-in-out infinite;
+  animation: shimmer 5s ease-in-out 2;
   padding: 0 0.06em 0.18em 0;
   margin: 0 -0.06em -0.18em 0;
 }
@@ -112,6 +112,8 @@ html.has-custom-cursor * {
     linear-gradient(var(--ink-3), var(--ink-3)) padding-box,
     conic-gradient(from var(--border-angle), rgba(255,255,255,0.1) 0deg, rgba(255,255,255,0.1) 250deg, var(--lamp) 310deg, var(--ember) 345deg, rgba(255,255,255,0.1) 360deg) border-box;
   border: 1px solid transparent;
+}
+.spin-border:hover {
   animation: border-spin 7s linear infinite;
 }
 @keyframes border-spin {

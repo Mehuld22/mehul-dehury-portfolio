@@ -76,7 +76,7 @@ function Header({ onCase }) {
         <div
           className={clsx(
             'mx-auto flex h-14 max-w-7xl items-center justify-between rounded-lg border pl-4 pr-2 transition-[background-color,border-color] duration-500',
-            scrolled ? 'border-white/10 bg-ink/85 backdrop-blur-xl' : 'border-white/10 bg-ink/40 backdrop-blur-sm',
+            scrolled ? 'border-white/10 bg-ink/95' : 'border-white/10 bg-ink/70',
           )}
         >
           <a href="#top" aria-label="Mehul Dehury — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
@@ -544,7 +544,7 @@ function CampaignGallery() {
                             className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                           />
                           {it.motion && (
-                            <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/70 px-2 py-1 font-mono text-[10px] text-white backdrop-blur">
+                            <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[10px] text-white">
                               <span className="size-1.5 animate-pulse rounded-full bg-ember" /> animated
                             </span>
                           )}
@@ -953,7 +953,7 @@ function EducationCard({ item, index }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent" />
         <motion.span
-          className="absolute left-4 top-4 rounded-[4px] border border-white/20 bg-ink/60 px-2 py-1 font-mono text-xs tabular-nums text-white/90 backdrop-blur-md"
+          className="absolute left-4 top-4 rounded-[4px] border border-white/20 bg-ink/85 px-2 py-1 font-mono text-xs tabular-nums text-white/90"
           variants={{ hidden: { opacity: 0, y: -10 }, show: { opacity: 1, y: 0 } }}
           transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.9 + index * 0.15 }}
         >
