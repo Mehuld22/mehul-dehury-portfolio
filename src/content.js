@@ -186,14 +186,14 @@ export const education = [
   },
 ]
 
-// From LinkedIn → licences & certifications, newest first.
+// From LinkedIn → licences & certifications, newest first. Logos: Wikimedia Commons / Wikipedia; Internshala's plane is cut from logo-internshala.png.
 export const certifications = [
-  { title: 'strategies for sustainable design', issuer: 'department of design, IIT hyderabad', date: 'may 2024' },
-  { title: 'figma', issuer: 'internshala', date: 'jul 2023' },
-  { title: 'IITB DSCE — understanding incubation and entrepreneurship', issuer: 'IIT bombay', date: 'may 2023' },
-  { title: 'IITB IDC — design, technology and innovation', issuer: 'IIT bombay', date: 'apr 2023' },
-  { title: 'complete web and mobile designer 2022: UI/UX, figma + more', issuer: 'udemy', date: 'sep 2022' },
-  { title: 'fundamentals of digital marketing', issuer: 'google digital garage', date: 'jul 2022', credential: 'L4D 4MJ CD6' },
+  { title: 'strategies for sustainable design', issuer: 'department of design, IIT hyderabad', date: 'may 2024', logo: 'cert-iit-hyderabad.svg' },
+  { title: 'figma', issuer: 'internshala', date: 'jul 2023', logo: 'cert-internshala.png' },
+  { title: 'IITB DSCE — understanding incubation and entrepreneurship', issuer: 'IIT bombay', date: 'may 2023', logo: 'cert-iit-bombay.svg' },
+  { title: 'IITB IDC — design, technology and innovation', issuer: 'IIT bombay', date: 'apr 2023', logo: 'cert-iit-bombay.svg' },
+  { title: 'complete web and mobile designer 2022: UI/UX, figma + more', issuer: 'udemy', date: 'sep 2022', logo: 'cert-udemy.svg' },
+  { title: 'fundamentals of digital marketing', issuer: 'google digital garage', date: 'jul 2022', credential: 'L4D 4MJ CD6', logo: 'cert-google.svg' },
 ]
 
 export const contact = {
