@@ -138,15 +138,3 @@ html.has-custom-cursor * {
 .study-theme section.bg-ink-2 {
   background-image: var(--pattern);
 }
-
-/* piano keys: black and white, still until struck */
-.piano-key {
-  transition: background-color 0.6s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
-}
-.piano-key[data-white] { box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.08); }
-.piano-key[data-white]:hover { background-color: #ffffff; }
-.piano-key:not([data-white]) { box-shadow: inset 0 -5px 0 rgba(255, 255, 255, 0.1); }
-.piano-key:not([data-white]):hover { background-color: #222; }
-.piano-key[data-down] { transition-duration: 0.03s; }
-.piano-key[data-white][data-down] { background-color: #cfcfcb; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); }
-.piano-key:not([data-white])[data-down] { background-color: #4a4a4a; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.1); }

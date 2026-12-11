@@ -26,7 +26,7 @@ import {
   useReady,
 } from './motion.jsx'
 import CaseStudy from './CaseStudy.jsx'
-import { PianoKeys, SoundToggle, useSound } from './Piano.jsx'
+import { Droplet, Moon, illumination, moonPhase, phaseName } from './Sky.jsx'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { caseStudies } from './caseStudies.js'
 
@@ -80,12 +80,9 @@ function Header({ onCase }) {
             scrolled ? 'border-white/10 bg-ink/95' : 'border-white/10 bg-ink/70',
           )}
         >
-          <div className="flex items-center gap-4">
-            <a href="#top" aria-label="Mehul Dehury — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
-              <LogoMark />
-            </a>
-            <PianoKeys whites={7} base={72} size="sm" label="mini piano — hover the keys" />
-          </div>
+          <a href="#top" aria-label="Mehul Dehury — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
+            <LogoMark />
+          </a>
           <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
             {C.nav.map((item) => (
               <a
@@ -99,7 +96,6 @@ function Header({ onCase }) {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <SoundToggle />
             <a
               href={C.links.behance}
               target="_blank"
@@ -173,7 +169,7 @@ function Hero() {
           ))}
         </motion.dl>
 
-        <div className="grid grid-cols-[1fr_5.5rem] gap-x-6 gap-y-10 pb-24 pt-10 sm:grid-cols-[1fr_8rem] md:pb-32 md:pt-14 lg:grid-cols-12 lg:gap-x-10">
+        <div className="grid grid-cols-[1fr_7.5rem] gap-x-4 gap-y-10 pb-24 pt-10 sm:grid-cols-[1fr_12rem] md:pb-32 md:pt-14 lg:grid-cols-12 lg:gap-x-10">
           <motion.h1
             style={{ y: titleY }}
             className="col-span-2 font-display text-[clamp(2.7rem,5.4vw,5.6rem)] leading-[0.98] tracking-[-0.045em] lg:col-span-8"
@@ -209,31 +205,23 @@ function Hero() {
               </a>
             </div>
           </motion.div>
-          {/* the piano, turned sideways beside the headline */}
-          <motion.div
-            {...show(1.2)}
-            className="col-start-2 row-start-2 flex flex-col lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:self-stretch"
+          {/* a drop of dark water beside the headline: tap to drop another */}
+          <motion.figure
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={ready ? { opacity: 1, scale: 1 } : undefined}
+            transition={{ duration: 1.4, ease: EASE_OUT, delay: 0.8 }}
+            className="col-start-2 row-start-2 flex flex-col items-center self-center lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1"
           >
-            <PianoCaption left="play me" right="hover, tap or type" />
-            <PianoKeys whites={10} base={48} keyboard vertical label="piano — hover, tap or type to play" className="mt-3 h-64 sm:h-72 lg:h-auto lg:min-h-[22rem] lg:flex-1" />
-          </motion.div>
+            <div className="aspect-square w-full max-w-[26rem]">
+              <Droplet />
+            </div>
+            <figcaption className="mt-2 hidden text-center font-mono text-[11px] text-white/45 sm:block">
+              tap the water
+            </figcaption>
+          </motion.figure>
         </div>
       </div>
     </section>
-  )
-}
-
-function PianoCaption({ left, right }) {
-  const { muted, unlocked } = useSound()
-  const note = muted ? 'sound is off' : unlocked ? null : 'tap a key for sound'
-  return (
-    <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[11px] text-white/45">
-      <span>
-        {left}
-        {note && <span className="hidden text-white/30 sm:inline"> · {note}</span>}
-      </span>
-      <span className="hidden lg:inline">{right}</span>
-    </p>
   )
 }
 
@@ -1170,10 +1158,7 @@ function Footer({ onCase }) {
         </div>
       </div>
 
-      <div className="mx-auto mt-20 max-w-7xl">
-        <PianoCaption left="sign-off · play my name" right="every letter is a note" />
-        <PianoKeys labels={['m', 'e', 'h', 'u', 'l', '·', 'd', 'e', 'h', 'u', 'r', 'y']} base={60} label="piano spelling mehul dehury" className="mt-3 h-32 md:h-48" />
-      </div>
+      <FooterMoon />
 
       <div className="mx-auto mt-10 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[11px] text-white/45 md:flex-row md:items-center md:justify-between">
         <span>© {new Date().getFullYear()} mehul dehury · india</span>
@@ -1183,6 +1168,31 @@ function Footer({ onCase }) {
         </button>
       </div>
     </footer>
+  )
+}
+
+/** Tonight's moon, in its real phase; drag across it to move through the month. */
+function FooterMoon() {
+  const [phase, setPhase] = useState(moonPhase)
+  const [tonight, setTonight] = useState(true)
+  const onPhase = useCallback((p, isToday) => (setPhase(p), setTonight(isToday)), [])
+  return (
+    <div className="mx-auto mt-20 grid max-w-7xl items-center gap-6 border-t border-white/10 pt-12 font-mono text-[11px] md:grid-cols-[1fr_auto_1fr]">
+      <div className="order-2 text-center md:order-1 md:text-left">
+        <p className="text-white/40">{tonight ? 'tonight’s moon' : 'drifting through the month'}</p>
+        <p className="mt-2 text-white/80">
+          {phaseName(phase)} · {Math.round(illumination(phase) * 100)}% lit
+        </p>
+      </div>
+      <div className="order-1 mx-auto size-60 md:order-2 md:size-80">
+        <Moon onPhase={onPhase} />
+      </div>
+      <p className="order-3 text-center text-white/40 md:text-right">
+        drag across the moon to change its phase
+        <br />
+        let go and it returns to tonight
+      </p>
+    </div>
   )
 }
 
