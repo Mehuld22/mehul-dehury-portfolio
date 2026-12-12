@@ -911,6 +911,16 @@ function CampaignGallery() {
 
 function Work({ group, index }) {
   const total = group.projects.length
+  const rail = useRef(null)
+  const [at, setAt] = useState(0)
+  // phones: the cards sit in a swipeable row; track which one is in view for the counter
+  const onRail = () => {
+    const el = rail.current
+    if (!el) return
+    const card = el.firstElementChild
+    const w = card ? card.getBoundingClientRect().width + 12 : el.clientWidth
+    setAt(Math.min(total - 1, Math.round(el.scrollLeft / w)))
+  }
   return (
     <section id={group.id} className="relative scroll-mt-24 px-5 pb-28 md:px-8 md:pb-36">
       <div className="mx-auto max-w-6xl pt-8 md:pt-12">
@@ -935,7 +945,13 @@ function Work({ group, index }) {
           </FadeUp>
         </div>
         <motion.div
-          className={clsx('mt-12 grid gap-5 md:mt-16 md:grid-cols-2 md:gap-6', total >= 3 && 'lg:grid-cols-3')}
+          ref={rail}
+          onScroll={onRail}
+          className={clsx(
+            '-mx-5 mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] md:mx-0 md:mt-16 md:grid md:snap-none md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden',
+            total >= 3 && 'lg:grid-cols-3',
+          )}
+          data-lenis-prevent-horizontal
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.15 }}
@@ -945,6 +961,24 @@ function Work({ group, index }) {
             <ProjectCard key={p.slug} project={p} index={i} total={total} />
           ))}
         </motion.div>
+        {/* phones: where you are in the row */}
+        <div className="mt-5 flex items-center justify-between font-mono text-[11px] text-white/45 md:hidden" aria-hidden>
+          <span className="flex items-center gap-1.5">
+            {group.projects.map((p, i) => (
+              <span
+                key={p.slug}
+                className="h-1 rounded-full transition-all duration-500"
+                style={{ width: i === at ? 22 : 6, background: i === at ? group.projects[at].tint : 'rgba(255,255,255,0.25)' }}
+              />
+            ))}
+          </span>
+          <span>
+            <span className="tabular-nums" style={{ color: group.projects[at].tint }}>
+              {String(at + 1).padStart(2, '0')}
+            </span>{' '}
+            / {String(total).padStart(2, '0')} · swipe
+          </span>
+        </div>
       </div>
     </section>
   )
@@ -962,7 +996,7 @@ function ProjectCard({ project, index, total }) {
       data-cursor="view"
       data-cursor-label="view"
       aria-label={`${project.title} — ${hasCase ? 'read case study' : 'view project'}`}
-      className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-2 transition-[border-color,transform] duration-500 hover:-translate-y-1"
+      className="group relative flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-2 transition-[border-color,transform] duration-500 hover:-translate-y-1 md:w-auto md:shrink"
       style={study?.theme ? { background: study.theme.ink2, borderColor: `${project.tint}33` } : undefined}
       variants={{ hidden: { opacity: 0, y: 40 }, show: { opacity: 1, y: 0 } }}
       transition={{ duration: 0.8, ease: EASE_OUT }}
@@ -971,13 +1005,13 @@ function ProjectCard({ project, index, total }) {
       <div className="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 font-mono text-[11px] text-white/55">
         <span className="flex items-center gap-2.5">
           {study && <Mark slug={project.slug} color={project.tint} className="size-3.5" />}
-          <span className="tabular-nums" style={{ color: project.tint }}>
+          <span className="whitespace-nowrap tabular-nums" style={{ color: project.tint }}>
             {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </span>
         </span>
         <span className="flex flex-wrap justify-end gap-1.5">
-          {project.tags.map((t) => (
-            <span key={t} className="rounded-[4px] border border-white/15 px-2 py-0.5">
+          {project.tags.map((t, ti) => (
+            <span key={t} className={clsx('whitespace-nowrap rounded-[4px] border border-white/15 px-2 py-0.5', ti > 0 && 'hidden md:inline')}>
               {t}
             </span>
           ))}
@@ -985,7 +1019,7 @@ function ProjectCard({ project, index, total }) {
       </div>
 
       {/* device stage */}
-      <div className="relative aspect-[4/3] overflow-hidden border-b border-white/10">
+      <div className="relative aspect-[5/4] overflow-hidden border-b border-white/10 md:aspect-[4/3]">
         {study?.theme ? (
           <>
             <div aria-hidden className="absolute inset-0" style={{ backgroundImage: patternFor(project.slug, study.theme.line) }} />
@@ -1008,15 +1042,15 @@ function ProjectCard({ project, index, total }) {
       </div>
 
       {/* copy */}
-      <div className="relative z-10 flex flex-1 flex-col gap-5 p-5 md:p-6">
+      <div className="relative z-10 flex flex-1 flex-col gap-4 p-4 md:gap-5 md:p-6">
         <div>
           <h3 className="font-display text-[clamp(1.9rem,2.6vw,2.4rem)] leading-[0.95] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">
             {project.title}
           </h3>
-          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/70">{project.description}</p>
+          <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-white/70 md:mt-3 md:line-clamp-3 md:text-sm">{project.description}</p>
         </div>
         {facts.length > 0 && (
-          <dl className="border-t border-white/10">
+          <dl className="hidden border-t border-white/10 md:block">
             {facts.map((f) => (
               <div key={f.label} className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
                 <dt className="font-mono text-[11px] text-white/45">{f.label}</dt>
@@ -1025,7 +1059,7 @@ function ProjectCard({ project, index, total }) {
             ))}
           </dl>
         )}
-        <span className={clsx(btnLine, 'mt-auto h-11 w-fit group-hover:border-white group-hover:bg-white group-hover:text-black')}>
+        <span className={clsx(btnLine, 'mt-auto h-10 w-fit px-4 text-[13px] group-hover:border-white group-hover:bg-white group-hover:text-black md:h-11 md:px-5 md:text-sm')}>
           <RollText text={hasCase ? 'read case study' : 'view project'} />
           <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
         </span>
