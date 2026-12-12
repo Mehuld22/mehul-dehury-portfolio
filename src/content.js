@@ -142,6 +142,13 @@ export const work = {
         kind: 'laptop',
         images: ['verdis.png'],
         tint: '#3b82f6',
+        // card colours, taken from the product's own blue
+        theme: { ink2: '#0a1120', line: '#7aa5ff' },
+        // pieces of the real interface that float around the laptop
+        chips: [
+          { kind: 'select', text: 'Select Model' },
+          { kind: 'button', text: 'Raise Request', color: '#1463ff' },
+        ],
         tags: ['b2b saas', 'modular ui'],
       },
       {
@@ -151,7 +158,13 @@ export const work = {
         href: 'https://www.figma.com/design/yd20zjnArTFwp9NXEOqqX7/Binge-Networks?node-id=0-1&t=igC8f3LZl7sIq7v8-1',
         kind: 'laptop',
         images: ['binge.png'],
-        tint: '#e03024',
+        tint: '#ec1c8c',
+        // card colours, taken from the dashboard's magenta
+        theme: { ink2: '#120a0f', line: '#ff5cae' },
+        chips: [
+          { kind: 'upload', text: 'Drag And Drop Files To Upload' },
+          { kind: 'button', text: 'Video', color: '#ec008c' },
+        ],
         tags: ['dashboard', 'media'],
       },
     ],

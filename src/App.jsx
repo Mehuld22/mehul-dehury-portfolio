@@ -993,6 +993,7 @@ function ProjectCard({ project, index, total }) {
   const hasCase = Boolean(study)
   const linkProps = hasCase ? { href: `#/work/${project.slug}` } : { href: project.href, target: '_blank', rel: 'noreferrer' }
   const facts = study ? study.meta.filter((m) => ['role', 'year'].includes(m.label)) : []
+  const theme = study?.theme ?? project.theme
 
   return (
     <motion.a
@@ -1001,14 +1002,14 @@ function ProjectCard({ project, index, total }) {
       data-cursor-label="view"
       aria-label={`${project.title} — ${hasCase ? 'read case study' : 'view project'}`}
       className="group relative flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-2 transition-[border-color,transform] duration-500 hover:-translate-y-1 md:w-auto md:shrink"
-      style={study?.theme ? { background: study.theme.ink2, borderColor: `${project.tint}33` } : undefined}
+      style={theme ? { background: theme.ink2, borderColor: `${project.tint}33` } : undefined}
       variants={{ hidden: { opacity: 0, y: 40 }, show: { opacity: 1, y: 0 } }}
       transition={{ duration: 0.8, ease: EASE_OUT }}
     >
       {/* header strip */}
       <div className="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 font-mono text-[11px] text-white/55">
         <span className="flex items-center gap-2.5">
-          {study && <Mark slug={project.slug} color={project.tint} className="size-3.5" />}
+          {theme && <Mark slug={project.slug} color={project.tint} className="size-3.5" />}
           <span className="whitespace-nowrap tabular-nums" style={{ color: project.tint }}>
             {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </span>
@@ -1023,13 +1024,13 @@ function ProjectCard({ project, index, total }) {
       </div>
 
       {/* device stage */}
-      <div className="relative aspect-[5/4] overflow-hidden border-b border-white/10 md:aspect-[4/3]">
-        {study?.theme ? (
+      <div className="@container relative aspect-[5/4] overflow-hidden border-b border-white/10 md:aspect-[4/3]">
+        {theme ? (
           <>
-            <div aria-hidden className="absolute inset-0" style={{ backgroundImage: patternFor(project.slug, study.theme.line) }} />
+            <div aria-hidden className="absolute inset-0" style={{ backgroundImage: patternFor(project.slug, theme.line) }} />
             <Motif
               slug={project.slug}
-              color={study.theme.line}
+              color={theme.line}
               className="pointer-events-none absolute left-1/2 top-1/2 w-[105%] max-w-[480px] -translate-x-1/2 -translate-y-1/2 opacity-25"
             />
           </>
@@ -1137,10 +1138,54 @@ function Phones({ project }) {
   )
 }
 
+// Where the floating interface pieces sit, and where they drift on hover.
+const CHIP_POSITIONS = [
+  'left-[4%] bottom-[16%] -rotate-[4deg] group-hover:-translate-x-[6%] group-hover:-rotate-[7deg]',
+  'right-[5%] top-[12%] rotate-[5deg] group-hover:translate-x-[6%] group-hover:-translate-y-[10%] group-hover:rotate-[8deg]',
+]
+
+/** A piece of the real interface, redrawn in code so it stays sharp: a select field, an upload field or a button. */
+function UiChip({ chip, className }) {
+  const base =
+    'absolute z-10 flex items-center gap-[0.9em] whitespace-nowrap rounded-[0.6em] font-sans text-[max(9px,2.3cqw)] normal-case shadow-[0_18px_40px_-10px_rgba(0,0,0,0.7)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]'
+  if (chip.kind === 'button')
+    return (
+      <span className={clsx(base, 'px-[1.4em] py-[0.8em] font-medium text-white', className)} style={{ background: chip.color }}>
+        {chip.text}
+      </span>
+    )
+  const dark = chip.kind === 'upload'
+  return (
+    <span
+      className={clsx(
+        base,
+        'px-[1em] py-[0.75em]',
+        dark ? 'border border-dashed border-white/30 bg-[#161616] text-white/60' : 'border border-black/5 bg-[#f1f2f6] text-[#4b5563]',
+        className,
+      )}
+    >
+      {dark && (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-[1.3em]">
+          <path d="M7 17a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 15l3-3 3 3" />
+        </svg>
+      )}
+      {chip.text}
+      {!dark && (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-[2.4em] size-[1.2em]">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      )}
+    </span>
+  )
+}
+
 function Laptop({ project }) {
   const src = project.images[0]
   return (
     <div className="absolute inset-0 flex items-center justify-center p-5 md:p-10">
+      {project.chips?.map((c, i) => (
+        <UiChip key={c.text} chip={c} className={CHIP_POSITIONS[i]} />
+      ))}
       <div className="w-full max-w-[640px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.03]">
         {project.frame ? (
           <LaptopFrame src={src} alt={`${project.title} website`} />
