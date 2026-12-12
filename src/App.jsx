@@ -621,9 +621,9 @@ function Experience() {
                   width={412}
                   height={219}
                   loading="lazy"
-                  className="h-auto w-full max-w-[240px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] md:max-w-[300px]"
+                  className="h-auto w-full max-w-[300px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                 />
-                <div className="flex w-full items-center gap-3 font-mono text-[11px] text-white/60 md:max-w-[300px]">
+                <div className="flex w-full max-w-[300px] items-center gap-3 font-mono text-[11px] text-white/60">
                   <span>udaipur</span>
                   <span className="h-px flex-1 bg-white/15" />
                   <span>coca-cola</span>
@@ -631,19 +631,23 @@ function Experience() {
               </div>
             </div>
             {/* numbers, folded into the card */}
-            <dl className="relative grid grid-cols-2 border-t border-white/10 sm:grid-cols-3 lg:grid-cols-5">
+            <dl className="relative grid grid-cols-2 border-t border-white/10 lg:grid-cols-5">
               {[{ value: C.experience.designed, label: 'graphics designed — options, iterations & finals' }, ...C.experience.stats].map((st, i) => (
                 <div
                   key={st.label}
                   className={clsx(
-                    'px-6 py-4 md:px-7 md:py-5',
-                    'border-white/10 [&:not(:first-child)]:border-l max-sm:[&:nth-child(odd)]:border-l-0 max-sm:[&:nth-child(n+3)]:border-t sm:max-lg:[&:nth-child(3n+1)]:border-l-0 sm:max-lg:[&:nth-child(n+4)]:border-t',
+                    'border-white/10 px-6 py-4 md:px-7 md:py-5',
+                    // phones & tablets: the headline number spans the row, the other four sit two by two; wide: one row of five
+                    i === 0 && 'col-span-2 border-b lg:col-span-1 lg:border-b-0',
+                    i > 0 && 'lg:border-l',
+                    (i === 2 || i === 4) && 'border-l',
+                    i >= 3 && 'border-t lg:border-t-0',
                   )}
                 >
                   <dt className="sr-only">{st.label}</dt>
                   <dd>
                     <span className={clsx('block font-display text-[clamp(1.6rem,2.4vw,2.1rem)] leading-none', i === 0 ? 'text-lamp' : 'text-white')}>{st.value}</span>
-                    <span className="mt-2 block max-w-[20ch] font-mono text-[10px] leading-relaxed text-white/55">{st.label}</span>
+                    <span className={clsx('mt-2 block font-mono text-[10px] leading-relaxed text-white/55', i === 0 ? 'max-w-[34ch] lg:max-w-[20ch]' : 'max-w-[20ch]')}>{st.label}</span>
                   </dd>
                 </div>
               ))}
