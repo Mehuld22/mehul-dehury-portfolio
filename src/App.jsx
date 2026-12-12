@@ -27,6 +27,7 @@ import {
 } from './motion.jsx'
 import CaseStudy from './CaseStudy.jsx'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
+import { CodeLaptop } from './Screens.jsx'
 import { caseStudies } from './caseStudies.js'
 import { DELHI_PATH, INDIA, INDIA_PATH, STATES_PATH } from './indiaShape.js'
 
@@ -1187,7 +1188,9 @@ function Laptop({ project }) {
         <UiChip key={c.text} chip={c} className={CHIP_POSITIONS[i]} />
       ))}
       <div className="w-full max-w-[640px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.03]">
-        {project.frame ? (
+        {project.screen ? (
+          <CodeLaptop screen={project.screen} label={`${project.title} screen`} />
+        ) : project.frame ? (
           <LaptopFrame src={src} alt={`${project.title} website`} />
         ) : (
           <img src={img(src)} alt={`${project.title} dashboard`} loading="lazy" className="w-full drop-shadow-[0_40px_50px_rgba(0,0,0,0.6)]" />

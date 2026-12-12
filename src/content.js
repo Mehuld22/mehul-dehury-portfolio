@@ -141,6 +141,7 @@ export const work = {
         href: 'https://www.figma.com/design/R4x7Mop3foAAKd6a5uOxSb/Verdis-Design---MG-Module-s?node-id=1-2017&t=wp1N9uqXBRjpuPGj-1',
         kind: 'laptop',
         images: ['verdis.png'],
+        screen: 'verdis', // redrawn in code (Screens.jsx)
         tint: '#3b82f6',
         // card colours, taken from the product's own blue
         theme: { ink2: '#0a1120', line: '#7aa5ff' },
@@ -158,6 +159,7 @@ export const work = {
         href: 'https://www.figma.com/design/yd20zjnArTFwp9NXEOqqX7/Binge-Networks?node-id=0-1&t=igC8f3LZl7sIq7v8-1',
         kind: 'laptop',
         images: ['binge.png'],
+        screen: 'binge',
         tint: '#ec1c8c',
         // card colours, taken from the dashboard's magenta
         theme: { ink2: '#120a0f', line: '#ff5cae' },
