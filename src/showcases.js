@@ -1,5 +1,5 @@
 // Screen showcases for the client work. Every title, description and step caption is the text
-// from the flow headers in the Figma redesign files; the screens are exported from those files.
+// from the flow headers in the Figma files; the screens are exported from those files.
 
 const s = (src, caption, kind) => ({ src: `rw/${src}.jpg`, caption, ...(kind ? { kind } : {}) })
 
@@ -7,18 +7,18 @@ export const showcases = {
   verdis: {
     slug: 'verdis',
     title: 'verdis',
-    tagline: 'product redesign',
-    intro: 'Every planning, approval and configuration screen rebuilt on one light system with a single blue accent.',
+    tagline: 'b2b saas',
+    intro: 'Planning, approval and configuration screens on one light system with a single blue accent.',
     about: 'Contributed to a B2B SaaS platform for clients like MG and Honda by implementing modular UI and standardized design systems for consistency.',
     tint: '#3b82f6',
     theme: { ink: '#060b16', ink2: '#0a1120', ink3: '#0f1a30', line: '#7aa5ff' },
     light: true, // the product is light, so screens sit on a light stage
-    cover: 'rw/verdis-cover.jpg',
+    hero: ['rw/verdis-pool-national.jpg', 'rw/verdis-po.jpg'],
     meta: [
       { label: 'client', value: 'mg and honda' },
       { label: 'product', value: 'b2b saas platform' },
       { label: 'platform', value: 'desktop web' },
-      { label: 'scope', value: 'product redesign' },
+      { label: 'scope', value: 'product ui & design system' },
     ],
     stats: [
       { value: 49, label: 'screens' },
@@ -26,19 +26,11 @@ export const showcases = {
       { value: 6, label: 'modules' },
       { value: 5, label: 'components' },
     ],
-    compare: {
-      sub: 'three originals beside their redesigns, at the same scale. drag the handle to compare.',
-      items: [
-        { title: 'national pool management', before: 'rw/verdis-before-pool.jpg', after: 'rw/verdis-after-pool.jpg' },
-        { title: 'po approval', before: 'rw/verdis-before-po.jpg', after: 'rw/verdis-after-po.jpg' },
-        { title: 'user special request', before: 'rw/verdis-before-request.jpg', after: 'rw/verdis-after-request.jpg' },
-      ],
-    },
     flows: [
       { module: 'management', title: 'stock pool management', body: 'National, zonal and reserve stock pools, each with summary tiles, removable filter chips and an expandable reservations table.', screens: [s('verdis-pool-national', 'national pool'), s('verdis-pool-zonal', 'zonal pool'), s('verdis-pool-reserve', 'reserve pool')] },
       { module: 'management', title: 'po approval', body: 'Purchase orders with coverage bars, a colour-coded stock grid by VSN and the dealer table, which can be hidden.', screens: [s('verdis-po', 'po approval'), s('verdis-po-hidden', 'summary table hidden')] },
-      { module: 'management', title: 'user special request', body: 'The special request form, with the same fields grouped into two clean cards.', screens: [s('verdis-request', 'request form')] },
-      { module: 'heatmap', title: 'demand heatmap', body: 'Demand by plant on a softer red-to-yellow heatmap with a legend, and the loading state that comes before it.', screens: [s('verdis-demand', 'demand heatmap'), s('verdis-demand-loading', 'loading')] },
+      { module: 'management', title: 'user special request', body: 'The special request form, with its fields grouped into two cards.', screens: [s('verdis-request', 'request form')] },
+      { module: 'heatmap', title: 'demand heatmap', body: 'Demand by plant on a red-to-yellow heatmap with a legend, and the loading state that comes before it.', screens: [s('verdis-demand', 'demand heatmap'), s('verdis-demand-loading', 'loading')] },
       { module: 'heatmap', title: 'demand analysis & trending', body: 'Plant tiles and tabs for analysing demand, then the trending view.', screens: [s('verdis-demand-analysis', 'demand analysis'), s('verdis-trending', 'trending')] },
       { module: 'planning', title: 'planning home', body: 'The expanded navigation menu and the top-level modules, each a folder card on a tinted tile.', screens: [s('verdis-nav', 'navigation menu'), s('verdis-performance', 'performance'), s('verdis-dashboard', 'dashboard'), s('verdis-strategic', 'strategic planning'), s('verdis-leading', 'leading indicators')] },
       { module: 'planning', title: 's&op and supply planning', body: 'From S&OP Planning into Demand and Supply Planning, then Manufacturing and Procurement. The breadcrumb grows at every level.', screens: [s('verdis-sop', 's&op planning'), s('verdis-demand-planning', 'demand planning'), s('verdis-supply', 'supply planning'), s('verdis-manufacturing', 'manufacturing'), s('verdis-procurement', 'procurement')] },
@@ -49,7 +41,7 @@ export const showcases = {
       { module: 'overlays', title: 'validation states', body: 'The dialog when validation hits an error, and after every step passes.', screens: [s('verdis-state-error', 'error while validating', 'dialog'), s('verdis-state-passed', 'all steps passed', 'dialog'), s('verdis-state-passed2', 'all steps passed, variant', 'dialog')] },
       { module: 'configuration', title: 'filter mapping', body: 'The filter list with search, the create form, and two layouts for Create New Filter Master.', screens: [s('verdis-filters', 'filter list'), s('verdis-filter-create', 'create filter'), s('verdis-filter-master1', 'filter master: option 1'), s('verdis-filter-master2', 'filter master: option 2')] },
       { module: 'configuration', title: 'configuration & schedule', body: 'Building a configuration from inputs, files and outputs, then updating a data source schedule.', screens: [s('verdis-config', 'create configuration'), s('verdis-schedule', 'update schedule'), s('verdis-schedule-outlined', 'update schedule, outlined')] },
-      { module: 'access', title: 'access management', body: 'Create, read, update and delete permissions in one clean table, and the read-only view of the same roles.', screens: [s('verdis-access', 'role permissions'), s('verdis-access-read', 'read-only view')] },
+      { module: 'access', title: 'access management', body: 'Create, read, update and delete permissions in one table, and the read-only view of the same roles.', screens: [s('verdis-access', 'role permissions'), s('verdis-access-read', 'read-only view')] },
     ],
     system: {
       image: 'rw/verdis-system.jpg',
@@ -65,31 +57,23 @@ export const showcases = {
   'binge-networks': {
     slug: 'binge-networks',
     title: 'binge networks',
-    tagline: 'product redesign',
-    intro: 'Every screen rebuilt as one dark, cinematic system: the film comes first, and magenta marks what to do next.',
+    tagline: 'dashboard',
+    intro: 'One dark, cinematic system: the film comes first, and magenta marks what to do next.',
     about: 'The Binge Networks Client Earnings Dashboard streamlines client interactions with tools for deal memos, licensing management, earnings reports, and content uploads.',
     tint: '#ec1c8c',
     theme: { ink: '#0b0709', ink2: '#120a0f', ink3: '#1a0f16', line: '#ff5cae' },
-    cover: 'rw/binge-cover.jpg',
+    hero: ['rw/binge-titles.jpg', 'rw/binge-reporting.jpg'],
     meta: [
       { label: 'client', value: 'binge networks' },
       { label: 'product', value: 'client earnings dashboard' },
       { label: 'platform', value: 'desktop web' },
-      { label: 'scope', value: 'product redesign' },
+      { label: 'scope', value: 'product ui & design system' },
     ],
     stats: [
       { value: 23, label: 'screens' },
       { value: 8, label: 'flows' },
       { value: 2, label: 'typefaces' },
     ],
-    compare: {
-      sub: 'three originals beside their redesigns, at the same scale. drag the handle to compare.',
-      items: [
-        { title: 'my titles', before: 'rw/binge-before-titles.jpg', after: 'rw/binge-after-titles.jpg' },
-        { title: 'title details', before: 'rw/binge-before-details.jpg', after: 'rw/binge-after-details.jpg' },
-        { title: 'reporting', before: 'rw/binge-before-reporting.jpg', after: 'rw/binge-after-reporting.jpg' },
-      ],
-    },
     flows: [
       { title: 'sign in', body: 'A single focused card on a dark stage, with the Binge mark and one magenta call to action.', screens: [s('binge-signin', 'login')] },
       { title: 'title library', body: 'The catalogue of titles, with search, a filter and an Add menu. Shown empty, with a title, and with the sidebar collapsed.', screens: [s('binge-titles-empty', 'empty library'), s('binge-titles', 'library with a title'), s('binge-titles-collapsed', 'sidebar collapsed')] },

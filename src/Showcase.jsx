@@ -6,7 +6,7 @@ import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { EASE_OUT, Eyebrow, FadeUp, FlipLetters, RevealWords, RollText, VelocityMarquee, img, setScrollLocked, useReady } from './motion.jsx'
 import { showcases } from './showcases.js'
 
-/* A presentation of client work: the redesigned screens, flow by flow. */
+/* A presentation of client work: the screens, flow by flow. */
 
 const pad = (i) => String(i + 1).padStart(2, '0')
 const cap = 'text-[11px] uppercase tracking-[0.25em] text-white/50'
@@ -93,8 +93,17 @@ function Hero({ sc }) {
       </div>
 
       <motion.div className="relative mx-auto mt-16 max-w-6xl [perspective:1600px] md:mt-24" initial={{ opacity: 0, y: 80 }} animate={ready ? { opacity: 1, y: 0 } : {}} transition={{ duration: 1.3, ease: EASE_OUT, delay: 0.6 }}>
-        <motion.div style={{ y, rotateX: rotate }} className="origin-top">
-          <img src={img(sc.cover)} alt={`${sc.title} redesign cover`} className="w-full rounded-2xl border border-white/10 shadow-[0_60px_120px_-40px_rgba(0,0,0,0.9)]" />
+        {/* two real screens, one tucked behind the other */}
+        <motion.div style={{ y, rotateX: rotate }} className="relative origin-top pb-[12%] pr-[14%]">
+          <Browser src={sc.hero[0]} alt={`${sc.title} interface`} light={sc.light} />
+          <motion.div
+            className="absolute bottom-0 right-0 w-[52%]"
+            initial={{ opacity: 0, x: 60 }}
+            animate={ready ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 1.2, ease: EASE_OUT, delay: 1 }}
+          >
+            <Browser src={sc.hero[1]} alt="" light={sc.light} className="ring-1 ring-white/10" />
+          </motion.div>
         </motion.div>
       </motion.div>
 
@@ -146,97 +155,6 @@ function Numbers({ sc, all, onOpen }) {
         <VelocityMarquee baseVelocity={1.2} skew={false}>{row(wide.slice(half))}</VelocityMarquee>
       </div>
       <p className="mx-auto mt-6 max-w-6xl px-5 font-mono text-[11px] text-white/40 md:px-8">every screen on this page · tap one to open it</p>
-    </section>
-  )
-}
-
-/* ============================== before & after ============================== */
-
-function CompareSlider({ item, sc }) {
-  const ref = useRef(null)
-  const [pos, setPos] = useState(50)
-  const drag = useRef(false)
-  const move = useCallback((clientX) => {
-    const r = ref.current.getBoundingClientRect()
-    setPos(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)))
-  }, [])
-  return (
-    <div
-      ref={ref}
-      className="relative cursor-ew-resize select-none overflow-hidden rounded-xl border border-white/10"
-      style={{ touchAction: 'pan-y' }}
-      onPointerDown={(e) => {
-        drag.current = true
-        e.currentTarget.setPointerCapture(e.pointerId)
-        move(e.clientX)
-      }}
-      onPointerMove={(e) => drag.current && move(e.clientX)}
-      onPointerUp={() => (drag.current = false)}
-    >
-      {/* both screens share one grid cell, so the frame is as tall as the taller one */}
-      <div className="grid">
-        <div className="[grid-area:1/1]" style={{ background: sc.light ? '#f4f6fb' : '#0b0b0e' }}>
-          <img src={img(item.after)} alt={`${item.title}, redesigned`} className="block w-full" draggable={false} />
-        </div>
-        <div className="[grid-area:1/1]" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)`, background: sc.light ? '#dfe3ea' : '#151515' }}>
-          <img src={img(item.before)} alt={`${item.title}, original`} className="block w-full" draggable={false} />
-        </div>
-      </div>
-      <span className="pointer-events-none absolute left-4 top-4 rounded-md bg-black/75 px-2.5 py-1 font-mono text-[11px] text-white">before</span>
-      <span className="pointer-events-none absolute right-4 top-4 rounded-md px-2.5 py-1 font-mono text-[11px] text-white" style={{ background: sc.tint }}>
-        after
-      </span>
-      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" style={{ left: `${pos}%` }}>
-        <span className="absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-black shadow-lg">
-          <ChevronLeft className="-mr-1 size-4" />
-          <ChevronRight className="-ml-1 size-4" />
-        </span>
-      </div>
-      <input
-        type="range"
-        min="0"
-        max="100"
-        value={Math.round(pos)}
-        onChange={(e) => setPos(Number(e.target.value))}
-        aria-label={`compare ${item.title}: original and redesign`}
-        className="sr-only"
-      />
-    </div>
-  )
-}
-
-function Compare({ sc, n }) {
-  const [active, setActive] = useState(0)
-  const item = sc.compare.items[active]
-  return (
-    <section className="px-5 py-24 md:px-8 md:py-36">
-      <div className="mx-auto max-w-6xl">
-        <Eyebrow index={n}>before & after</Eyebrow>
-        <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <RevealWords text="the same screen, rebuilt" className="max-w-2xl font-display text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.02]" />
-          <p className="max-w-sm text-white/65">{sc.compare.sub}</p>
-        </div>
-        <div className="mt-12 flex flex-wrap gap-2" role="tablist">
-          {sc.compare.items.map((it, i) => (
-            <button
-              key={it.title}
-              role="tab"
-              aria-selected={i === active}
-              onClick={() => setActive(i)}
-              className={clsx(
-                'rounded-md border px-4 py-2.5 font-mono text-[13px] transition-colors duration-300',
-                i === active ? 'border-white bg-white text-black' : 'border-white/15 text-white/75 hover:border-white/50 hover:text-white',
-              )}
-            >
-              <span className="mr-2 opacity-60">{pad(i)}</span>
-              {it.title}
-            </button>
-          ))}
-        </div>
-        <motion.div key={active} className="mt-8" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT }}>
-          <CompareSlider item={item} sc={sc} />
-        </motion.div>
-      </div>
     </section>
   )
 }
@@ -532,9 +450,8 @@ export default function Showcase({ sc }) {
     <div className="study-theme bg-ink" style={{ '--color-ink': t.ink, '--color-ink-2': t.ink2, '--color-ink-3': t.ink3, '--color-lamp': sc.tint, '--pattern': patternFor(sc.slug, t.line) }}>
       <Hero sc={sc} />
       <Numbers sc={sc} all={all} onOpen={openShot} />
-      <Compare sc={sc} n="01" />
-      <Flows sc={sc} n="02" onOpen={openShot} />
-      <System sc={sc} n="03" />
+      <Flows sc={sc} n="01" onOpen={openShot} />
+      <System sc={sc} n="02" />
       <Outro sc={sc} />
       <AnimatePresence>{open >= 0 && <Lightbox list={all} index={open} onClose={close} onStep={step} light={sc.light} />}</AnimatePresence>
     </div>
