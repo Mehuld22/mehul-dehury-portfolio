@@ -26,6 +26,8 @@ import {
   useReady,
 } from './motion.jsx'
 import CaseStudy from './CaseStudy.jsx'
+import Showcase from './Showcase.jsx'
+import { showcases } from './showcases.js'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { CodeLaptop } from './Screens.jsx'
 import { caseStudies } from './caseStudies.js'
@@ -991,8 +993,10 @@ function Work({ group, index }) {
 
 function ProjectCard({ project, index, total }) {
   const study = caseStudies[project.slug]
-  const hasCase = Boolean(study)
+  const showcase = showcases[project.slug]
+  const hasCase = Boolean(study || showcase)
   const linkProps = hasCase ? { href: `#/work/${project.slug}` } : { href: project.href, target: '_blank', rel: 'noreferrer' }
+  const cta = study ? 'read case study' : showcase ? 'see the screens' : 'view project'
   const facts = study ? study.meta.filter((m) => ['role', 'year'].includes(m.label)) : []
   const theme = study?.theme ?? project.theme
 
@@ -1001,7 +1005,7 @@ function ProjectCard({ project, index, total }) {
       {...linkProps}
       data-cursor="view"
       data-cursor-label="view"
-      aria-label={`${project.title} — ${hasCase ? 'read case study' : 'view project'}`}
+      aria-label={`${project.title} — ${cta}`}
       className="group relative flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-2 transition-[border-color,transform] duration-500 hover:-translate-y-1 md:w-auto md:shrink"
       style={theme ? { background: theme.ink2, borderColor: `${project.tint}33` } : undefined}
       variants={{ hidden: { opacity: 0, y: 40 }, show: { opacity: 1, y: 0 } }}
@@ -1066,7 +1070,7 @@ function ProjectCard({ project, index, total }) {
           </dl>
         )}
         <span className={clsx(btnLine, 'mt-auto h-10 w-fit px-4 text-[13px] group-hover:border-white group-hover:bg-white group-hover:text-black md:h-11 md:px-5 md:text-sm')}>
-          <RollText text={hasCase ? 'read case study' : 'view project'} />
+          <RollText text={cta} />
           <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
         </span>
       </div>
@@ -1599,7 +1603,7 @@ function Footer({ onCase }) {
 
 const caseSlugFromHash = () => {
   const m = window.location.hash.match(/^#\/work\/([\w-]+)/)
-  return m && caseStudies[m[1]] ? m[1] : null
+  return m && (caseStudies[m[1]] || showcases[m[1]]) ? m[1] : null
 }
 
 /** Tiny hash router: `#/work/<slug>` shows a case study, any other hash is the home page (and scrolls to that section). */
@@ -1640,7 +1644,9 @@ export default function App() {
         <ScrollProgress />
         <Header onCase={Boolean(caseSlug)} />
         <main key={caseSlug ?? 'home'} className="bg-ink text-white">
-          {caseSlug ? (
+          {caseSlug && showcases[caseSlug] ? (
+            <Showcase sc={showcases[caseSlug]} />
+          ) : caseSlug ? (
             <CaseStudy study={caseStudies[caseSlug]} index={caseIndex} total={C.work.caseStudies.projects.length} />
           ) : (
             <>
