@@ -648,7 +648,9 @@ function CampaignGallery() {
   const phases = C.experience.phases
   const [filter, setFilter] = useState('all')
   const [open, setOpen] = useState(-1)
-  const visible = filter === 'all' ? phases : phases.filter((p) => p.id === filter)
+  const [expanded, setExpanded] = useState(false)
+  const topRef = useRef(null)
+  const visible = !expanded || filter === 'all' ? phases : phases.filter((p) => p.id === filter)
   // one flat list so the lightbox can step across chapters
   const flat = visible.flatMap((p) => p.items.map((it) => ({ ...it, phase: p.label })))
   const total = phases.reduce((n, p) => n + p.items.length, 0)
@@ -671,8 +673,16 @@ function CampaignGallery() {
   }, [open, close, step])
 
   let n = 0 // running index into `flat`
+  const highlights = flat.map((it, i) => ({ ...it, i })).filter((it) => it.highlight)
+  // the gallery's top doesn't move when it collapses, so measure it first and glide back to it after
+  const collapse = () => {
+    const y = topRef.current.getBoundingClientRect().top + window.scrollY + 165
+    setExpanded(false)
+    setFilter('all')
+    setTimeout(() => scrollToTarget(y), 60)
+  }
   return (
-    <div className="mt-6">
+    <div className="mt-6" ref={topRef}>
       {/* stats */}
       <FadeUp>
         <dl className="grid grid-cols-2 overflow-hidden rounded-xl border border-white/10 md:grid-cols-4">
@@ -688,14 +698,77 @@ function CampaignGallery() {
         </dl>
       </FadeUp>
 
-      {/* heading + phase filter */}
-      <div className="mt-16 flex flex-col gap-6 md:mt-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h3 className="font-display text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">
-            the campaign, <span className="text-lamp">phase by phase</span>
-          </h3>
-          <span className="font-mono text-[11px] text-white/50">every finalised graphic · click any to enlarge</span>
-        </div>
+      {/* heading */}
+      <div className="mt-16 flex flex-wrap items-end justify-between gap-4 md:mt-20">
+        <h3 className="font-display text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">
+          {expanded ? (
+            <>
+              the campaign, <span className="text-lamp">phase by phase</span>
+            </>
+          ) : (
+            <>
+              a few <span className="text-lamp">favourites</span>
+            </>
+          )}
+        </h3>
+        <span className="font-mono text-[11px] text-white/50">{expanded ? 'every finalised graphic · click any to enlarge' : `${highlights.length} of ${total} finals · click any to enlarge`}</span>
+      </div>
+
+      {!expanded && (
+        <>
+          <motion.ul
+            className="mt-8 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4"
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ staggerChildren: 0.08 }}
+          >
+            {highlights.map((it) => (
+              <motion.li key={it.src} variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } }} transition={{ duration: 0.7, ease: EASE_OUT }}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(it.i)}
+                  data-cursor="view"
+                  data-cursor-label="view"
+                  aria-label={`${it.title} — ${it.kind}, open larger`}
+                  className="group block w-full text-left"
+                >
+                  <span className="relative block aspect-[3/4] overflow-hidden rounded-lg border border-white/10 bg-ink-2 transition-colors duration-500 group-hover:border-lamp/60">
+                    <img
+                      src={img(it.src)}
+                      alt={`${it.title} — ${it.kind}`}
+                      loading="lazy"
+                      className="absolute inset-0 size-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    />
+                    {it.motion && (
+                      <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[10px] text-white">
+                        <span className="size-1.5 animate-pulse rounded-full bg-ember" /> animated
+                      </span>
+                    )}
+                    <span className="absolute bottom-2 right-2 grid size-8 translate-y-1 place-items-center rounded-md bg-white text-black opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                      <ArrowUpRight className="size-4" />
+                    </span>
+                  </span>
+                  <span className="mt-2.5 block font-mono text-[10px] text-white/45">
+                    {it.phase} · {it.kind}
+                  </span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-white/85 transition-colors group-hover:text-lamp">{it.title}</span>
+                </button>
+              </motion.li>
+            ))}
+          </motion.ul>
+          <FadeUp className="mt-10 flex justify-center">
+            <button type="button" onClick={() => setExpanded(true)} className={clsx(btnLine, 'hover:border-white hover:bg-white hover:text-black')}>
+              <RollText text={`see all ${total} designs`} />
+              <span className="font-mono transition-transform duration-500 group-hover:translate-y-0.5">↓</span>
+            </button>
+          </FadeUp>
+        </>
+      )}
+
+      {expanded && (
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
+          <div className="mt-8">
         <div role="tablist" aria-label="Filter by campaign phase" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
           {[{ id: 'all', label: 'all', count: total }, ...phases.map((p) => ({ id: p.id, label: p.label, count: p.items.length }))].map((t) => (
             <button
@@ -714,8 +787,7 @@ function CampaignGallery() {
             </button>
           ))}
         </div>
-      </div>
-
+          </div>
       {/* chapters */}
       <motion.div key={filter} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }} className="mt-10 flex flex-col">
         {visible.map((p) => {
@@ -770,6 +842,15 @@ function CampaignGallery() {
           )
         })}
       </motion.div>
+
+          <div className="mt-4 flex justify-center border-t border-white/10 pt-10">
+            <button type="button" onClick={collapse} className={clsx(btnLine, 'hover:border-white hover:bg-white hover:text-black')}>
+              <RollText text="show fewer" />
+              <span className="font-mono transition-transform duration-500 group-hover:-translate-y-0.5">↑</span>
+            </button>
+          </div>
+        </motion.div>
+      )}
 
       <AnimatePresence>
         {open >= 0 && flat[open] && (
@@ -830,13 +911,11 @@ function CampaignGallery() {
 /* ============================== work (stacked sticky cards) ============================== */
 
 function Work({ group, index }) {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const total = group.projects.length
   return (
-    <section id={group.id} className="relative px-3 md:px-8">
+    <section id={group.id} className="relative scroll-mt-24 px-5 pb-28 md:px-8 md:pb-36">
       <div className="mx-auto max-w-6xl pt-8 md:pt-12">
-        <div className="flex flex-col gap-8 px-2 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
             <Eyebrow index={index}>{group.label}</Eyebrow>
             <div className="mt-6 flex items-start gap-3">
@@ -856,112 +935,103 @@ function Work({ group, index }) {
             <p className="text-white/70 md:text-right">{group.sub}</p>
           </FadeUp>
         </div>
-      </div>
-      <div ref={ref} className="mx-auto max-w-6xl">
-        {group.projects.map((p, i) => (
-          <ProjectCard key={p.slug} project={p} index={i} total={total} progress={scrollYProgress} />
-        ))}
+        <motion.div
+          className={clsx('mt-12 grid gap-5 md:mt-16 md:grid-cols-2 md:gap-6', total >= 3 && 'lg:grid-cols-3')}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ staggerChildren: 0.12 }}
+        >
+          {group.projects.map((p, i) => (
+            <ProjectCard key={p.slug} project={p} index={i} total={total} />
+          ))}
+        </motion.div>
       </div>
     </section>
   )
 }
 
-function ProjectCard({ project, index, total, progress }) {
-  const ref = useRef(null)
-  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] })
-  const remaining = total - 1 - index
-  const start = index / total
-  const scale = useTransform(progress, [start, 1], [1, 1 - remaining * 0.05])
-  const dim = useTransform(progress, [start, 1], [0, remaining * 0.14])
-  const mediaY = useTransform(enter, [0, 1], [120, 0])
-  const glowScale = useTransform(enter, [0, 1], [0.6, 1])
+function ProjectCard({ project, index, total }) {
   const study = caseStudies[project.slug]
   const hasCase = Boolean(study)
   const linkProps = hasCase ? { href: `#/work/${project.slug}` } : { href: project.href, target: '_blank', rel: 'noreferrer' }
-  const facts = study ? study.meta.filter((m) => ['role', 'platform', 'year'].includes(m.label)) : []
+  const facts = study ? study.meta.filter((m) => ['role', 'year'].includes(m.label)) : []
 
   return (
-    <div ref={ref} className="sticky top-0 flex h-[100svh] items-center justify-center py-6 pt-24 md:py-10 md:pt-28">
-      <motion.a
-        {...linkProps}
-        data-cursor="view"
-        data-cursor-label="view"
-        aria-label={`${project.title} — ${hasCase ? 'read case study' : 'view project'}`}
-        className="group relative flex h-[min(82svh,700px)] w-full origin-top flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-2"
-        style={{ scale, top: index * 14, ...(study?.theme && { background: study.theme.ink2, borderColor: `${project.tint}33` }) }}
-      >
-        {/* header strip */}
-        <div className="relative z-10 flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3 font-mono text-[11px] text-white/55 md:px-6">
-          <span className="flex items-center gap-3">
-            {study && <Mark slug={project.slug} color={project.tint} className="size-3.5" />}
-            <span className="tabular-nums" style={{ color: project.tint }}>
-              {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-            </span>
-            <span className="hidden h-3 w-px bg-white/15 sm:block" />
-            <span className="hidden sm:inline">{hasCase ? 'case study' : 'client work'}</span>
+    <motion.a
+      {...linkProps}
+      data-cursor="view"
+      data-cursor-label="view"
+      aria-label={`${project.title} — ${hasCase ? 'read case study' : 'view project'}`}
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-2 transition-[border-color,transform] duration-500 hover:-translate-y-1"
+      style={study?.theme ? { background: study.theme.ink2, borderColor: `${project.tint}33` } : undefined}
+      variants={{ hidden: { opacity: 0, y: 40 }, show: { opacity: 1, y: 0 } }}
+      transition={{ duration: 0.8, ease: EASE_OUT }}
+    >
+      {/* header strip */}
+      <div className="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 font-mono text-[11px] text-white/55">
+        <span className="flex items-center gap-2.5">
+          {study && <Mark slug={project.slug} color={project.tint} className="size-3.5" />}
+          <span className="tabular-nums" style={{ color: project.tint }}>
+            {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </span>
-          <span className="flex flex-wrap justify-end gap-1.5">
-            {project.tags.map((t) => (
-              <span key={t} className="rounded-[4px] border border-white/15 px-2 py-0.5">
-                {t}
-              </span>
-            ))}
-          </span>
-        </div>
-
-        <div className="relative flex min-h-0 flex-1 flex-col md:flex-row">
-          {/* copy */}
-          <div className="relative z-10 flex flex-col justify-between gap-6 p-5 md:w-[40%] md:border-r md:border-white/10 md:p-10">
-            <div>
-              <h3 className="font-display text-[clamp(2.2rem,4.4vw,4rem)] leading-[0.95] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">
-                {project.title}
-              </h3>
-              <p className="mt-4 line-clamp-3 max-w-md text-sm leading-relaxed text-white/70 md:line-clamp-none md:text-[15px]">{project.description}</p>
-            </div>
-            {facts.length > 0 && (
-              <dl className="hidden border-t border-white/10 md:block">
-                {facts.map((f) => (
-                  <div key={f.label} className="flex items-baseline justify-between gap-6 border-b border-white/10 py-2.5">
-                    <dt className="font-mono text-[11px] text-white/45">{f.label}</dt>
-                    <dd className="text-right text-[13px] text-white/80">{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            <span className={clsx(btnLine, 'h-11 w-fit group-hover:border-white group-hover:bg-white group-hover:text-black')}>
-              <RollText text={hasCase ? 'read case study' : 'view project'} />
-              <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
+        </span>
+        <span className="flex flex-wrap justify-end gap-1.5">
+          {project.tags.map((t) => (
+            <span key={t} className="rounded-[4px] border border-white/15 px-2 py-0.5">
+              {t}
             </span>
-          </div>
+          ))}
+        </span>
+      </div>
 
-          {/* device stage */}
-          <div className="relative min-h-0 flex-1 overflow-hidden">
-            {study?.theme ? (
-              <>
-                <div aria-hidden className="absolute inset-0" style={{ backgroundImage: patternFor(project.slug, study.theme.line) }} />
-                <Motif
-                  slug={project.slug}
-                  color={study.theme.line}
-                  className="pointer-events-none absolute left-1/2 top-1/2 w-[105%] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-25"
-                />
-              </>
-            ) : (
-              <div aria-hidden className="dot-grid absolute inset-0 opacity-70" />
-            )}
-            <motion.div
-              aria-hidden
-              className="pointer-events-none absolute left-1/2 top-1/2 size-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 transition-opacity duration-700 group-hover:opacity-80"
-              style={{ background: `radial-gradient(circle, ${project.tint}66, transparent 62%)`, scale: glowScale }}
+      {/* device stage */}
+      <div className="relative aspect-[4/3] overflow-hidden border-b border-white/10">
+        {study?.theme ? (
+          <>
+            <div aria-hidden className="absolute inset-0" style={{ backgroundImage: patternFor(project.slug, study.theme.line) }} />
+            <Motif
+              slug={project.slug}
+              color={study.theme.line}
+              className="pointer-events-none absolute left-1/2 top-1/2 w-[105%] max-w-[480px] -translate-x-1/2 -translate-y-1/2 opacity-25"
             />
-            <div aria-hidden className="absolute bottom-[7%] left-1/2 h-6 w-[62%] -translate-x-1/2 rounded-[50%] bg-black/70 blur-xl" />
-            <motion.div className="absolute inset-0" style={{ y: mediaY }}>
-              {project.kind === 'phones' ? <Phones project={project} /> : <Laptop project={project} />}
-            </motion.div>
-          </div>
+          </>
+        ) : (
+          <div aria-hidden className="dot-grid absolute inset-0 opacity-70" />
+        )}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 size-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 transition-opacity duration-700 group-hover:opacity-80"
+          style={{ background: `radial-gradient(circle, ${project.tint}66, transparent 62%)` }}
+        />
+        <div aria-hidden className="absolute bottom-[6%] left-1/2 h-5 w-[62%] -translate-x-1/2 rounded-[50%] bg-black/70 blur-xl" />
+        {project.kind === 'phones' ? <Phones project={project} /> : <Laptop project={project} />}
+      </div>
+
+      {/* copy */}
+      <div className="relative z-10 flex flex-1 flex-col gap-5 p-5 md:p-6">
+        <div>
+          <h3 className="font-display text-[clamp(1.9rem,2.6vw,2.4rem)] leading-[0.95] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">
+            {project.title}
+          </h3>
+          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/70">{project.description}</p>
         </div>
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-30 bg-black" style={{ opacity: dim }} />
-      </motion.a>
-    </div>
+        {facts.length > 0 && (
+          <dl className="border-t border-white/10">
+            {facts.map((f) => (
+              <div key={f.label} className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
+                <dt className="font-mono text-[11px] text-white/45">{f.label}</dt>
+                <dd className="text-right text-[12px] text-white/80">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <span className={clsx(btnLine, 'mt-auto h-11 w-fit group-hover:border-white group-hover:bg-white group-hover:text-black')}>
+          <RollText text={hasCase ? 'read case study' : 'view project'} />
+          <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
+        </span>
+      </div>
+    </motion.a>
   )
 }
 

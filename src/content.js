@@ -50,17 +50,18 @@ export const experience = {
     { value: '02', label: 'days in udaipur' },
   ],
   // finalised graphics only (no caricatures of colleagues) from the AHM '26 "Gameplan" campaign, told in the order employees saw it
+  // highlight: one of the four shown before 'see all' (at least one from every phase)
   phases: [
     {
       id: 'buildup',
       label: 'build-up',
       note: 'building excitement in the weeks before the event.',
       items: [
-        { src: 'coke/theme-launch.gif', w: 1200, h: 1500, title: 'what does gameplan mean to you?', kind: 'theme launch', motion: true },
+        { highlight: true, src: 'coke/theme-launch.gif', w: 1200, h: 1500, title: 'what does gameplan mean to you?', kind: 'theme launch', motion: true },
         { src: 'coke/playlist.gif', w: 1200, h: 1500, title: 'every great gameplan starts with the right soundtrack', kind: 'playlist emailer', motion: true },
         { src: 'coke/know-before.jpg', w: 1600, h: 1037, title: 'know before you go', kind: 'destination emailer', wide: true },
         { src: 'coke/emcee.jpg', w: 1515, h: 1600, title: 'ready for your mic drop moment?', kind: 'emcee call-out' },
-        { src: 'coke/app-download.jpg', w: 993, h: 1600, title: '#ahm26goesviral', kind: 'event app launch' },
+        { highlight: true, src: 'coke/app-download.jpg', w: 993, h: 1600, title: '#ahm26goesviral', kind: 'event app launch' },
       ],
     },
     {
@@ -71,7 +72,7 @@ export const experience = {
         { src: 'coke/speakers-day1.jpg', w: 659, h: 1600, title: 'the stars of indian cricket & indie pop', kind: 'speaker teaser · day 1' },
         { src: 'coke/speakers-day2.jpg', w: 822, h: 1600, title: 'two icons. one stage.', kind: 'speaker teaser · day 2' },
         { src: 'coke/lineup.jpg', w: 791, h: 1600, title: 'crack the line-up', kind: 'performer teaser' },
-        { src: 'coke/kakkar-teaser.jpg', w: 1200, h: 1600, title: 'guess who’s performing at ahm’26?', kind: 'artist teaser' },
+        { highlight: true, src: 'coke/kakkar-teaser.jpg', w: 1200, h: 1600, title: 'guess who’s performing at ahm’26?', kind: 'artist teaser' },
       ],
     },
     {
@@ -80,7 +81,7 @@ export const experience = {
       note: 'closing the loop after the event — results and the moments people talked about.',
       items: [
         { src: 'coke/face-off-results.jpg', w: 735, h: 1600, title: 'winner announcement', kind: 'results mailer' },
-        { src: 'coke/manganiyar.jpg', w: 1082, h: 1600, title: 'the manganiyar seduction', kind: 'performance recap' },
+        { highlight: true, src: 'coke/manganiyar.jpg', w: 1082, h: 1600, title: 'the manganiyar seduction', kind: 'performance recap' },
       ],
     },
   ],
