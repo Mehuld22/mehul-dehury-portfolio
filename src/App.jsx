@@ -1364,9 +1364,10 @@ function Contact() {
   return (
     <section id="contact" className="relative overflow-hidden border-t border-white/10 bg-ink">
       <div className="mx-auto max-w-7xl">
-        <div className="relative z-10 max-w-4xl px-5 py-24 md:px-10 md:py-32">
+        <div className="relative z-10 grid gap-16 px-5 py-24 md:px-10 md:py-32 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-7">
           <Eyebrow index="07">contact</Eyebrow>
-          <FlipLetters text={C.contact.heading} highlight={['together']} className="mt-8 font-display text-[clamp(2.8rem,6.4vw,5.6rem)] leading-[1]" />
+          <FlipLetters text={C.contact.heading} highlight={['together']} className="mt-8 font-display text-[clamp(2.8rem,6.4vw,5.6rem)] leading-[1] lg:text-[clamp(3.4rem,5vw,5rem)]" />
           <FadeUp delay={0.4} className="mt-8 max-w-xl">
             <p className="leading-relaxed text-white/75 md:text-lg">{C.contact.body}</p>
           </FadeUp>
@@ -1375,6 +1376,10 @@ function Contact() {
               <MaskIcon src={img('icon-linkedin.png')} className="size-4 bg-black" />
               <RollText text="linkedin" />
             </a>
+          </FadeUp>
+          </div>
+          <FadeUp delay={0.3} className="lg:col-span-5 lg:pt-2">
+            <WorkIndex compact />
           </FadeUp>
         </div>
       </div>
@@ -1396,10 +1401,10 @@ function IstClock() {
   return <span className="tabular-nums">{time ?? '—'} IST</span>
 }
 
-function Footer({ onCase }) {
+/** Full index of the work, numbered like a contents page. `compact` fits it into a narrow column. */
+function WorkIndex({ onCase, compact, className }) {
   const home = (href) => (onCase ? `#${href.slice(1)}` : href)
   const jump = (href) => (onCase ? undefined : (e) => (e.preventDefault(), scrollToTarget(href)))
-  // full index of the work, numbered like a contents page
   const index = [
     ...C.work.caseStudies.projects.map((p) => ({
       title: p.title,
@@ -1412,6 +1417,62 @@ function Footer({ onCase }) {
     { title: 'coca-cola ahm ’26', kind: 'campaign · communication design', year: '2026', href: home('#experience'), onClick: jump('#experience') },
     ...C.work.realWork.projects.map((p) => ({ title: p.title, kind: p.tags.join(' · '), href: p.href, external: true })),
   ]
+  const ext = { target: '_blank', rel: 'noreferrer' }
+  return (
+    <div className={className}>
+      <p className="flex items-baseline justify-between font-mono text-[11px] text-white/45">
+        <span>index of work</span>
+        <span>({String(index.length).padStart(2, '0')})</span>
+      </p>
+      <ol className="mt-4 border-t border-white/10">
+        {index.map((it, i) => (
+          <li key={it.title}>
+            <a
+              href={it.href}
+              onClick={it.onClick}
+              {...(it.external ? ext : {})}
+              className={clsx(
+                'group grid items-baseline gap-3 border-b border-white/10 transition-colors',
+                compact
+                  ? 'grid-cols-[2rem_1fr_auto_1rem] py-3.5 md:py-4'
+                  : 'grid-cols-[2.25rem_1fr_auto] py-4 md:grid-cols-[2.5rem_1fr_14rem_3rem_1rem] md:py-5',
+              )}
+              style={it.tint ? { '--color-lamp': it.tint } : undefined}
+            >
+              <span className="font-mono text-[11px] text-white/35">{String(i + 1).padStart(2, '0')}</span>
+              <span className="min-w-0">
+                <span
+                  className={clsx(
+                    'flex items-center gap-3 font-display leading-tight text-white transition-[color,transform] duration-500 group-hover:translate-x-1 group-hover:text-lamp',
+                    compact ? 'text-[clamp(1.2rem,1.7vw,1.45rem)]' : 'text-[clamp(1.35rem,2.4vw,1.9rem)]',
+                  )}
+                >
+                  {it.title}
+                  {it.slug && <Mark slug={it.slug} color={it.tint} className="size-4 shrink-0" />}
+                </span>
+                {compact && <span className="mt-1 block truncate font-mono text-[11px] text-white/40">{it.kind}</span>}
+              </span>
+              {!compact && <span className="hidden font-mono text-[11px] text-white/45 md:block">{it.kind}</span>}
+              <span className={clsx('font-mono text-[11px] text-white/35', !compact && 'md:text-right')}>{it.year ?? ''}</span>
+              <span
+                className={clsx(
+                  'text-white/35 transition-[color,transform] duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lamp',
+                  !compact && 'hidden md:block',
+                )}
+              >
+                {it.external ? '↗' : '→'}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+function Footer({ onCase }) {
+  const home = (href) => (onCase ? `#${href.slice(1)}` : href)
+  const jump = (href) => (onCase ? undefined : (e) => (e.preventDefault(), scrollToTarget(href)))
   const cols = [
     { title: 'sitemap', links: C.nav.map((n) => ({ label: n.label, href: home(n.href), onClick: jump(n.href) })) },
     {
@@ -1427,40 +1488,10 @@ function Footer({ onCase }) {
   return (
     <footer className="relative overflow-hidden border-t border-white/10 bg-ink px-5 pt-20 md:px-10 md:pt-28">
       <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-12 lg:gap-8">
-        {/* index of work */}
-        <div className="lg:col-span-7">
-          <p className="flex items-baseline justify-between font-mono text-[11px] text-white/45">
-            <span>index of work</span>
-            <span>({String(index.length).padStart(2, '0')})</span>
-          </p>
-          <ol className="mt-4 border-t border-white/10">
-            {index.map((it, i) => (
-              <li key={it.title}>
-                <a
-                  href={it.href}
-                  onClick={it.onClick}
-                  {...(it.external ? ext : {})}
-                  className="group grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-3 border-b border-white/10 py-4 transition-colors md:grid-cols-[2.5rem_1fr_14rem_3rem_1rem] md:py-5"
-                  style={it.tint ? { '--color-lamp': it.tint } : undefined}
-                >
-                  <span className="font-mono text-[11px] text-white/35">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="flex items-center gap-3 font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-tight text-white transition-[color,transform] duration-500 group-hover:translate-x-1 group-hover:text-lamp">
-                    {it.title}
-                    {it.slug && <Mark slug={it.slug} color={it.tint} className="size-4 shrink-0" />}
-                  </span>
-                  <span className="hidden font-mono text-[11px] text-white/45 md:block">{it.kind}</span>
-                  <span className="font-mono text-[11px] text-white/35 md:text-right">{it.year ?? ''}</span>
-                  <span className="hidden text-white/35 transition-[color,transform] duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lamp md:block">
-                    {it.external ? '↗' : '→'}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
+        {onCase && <WorkIndex onCase className="lg:col-span-7" />}
 
         {/* contact + links */}
-        <div className="flex flex-col gap-12 lg:col-span-4 lg:col-start-9">
+        <div className={clsx('flex flex-col gap-12', onCase ? 'lg:col-span-4 lg:col-start-9' : 'lg:col-span-12 lg:grid lg:grid-cols-3 lg:items-start lg:gap-8')}>
           <div>
             <p className="font-serif text-[clamp(2.4rem,4vw,3.4rem)] italic leading-none tracking-[-0.02em] text-lamp">let’s talk.</p>
             <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-white/65">open to product and communication design work.</p>
