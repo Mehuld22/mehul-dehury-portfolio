@@ -589,51 +589,65 @@ function Approach() {
 
 function Experience() {
   return (
-    <section id="experience" aria-label="Recent experience" className="scroll-mt-24 px-5 pb-28 md:px-8 md:pb-40">
+    <section id="experience" aria-label="Recent experience" className="scroll-mt-24 px-5 pb-24 md:px-8 md:pb-32">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-12 flex flex-col gap-6 md:mb-16">
+        <div className="mb-10 flex flex-col gap-6 md:mb-12">
           <Eyebrow index="02">experience</Eyebrow>
           <RevealWords text={C.experience.heading} className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-none" />
         </div>
         <FadeUp>
-          <div
-            className="spin-border group relative grid gap-10 overflow-hidden rounded-xl p-7 md:grid-cols-[1.4fr_1fr] md:items-center md:p-12"
-          >
+          <div className="spin-border group relative overflow-hidden rounded-xl">
             <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
-            <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[radial-gradient(circle,rgba(224,48,36,0.22),transparent_65%)] transition-transform duration-1000 group-hover:scale-150" />
-            <div className="relative">
-              <span className="mb-8 inline-flex items-center gap-2 rounded-[4px] border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-white/75">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-lamp opacity-75" />
-                  <span className="relative inline-flex size-2 rounded-full bg-lamp" />
+            <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[radial-gradient(circle,rgba(224,48,36,0.22),transparent_65%)] transition-transform duration-1000 group-hover:scale-150" />
+            <div className="relative grid gap-8 p-6 md:grid-cols-[1.5fr_1fr] md:items-center md:gap-10 md:p-9">
+              <div>
+                <span className="mb-5 inline-flex items-center gap-2 rounded-[4px] border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-white/75">
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-lamp opacity-75" />
+                    <span className="relative inline-flex size-2 rounded-full bg-lamp" />
+                  </span>
+                  now playing · 2026
                 </span>
-                now playing · 2026
-              </span>
-              <p className="text-white/70">{C.experience.lead}</p>
-              <h3 className="mt-2 font-display text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.05] transition-colors duration-500 group-hover:text-lamp">
-                {C.experience.role}
-              </h3>
-              <p className="mt-5 max-w-xl leading-relaxed text-white/75">{C.experience.body}</p>
-              <p className="mt-8 flex items-baseline gap-3 font-mono text-[12px] text-white/60">
-                <span className="font-display text-[clamp(1.8rem,3vw,2.4rem)] leading-none text-lamp">{C.experience.designed}</span>
-                graphics designed for the campaign — options, iterations &amp; finals
-              </p>
-            </div>
-            <div className="relative flex flex-col items-start gap-4 md:items-end">
-              <img
-                src={img('coca-cola-gameplan.svg')}
-                alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate"
-                width={412}
-                height={219}
-                loading="lazy"
-                className="mb-6 h-auto w-full max-w-[300px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] md:max-w-[412px]"
-              />
-              <div className="flex w-full items-center gap-3 font-mono text-[11px] text-white/60 md:justify-end">
-                <span>udaipur</span>
-                <span className="h-px flex-1 bg-white/15 md:w-16 md:flex-none" />
-                <span>coca-cola</span>
+                <p className="text-sm text-white/70">{C.experience.lead}</p>
+                <h3 className="mt-1.5 font-display text-[clamp(1.6rem,2.8vw,2.3rem)] leading-[1.05] transition-colors duration-500 group-hover:text-lamp">
+                  {C.experience.role}
+                </h3>
+                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/75">{C.experience.body}</p>
+              </div>
+              <div className="flex flex-col items-start gap-3 md:items-end">
+                <img
+                  src={img('coca-cola-gameplan.svg')}
+                  alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate"
+                  width={412}
+                  height={219}
+                  loading="lazy"
+                  className="h-auto w-full max-w-[240px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] md:max-w-[300px]"
+                />
+                <div className="flex w-full items-center gap-3 font-mono text-[11px] text-white/60 md:max-w-[300px]">
+                  <span>udaipur</span>
+                  <span className="h-px flex-1 bg-white/15" />
+                  <span>coca-cola</span>
+                </div>
               </div>
             </div>
+            {/* numbers, folded into the card */}
+            <dl className="relative grid grid-cols-2 border-t border-white/10 sm:grid-cols-3 lg:grid-cols-5">
+              {[{ value: C.experience.designed, label: 'graphics designed — options, iterations & finals' }, ...C.experience.stats].map((st, i) => (
+                <div
+                  key={st.label}
+                  className={clsx(
+                    'px-6 py-4 md:px-7 md:py-5',
+                    'border-white/10 [&:not(:first-child)]:border-l max-sm:[&:nth-child(odd)]:border-l-0 max-sm:[&:nth-child(n+3)]:border-t sm:max-lg:[&:nth-child(3n+1)]:border-l-0 sm:max-lg:[&:nth-child(n+4)]:border-t',
+                  )}
+                >
+                  <dt className="sr-only">{st.label}</dt>
+                  <dd>
+                    <span className={clsx('block font-display text-[clamp(1.6rem,2.4vw,2.1rem)] leading-none', i === 0 ? 'text-lamp' : 'text-white')}>{st.value}</span>
+                    <span className="mt-2 block max-w-[20ch] font-mono text-[10px] leading-relaxed text-white/55">{st.label}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </FadeUp>
         <CampaignGallery />
@@ -683,23 +697,8 @@ function CampaignGallery() {
   }
   return (
     <div className="mt-6" ref={topRef}>
-      {/* stats */}
-      <FadeUp>
-        <dl className="grid grid-cols-2 overflow-hidden rounded-xl border border-white/10 md:grid-cols-4">
-          {C.experience.stats.map((st, i) => (
-            <div key={st.label} className={clsx('relative p-5 md:p-7', i % 2 && 'border-l border-white/10', i > 1 && 'border-t border-white/10 md:border-t-0', i > 0 && 'md:border-l')}>
-              <dt className="sr-only">{st.label}</dt>
-              <dd>
-                <span className="block font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-none text-white">{st.value}</span>
-                <span className="mt-3 block max-w-[16ch] font-mono text-[11px] leading-relaxed text-white/55">{st.label}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </FadeUp>
-
       {/* heading */}
-      <div className="mt-16 flex flex-wrap items-end justify-between gap-4 md:mt-20">
+      <div className="mt-12 flex flex-wrap items-end justify-between gap-4 md:mt-14">
         <h3 className="font-display text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">
           {expanded ? (
             <>
@@ -1208,37 +1207,46 @@ function Education() {
 function Certifications() {
   const list = C.certifications
   return (
-    <div className="mt-24 md:mt-32">
-      <FadeUp className="flex items-baseline justify-between border-b border-white/10 pb-4 font-mono text-[11px] text-white/45">
+    <div className="mt-16 md:mt-20">
+      <FadeUp className="flex items-baseline justify-between font-mono text-[11px] text-white/45">
         <span>certifications</span>
         <span className="tabular-nums">({String(list.length).padStart(2, '0')})</span>
       </FadeUp>
-      <motion.ol initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} transition={{ staggerChildren: 0.07 }}>
+      <motion.ol
+        className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ staggerChildren: 0.06 }}
+      >
         {list.map((c, i) => (
           <motion.li
             key={c.title}
-            className="group relative grid grid-cols-[2.75rem_1fr] gap-x-4 gap-y-1.5 border-b border-white/10 py-5 md:grid-cols-[3rem_2.75rem_1fr_16rem_5.5rem] md:items-center md:gap-x-6 md:py-6"
+            className="group relative flex gap-4 overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] p-4 transition-colors duration-500 hover:border-white/25 md:p-5"
             variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}
             transition={{ duration: 0.7, ease: EASE_OUT }}
           >
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-0 w-px origin-top scale-y-0 bg-lamp transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-lamp transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
             />
-            <span className="hidden font-mono text-[11px] tabular-nums text-white/35 transition-colors duration-500 group-hover:text-lamp md:block md:pl-3">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <span className="row-span-3 flex size-11 items-center justify-center self-start rounded-lg bg-white p-1.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:row-span-1 md:self-center md:group-hover:-rotate-3 md:group-hover:scale-105">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-rotate-3 group-hover:scale-105">
               <img src={img(c.logo)} alt={c.issuer} loading="lazy" className="max-h-full max-w-full object-contain" />
             </span>
-            <div>
-              <p className="text-[17px] leading-snug text-white/90 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 md:text-xl">
-                {c.title}
+            <div className="flex min-w-0 flex-1 flex-col">
+              <p className="text-[15px] leading-snug text-white/90">{c.title}</p>
+              <p className="mt-1.5 text-[13px] text-white/55">{c.issuer}</p>
+              <p className="mt-auto flex items-center justify-between gap-3 pt-3 font-mono text-[10px] text-white/40">
+                <span className="tabular-nums">{c.date}</span>
+                {c.credential ? (
+                  <span>
+                    id <span className="normal-case">{c.credential}</span>
+                  </span>
+                ) : (
+                  <span className="tabular-nums transition-colors duration-500 group-hover:text-lamp">{String(i + 1).padStart(2, '0')}</span>
+                )}
               </p>
-              {c.credential && <p className="mt-1.5 font-mono text-[11px] text-white/35">credential id <span className="normal-case">{c.credential}</span></p>}
             </div>
-            <span className="col-start-2 text-sm text-white/60 md:col-start-auto">{c.issuer}</span>
-            <span className="col-start-2 font-mono text-[11px] tabular-nums text-white/45 md:col-start-auto md:text-right">{c.date}</span>
           </motion.li>
         ))}
       </motion.ol>
