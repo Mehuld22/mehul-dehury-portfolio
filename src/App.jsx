@@ -1499,7 +1499,7 @@ function Footer({ onCase }) {
               get in touch <span className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
             </a>
           </div>
-          <div className="grid grid-cols-2 gap-6 border-t border-white/10 pt-6">
+          <div className={clsx('grid grid-cols-2 gap-6', onCase && 'border-t border-white/10 pt-6')}>
             {cols.map((c) => (
               <div key={c.title}>
                 <p className="font-mono text-[11px] text-white/40">{c.title}</p>
@@ -1515,7 +1515,7 @@ function Footer({ onCase }) {
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-6 border-t border-white/10 pt-6 font-mono text-[11px]">
+          <div className={clsx('grid grid-cols-2 gap-6 font-mono text-[11px]', onCase && 'border-t border-white/10 pt-6')}>
             <div>
               <p className="text-white/40">local time</p>
               <p className="mt-2 text-white/75"><IstClock /></p>
@@ -1534,7 +1534,7 @@ function Footer({ onCase }) {
         </div>
       </div>
 
-      <div className="mx-auto mt-20 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[11px] text-white/45 md:flex-row md:items-center md:justify-between">
+      <div className={clsx('mx-auto mt-20 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[11px] text-white/45 md:flex-row md:items-center md:justify-between', !onCase && 'md:mt-28')}>
         <span>© {new Date().getFullYear()} mehuldehurygithub · india</span>
         <span>set in satoshi, newsreader &amp; geist mono</span>
         <button type="button" onClick={() => scrollToTarget(0)} aria-label="Back to top" className="group inline-flex items-center gap-2 hover:text-white">
