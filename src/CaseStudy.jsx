@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { AnimatePresence, animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
-import { ArrowLeft, ArrowUpRight, ChevronUp } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUpRight, ChevronUp } from 'lucide-react'
 import clsx from 'clsx'
 import {
   EASE_IN_OUT,
@@ -273,6 +273,213 @@ function CaseHero({ study, index, total }) {
   )
 }
 
+/* ============================== at a glance & chapters ============================== */
+
+// Rough reading time from every word the study holds.
+const wordsOf = (v) =>
+  typeof v === 'string'
+    ? v.split(/\s+/).filter(Boolean).length
+    : Array.isArray(v)
+      ? v.reduce((t, x) => t + wordsOf(x), 0)
+      : v && typeof v === 'object'
+        ? Object.values(v).reduce((t, x) => t + wordsOf(x), 0)
+        : 0
+const readMinutes = (study) => Math.max(1, Math.round(wordsOf(study) / 200))
+
+const walkthroughSteps = (study) => study.walkthrough?.tasks.flatMap((t) => t.steps) ?? []
+
+/** The one-screen version of the story: problem, what was done, three numbers and the outcome. */
+function Glance({ study, onJump, firstKey }) {
+  const g = study.glance
+  const steps = walkthroughSteps(study)
+  const statText = (s) => (s.walkthrough ? `${countPass(steps, 'old')} → ${countPass(steps, 'new')}` : s.value)
+  const pill = 'inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm transition-colors duration-300'
+  return (
+    <section className="relative px-5 pb-24 md:px-8 md:pb-36">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Eyebrow>at a glance</Eyebrow>
+          <p className="font-mono text-[11px] text-white/50">one-minute skim · about {readMinutes(study)} min for the full story</p>
+        </div>
+        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+          <FadeUp className="h-full min-w-0 lg:col-span-2">
+            <div className="relative h-full overflow-hidden rounded-2xl border border-white/10 bg-ink-3 p-7 md:p-10">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full blur-3xl"
+                style={{ background: `${study.tint}2e` }}
+              />
+              <p className="relative text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+                the problem
+              </p>
+              <p className="relative mt-5 font-display text-[clamp(1.7rem,3.3vw,2.7rem)] leading-[1.12]">{g.problem}</p>
+              <p className={clsx(capLabel, 'relative mt-10')}>what I did</p>
+              <ul className="relative mt-4 flex flex-wrap gap-2">
+                {g.did.map((d) => (
+                  <li key={d} className="rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-sm text-white/85">
+                    {d}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </FadeUp>
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+            {g.stats.map((s, i) => (
+              <FadeUp key={s.label} delay={0.1 + i * 0.08} className="h-full min-w-0">
+                <div className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-ink-3 p-6">
+                  <span className="font-display text-[clamp(2.4rem,4vw,3.2rem)] leading-none tabular-nums" style={{ color: study.tint }}>
+                    {statText(s)}
+                  </span>
+                  <span className="text-sm leading-snug text-white/70">{s.label}</span>
+                </div>
+              </FadeUp>
+            ))}
+          </div>
+          <FadeUp className="min-w-0 lg:col-span-3">
+            <div
+              className="flex flex-col gap-8 rounded-2xl p-7 md:flex-row md:items-center md:justify-between md:p-10"
+              style={{ background: `linear-gradient(120deg, ${study.tint}2b, ${study.tint}0a)`, boxShadow: `inset 0 0 0 1px ${study.tint}45` }}
+            >
+              <div className="max-w-3xl">
+                <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+                  what changed
+                </p>
+                <p className="mt-3 font-display text-2xl leading-snug md:text-3xl">{g.outcome}</p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-3">
+                <button type="button" onClick={() => onJump('screens')} className={clsx(pill, 'bg-white font-semibold text-black hover:bg-white/85')}>
+                  see the final designs
+                  <ArrowDown className="size-4" />
+                </button>
+                <button type="button" onClick={() => onJump(firstKey)} className={clsx(pill, 'border border-white/25 text-white hover:border-white/60')}>
+                  read the full story
+                </button>
+              </div>
+            </div>
+          </FadeUp>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** The acts the sections are grouped into. Facts come from the study's own data. */
+const CHAPTERS = [
+  {
+    key: 'brief',
+    title: 'the brief',
+    teaser: 'what was broken, and for whom.',
+    keys: ['overview', 'problem', 'goals'],
+    facts: (s) => [s.problem && { value: s.problem.journey.length, label: 'pain points' }, s.goals && { value: s.goals.items.length, label: 'goals' }],
+  },
+  {
+    key: 'research',
+    title: 'the research',
+    teaser: 'what we asked, who we heard and what it told us.',
+    keys: ['method', 'stakeholders', 'landscape', 'survey', 'insights', 'archetypes', 'canvas', 'audit'],
+    facts: (s) => s.method?.stats ?? [],
+  },
+  {
+    key: 'design',
+    title: 'the design',
+    teaser: 'how the findings became structure, flows and screens.',
+    keys: ['ia', 'userFlows', 'whyApp', 'flow', 'system', 'screens'],
+    facts: (s) => [
+      s.userFlows && { value: s.userFlows.items.length, label: 'user flows' },
+      s.flow && { value: s.flow.steps.length, label: 'steps in the flow' },
+      s.system?.components && { value: s.system.components.length, label: 'components' },
+      s.screens && { value: s.screens.items.length + (s.screens.supporting?.items.length ?? 0), label: 'screens shown' },
+    ],
+  },
+  {
+    key: 'proof',
+    title: 'putting it to the test',
+    teaser: 'the redesign against the live app, one task at a time.',
+    keys: ['compare', 'walkthrough'],
+    facts: (s) => {
+      const steps = walkthroughSteps(s)
+      return [
+        s.compare && { value: s.compare.items.length, label: 'before & after pairs' },
+        s.walkthrough && { value: s.walkthrough.tasks.length, label: 'tasks walked through' },
+        s.walkthrough && { value: `${countPass(steps, 'old')} → ${countPass(steps, 'new')}`, label: 'checks passed, old → new' },
+      ]
+    },
+  },
+  {
+    key: 'takeaway',
+    title: 'the takeaway',
+    teaser: 'what I learned, and what I’d do next.',
+    keys: ['reflection'],
+    facts: (s) => [s.reflection && { value: s.reflection.next.length, label: 'next steps' }],
+  },
+]
+const chapterOf = (key) => CHAPTERS.find((c) => c.keys.includes(key))
+
+/** A full-width pause between acts: chapter number, title, a few numbers and its sections. */
+function ChapterBreak({ chapter, n, total, items, study, onJump }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const x = useTransform(scrollYProgress, [0, 1], ['6%', '-6%'])
+  const facts = chapter.facts(study).filter(Boolean)
+  return (
+    <section
+      ref={ref}
+      className="relative overflow-hidden border-y border-white/10 px-5 py-24 md:px-8 md:py-32"
+      style={{ background: `radial-gradient(110% 90% at 90% 0%, ${study.tint}24, transparent 60%)` }}
+    >
+      <motion.span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-[0.2em] right-[-0.04em] select-none font-display text-[clamp(11rem,34vw,30rem)] leading-none text-transparent"
+        style={{ x, WebkitTextStroke: `1.5px ${study.tint}59` }}
+      >
+        {n}
+      </motion.span>
+      <div className="relative mx-auto max-w-6xl">
+        <Eyebrow>
+          chapter {n} <span className="text-white/35">/ {total}</span>
+        </Eyebrow>
+        <RevealWords text={chapter.title} stagger={0.06} className="mt-6 font-display text-[clamp(3rem,9vw,7.5rem)] leading-[0.95]" />
+        <FadeUp delay={0.15}>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75 md:text-xl">{study.chapters?.[chapter.key] ?? chapter.teaser}</p>
+        </FadeUp>
+        {facts.length > 0 && (
+          <FadeUp delay={0.2}>
+            <dl className="mt-12 flex flex-wrap gap-x-12 gap-y-6">
+              {facts.map((f) => (
+                <div key={f.label}>
+                  <dt className="sr-only">{f.label}</dt>
+                  <dd className="font-display text-5xl leading-none md:text-6xl" style={{ color: study.tint }}>
+                    {typeof f.value === 'number' ? <CountUp value={f.value} /> : f.value}
+                  </dd>
+                  <p className="mt-2 text-sm text-white/60">{f.label}</p>
+                </div>
+              ))}
+            </dl>
+          </FadeUp>
+        )}
+        <FadeUp delay={0.25}>
+          <ol className="mt-12 flex flex-wrap gap-2">
+            {items.map((it) => (
+              <li key={it.key}>
+                <button
+                  type="button"
+                  onClick={() => onJump(it.key)}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink/60 px-4 py-2 text-sm text-white/80 backdrop-blur transition-colors hover:border-white/45 hover:text-white"
+                >
+                  <span className="font-mono text-[11px] tabular-nums" style={{ color: study.tint }}>
+                    {it.n}
+                  </span>
+                  {it.label}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </FadeUp>
+      </div>
+    </section>
+  )
+}
+
 /* ============================== overview & problem ============================== */
 
 function Overview({ study, n }) {
@@ -435,7 +642,7 @@ function Donut({ chart, delay, tones = DONUT_TONES }) {
   let offset = 0
   return (
     <div ref={ref} className="flex h-full flex-col rounded-xl border border-white/10 bg-ink-3 p-6 md:p-7">
-      <h3 className="min-h-[3rem] font-display text-xl leading-tight md:text-2xl">{chart.title}</h3>
+      <h3 className="min-h-[3.5rem] font-display text-xl leading-tight">{chart.title}</h3>
       <div className="relative mx-auto my-6 w-[70%] max-w-[200px]">
         <svg viewBox="0 0 120 120" className="-rotate-90">
           <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="16" />
@@ -662,6 +869,43 @@ const cardCls = 'h-full min-w-0 rounded-xl border border-white/10 bg-ink-3 p-6 m
 const capLabel = 'text-[11px] uppercase tracking-[0.25em] text-white/50'
 const asDesigned = { textTransform: 'none' }
 
+/** Hides the long reference part of the specification behind one button. */
+function SpecDisclosure({ study, summary, children }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-4">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="group flex w-full items-center justify-between gap-6 rounded-xl border border-dashed border-white/20 px-6 py-5 text-left transition-colors hover:border-white/45 md:px-8"
+      >
+        <span>
+          <span className="block font-display text-xl md:text-2xl">{open ? 'hide the full specification' : 'see the full specification'}</span>
+          <span className="mt-1 block text-sm text-white/55">{summary}</span>
+        </span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full border border-white/20 transition-transform duration-500" style={{ color: study.tint, transform: open ? 'rotate(180deg)' : 'none' }}>
+          <ArrowDown className="size-4" />
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="spec"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.6, ease: EASE_OUT }}
+            className="overflow-hidden"
+          >
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 function System({ study, n }) {
   const s = study.system
   const groups = [...new Set(s.colors.map((c) => c.group))]
@@ -696,44 +940,6 @@ function System({ study, n }) {
           </FadeUp>
         ))}
       </div>
-
-      {/* type scale: every style, set in its real size, weight and line height */}
-      <FadeUp amount={0.05}>
-        <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-ink-3">
-          <div className="flex flex-col gap-1 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:px-8">
-            <p className={capLabel}>type scale</p>
-            <p className="font-mono text-[11px] text-white/50">{s.type.length} styles · size / line height in px</p>
-          </div>
-          <ul>
-            {s.type.map((t) => (
-              <li key={t.token} className="grid min-w-0 gap-2 border-t border-white/10 px-6 py-5 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-8 md:px-8">
-                <div className="min-w-0">
-                  <p className="text-sm text-white">{t.token}</p>
-                  <p className="mt-1 font-mono text-[11px] text-white/50">
-                    {t.size}
-                    {t.line ? ` / ${t.line}` : ''} · {WEIGHT_NAME[t.weight]}
-                    {t.tracking ? ` · +${t.tracking}` : ''}
-                  </p>
-                </div>
-                <p
-                  className="min-w-0 text-balance break-words text-white md:truncate"
-                  style={{
-                    fontFamily: t.family,
-                    fontWeight: t.weight,
-                    fontSize: specimenSize(t.size),
-                    lineHeight: t.line ? t.line / t.size : 1.25,
-                    letterSpacing: t.tracking,
-                    textTransform: t.upper ? 'uppercase' : 'none',
-                  }}
-                >
-                  {t.sample}
-                  {t.italicTail && <em className="italic"> {t.italicTail}</em>}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </FadeUp>
 
       {/* colour and contrast */}
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
@@ -788,6 +994,46 @@ function System({ study, n }) {
           </div>
         </FadeUp>
       </div>
+
+      {/* the full specification, one tap away so the page doesn't drown in tokens */}
+      <SpecDisclosure study={study} summary={`${s.type.length} type styles${s.spacing ? ', spacing' : ''}${s.radius ? ', radii' : ''}${s.components ? ` and ${s.components.length} components` : ''}`}>
+      {/* type scale: every style, set in its real size, weight and line height */}
+      <FadeUp amount={0.05}>
+        <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-ink-3">
+          <div className="flex flex-col gap-1 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:px-8">
+            <p className={capLabel}>type scale</p>
+            <p className="font-mono text-[11px] text-white/50">{s.type.length} styles · size / line height in px</p>
+          </div>
+          <ul>
+            {s.type.map((t) => (
+              <li key={t.token} className="grid min-w-0 gap-2 border-t border-white/10 px-6 py-5 md:grid-cols-[220px_minmax(0,1fr)] md:items-center md:gap-8 md:px-8">
+                <div className="min-w-0">
+                  <p className="text-sm text-white">{t.token}</p>
+                  <p className="mt-1 font-mono text-[11px] text-white/50">
+                    {t.size}
+                    {t.line ? ` / ${t.line}` : ''} · {WEIGHT_NAME[t.weight]}
+                    {t.tracking ? ` · +${t.tracking}` : ''}
+                  </p>
+                </div>
+                <p
+                  className="min-w-0 text-balance break-words text-white md:truncate"
+                  style={{
+                    fontFamily: t.family,
+                    fontWeight: t.weight,
+                    fontSize: specimenSize(t.size),
+                    lineHeight: t.line ? t.line / t.size : 1.25,
+                    letterSpacing: t.tracking,
+                    textTransform: t.upper ? 'uppercase' : 'none',
+                  }}
+                >
+                  {t.sample}
+                  {t.italicTail && <em className="italic"> {t.italicTail}</em>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </FadeUp>
 
       {/* tokens and components */}
       {(s.spacing || s.radius || s.targets || s.components) && (
@@ -864,6 +1110,8 @@ function System({ study, n }) {
           )}
         </div>
       )}
+
+      </SpecDisclosure>
 
       {/* principles and where all of this was read from */}
       <div className="mt-10 flex flex-col gap-6 border-t border-white/10 pt-8 md:flex-row md:items-start md:justify-between">
@@ -1812,8 +2060,9 @@ function CaseIndex({ items, tint }) {
     setOpen(false)
     scrollToTarget(document.getElementById(items[i].id), HEADER_OFFSET)
   }
-  const num = (i) => String(i + 1).padStart(2, '0')
+  const num = (i) => items[i]?.n ?? '··'
   const cur = items[active] ?? items[0]
+  const opensChapter = (i) => items[i].chapter && items[i].chapter !== items[i - 1]?.chapter
 
   return (
     <>
@@ -1829,6 +2078,7 @@ function CaseIndex({ items, tint }) {
         <ol className="space-y-0.5">
           {items.map((it, i) => (
             <li key={it.id}>
+              {opensChapter(i) && <p className="mb-1 mt-4 pl-[24px] text-[10px] uppercase tracking-[0.25em] text-white/30">{it.chapter}</p>}
               <button
                 type="button"
                 onClick={() => go(i)}
@@ -1870,10 +2120,11 @@ function CaseIndex({ items, tint }) {
                 exit={{ opacity: 0, y: 12, scale: 0.98 }}
                 transition={{ duration: 0.3, ease: EASE_OUT }}
               >
-                <p className="px-3 pb-2 pt-2 font-mono text-[11px] text-white/45">contents · {items.length} sections</p>
+                <p className="px-3 pb-2 pt-2 font-mono text-[11px] text-white/45">contents · {items.filter((it) => it.chapter).length} sections</p>
                 <ol>
                   {items.map((it, i) => (
                     <li key={it.id}>
+                      {opensChapter(i) && <p className="px-3 pb-1 pt-3 text-[10px] uppercase tracking-[0.25em] text-white/35">{it.chapter}</p>}
                       <button
                         type="button"
                         onClick={() => go(i)}
@@ -1905,7 +2156,7 @@ function CaseIndex({ items, tint }) {
             <span className="font-mono text-[11px] text-white/50">contents</span>
             <span className="h-3 w-px bg-white/20" />
             <span className="font-mono text-[11px] tabular-nums" style={{ color: tint }}>
-              {num(Math.max(active, 0))}
+              {cur.n ?? '··'}
             </span>
             <span className="min-w-0 flex-1 truncate text-sm text-white">{cur.label}</span>
             <ChevronUp className={clsx('size-4 shrink-0 text-white/60 transition-transform duration-300', open ? '' : 'rotate-180')} />
@@ -1948,12 +2199,22 @@ export default function CaseStudy({ study, index, total }) {
     }
   }, [study])
 
-  const sections = SECTIONS.filter(([key]) => study[key])
+  // sections grouped by chapter, keeping their order inside each chapter
+  const sections = SECTIONS.filter(([key]) => study[key]).sort(
+    ([a], [b]) => CHAPTERS.indexOf(chapterOf(a)) - CHAPTERS.indexOf(chapterOf(b)),
+  )
+  const labelOf = (key) => (typeof INDEX_LABEL[key] === 'function' ? INDEX_LABEL[key](study) : INDEX_LABEL[key])
+  const chapters = CHAPTERS.filter((c) => sections.some(([key]) => chapterOf(key) === c))
+  const num = (i) => String(i + 1).padStart(2, '0')
   const indexItems = useMemo(
-    () => sections.map(([key]) => ({ id: `cs-${key}`, label: typeof INDEX_LABEL[key] === 'function' ? INDEX_LABEL[key](study) : INDEX_LABEL[key] })),
+    () => [
+      ...(study.glance ? [{ id: 'cs-glance', label: 'at a glance' }] : []),
+      ...sections.map(([key], i) => ({ id: `cs-${key}`, n: num(i), label: labelOf(key), chapter: chapterOf(key).title })),
+    ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [study],
   )
+  const jump = (key) => scrollToTarget(document.getElementById(`cs-${key}`), HEADER_OFFSET)
   const t = study.theme
   const themeVars = t
     ? { '--color-ink': t.ink, '--color-ink-2': t.ink2, '--color-ink-3': t.ink3, '--color-lamp': study.tint, '--pattern': patternFor(study.slug, t.line) }
@@ -1961,11 +2222,32 @@ export default function CaseStudy({ study, index, total }) {
   return (
     <div className="study-theme bg-ink" style={themeVars}>
       <CaseHero study={study} index={index} total={total} />
-      {sections.map(([key, Comp], i) => (
-        <div key={key} id={`cs-${key}`}>
-          <Comp study={study} n={String(i + 1).padStart(2, '0')} />
+      {study.glance && (
+        <div id="cs-glance">
+          <Glance study={study} onJump={jump} firstKey={sections[0][0]} />
         </div>
-      ))}
+      )}
+      {sections.map(([key, Comp], i) => {
+        const ch = chapterOf(key)
+        const opens = i === 0 || chapterOf(sections[i - 1][0]) !== ch
+        return (
+          <div key={key}>
+            {opens && (
+              <ChapterBreak
+                chapter={ch}
+                n={num(chapters.indexOf(ch))}
+                total={num(chapters.length - 1)}
+                study={study}
+                onJump={jump}
+                items={sections.map(([k], j) => ({ key: k, n: num(j), label: labelOf(k) })).filter((it) => chapterOf(it.key) === ch)}
+              />
+            )}
+            <div id={`cs-${key}`}>
+              <Comp study={study} n={num(i)} />
+            </div>
+          </div>
+        )
+      })}
       <Outro study={study} />
       <CaseIndex items={indexItems} tint={study.tint} />
     </div>

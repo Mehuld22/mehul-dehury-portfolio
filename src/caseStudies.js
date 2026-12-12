@@ -26,6 +26,18 @@ export const woodpickers = {
     figma: 'https://www.figma.com/design/yL7m0RCJEz8L1aLTxqzJO0/Woodpicker-s-Design-File?node-id=0-1&t=lHcPXG5EOyznj7rV-1',
   },
 
+  // the one-screen version, for readers who skim first
+  glance: {
+    problem: 'buying wood is slow, opaque and full of middlemen: no published rates, and no updates after you pay.',
+    did: ['survey of 30 stakeholders', '6 user groups', '3 archetypes', 'a six-step purchase flow', 'a token-based design system', '32 screens'],
+    stats: [
+      { value: '85%', label: 'would rather buy wood through an app' },
+      { value: '88%', label: 'rate security as very important' },
+      { value: '76%', label: 'say order tracking is very important' },
+    ],
+    outcome: 'an app that goes from choosing a species to tracking the delivery in six steps, with the price shown before you pay.',
+  },
+
   overview: {
     heading: 'buying wood shouldn’t need a middleman',
     body: [
@@ -89,12 +101,12 @@ export const woodpickers = {
 
   survey: {
     heading: 'what the survey said',
-    sub: 'six questions, charted as in the original study.',
+    sub: 'six questions, charted as in the original study — each titled with what it asked.',
     note: 'source: woodpicker’s user survey of 30 stakeholders (original case study, 2023). the deciding-factor chart shows each factor’s share of all answers; asked per person, 78% picked convenience, 60% variety and 45% pricing.',
     charts: [
-      { title: 'purchase preference', data: [{ label: 'mobile app', value: 85 }, { label: 'traditional method', value: 15 }] },
+      { title: 'would you buy wood through an app?', data: [{ label: 'mobile app', value: 85 }, { label: 'traditional method', value: 15 }] },
       {
-        title: 'deciding factor when buying wood',
+        title: 'what decides where you buy wood?',
         data: [
           { label: 'convenience', value: 33.5 },
           { label: 'variety of options', value: 25.8 },
@@ -102,10 +114,10 @@ export const woodpickers = {
           { label: 'competitive pricing', value: 19.3 },
         ],
       },
-      { title: 'security', data: [{ label: 'very important', value: 88 }, { label: 'somewhat', value: 10 }, { label: 'not important', value: 2 }] },
-      { title: 'consistent visual style', data: [{ label: 'yes', value: 85 }, { label: 'no', value: 15 }] },
-      { title: 'order management', data: [{ label: 'very important', value: 76 }, { label: 'somewhat', value: 18 }, { label: 'not important', value: 6 }] },
-      { title: 'direct communication', data: [{ label: 'very important', value: 70 }, { label: 'somewhat', value: 25 }, { label: 'not important', value: 5 }] },
+      { title: 'how important is security when you pay?', data: [{ label: 'very important', value: 88 }, { label: 'somewhat', value: 10 }, { label: 'not important', value: 2 }] },
+      { title: 'does a consistent look build your confidence in the app?', data: [{ label: 'yes', value: 85 }, { label: 'no', value: 15 }] },
+      { title: 'how important is tracking your order?', data: [{ label: 'very important', value: 76 }, { label: 'somewhat', value: 18 }, { label: 'not important', value: 6 }] },
+      { title: 'how important is reaching the seller directly?', data: [{ label: 'very important', value: 70 }, { label: 'somewhat', value: 25 }, { label: 'not important', value: 5 }] },
     ],
   },
 
@@ -151,7 +163,7 @@ export const woodpickers = {
       },
       {
         stat: '85%',
-        finding: 'prefer a consistent visual style',
+        finding: 'say a consistent look builds their confidence in the app',
         meaning: 'consistency reads as reliability.',
         decision: 'one palette, one type system, one component library.',
       },
@@ -340,6 +352,17 @@ export const premiumUllu = {
   ],
   links: {
     figma: 'https://www.figma.com/design/Pd9zv6wajGXdsIoDtqV8Oo/Premium-Ullu?node-id=0-1&t=Wl1giNBSHBxrlBzi-1',
+  },
+
+  glance: {
+    problem: 'hemp is confused with marijuana, the law is unclear and dosing is guesswork, so buying it feels like a leap of faith.',
+    did: ['surveys & interviews', 'legal desk research', '4 customer segments', 'a business model canvas', 'brand & website', '13 screens'],
+    stats: [
+      { value: '58%', label: 'of daily symptom sufferers in the segment research report anxiety' },
+      { value: '1985', label: 'the law that still shapes what can be sold' },
+      { value: '6', label: 'trust signals on every page, from the age gate to lab reports' },
+    ],
+    outcome: 'a store that explains the science, the dose and the law before the cart, with thc levels and a lab report on every product.',
   },
 
   overview: {
@@ -706,6 +729,17 @@ export const nyaySetu = {
   ],
   links: {},
 
+  glance: {
+    problem: 'families of undertrials follow cases written for lawyers: 128 courtrooms, unexplained status codes and wasted trips to tihar.',
+    did: ['5 family interviews', '3 legal aid lawyers', 'court & prison visits', 'a heuristic review of ecourts', 'a redesign in six languages', 'a cognitive walkthrough'],
+    stats: [
+      { value: '0/5', label: 'families could explain “senp” on their case status' },
+      { value: '5/5', label: 'made two or more wasted trips to tihar' },
+      { walkthrough: true, label: 'walkthrough checks passed: live app → redesign' },
+    ],
+    outcome: 'an ecourts redesign that asks your language first, decodes every status and puts the next date and room before anything else.',
+  },
+
   overview: {
     heading: 'who is the court actually for?',
     highlight: ['court', 'for?'],
@@ -970,7 +1004,7 @@ export const nyaySetu = {
     heading: 'before & after',
     sub: 'the second pass, redrawn around savitri, against the live app.',
     items: [
-      { title: 'language: asked first, in her script', before: 'ecourts-home-before.jpg', after: ['ecourts-v2-language.jpg'], was: ['english only, everywhere', 'nothing for hindi or urdu readers'], now: ['six languages, each in its own script', 'a listen button', 'switchable from every screen'] },
+      { title: 'language: asked first, in her script', before: 'ecourts-home-before.jpg', after: ['ecourts-v2-language.jpg'], was: ['several languages on offer, but nothing on the home screen points to them', 'the way in is labelled in english — the one language she can’t read'], now: ['six languages, each in its own script', 'a listen button', 'switchable from every screen'] },
       { title: 'home: one clear starting point', before: 'ecourts-home-before.jpg', after: ['ecourts-v2-home.jpg'], was: ['everything on one flat page', 'a stray “b2” and two disclaimers', 'court type hidden in the title'], now: ['find your case first, explained in one line', '“no number?” → search by name or fir', 'today’s list, one tap away', 'free legal aid and plain guides'] },
       { title: 'find & read your case', before: 'ecourts-find-before.jpg', after: ['ecourts-v2-find.jpg', 'ecourts-v2-case.jpg'], was: ['nine search types in one grid', 'legal terms with no explanation', 'raw status codes like senp'], now: ['a drawing shows where the cnr is', 'a live length check and audio captcha', 'next hearing first: date and room', 'status codes in plain words, in hindi too'] },
       { title: 'cause list: choose once, then just look', before: 'ecourts-cause-before.jpg', after: ['ecourts-v2-court.jpg', 'ecourts-v2-today.jpg'], was: ['four required fields', 'buttons that look disabled', 'court chosen again every visit'], now: ['court picked once, remembered', 'a today tab — no form', '“your case is listed today”, with number and room', 'your case highlighted in the list'] },
@@ -997,7 +1031,7 @@ export const nyaySetu = {
         steps: [
           {
             action: 'switch the app to hindi',
-            old: { marks: ['pass', 'fail', 'fail', 'fail'], note: 'the app is english-only, so there is nothing to find.' },
+            old: { marks: ['pass', 'fail', 'fail', 'pass'], note: 'the app has a hindi option, but nothing on the home screen shows it, and the way in is labelled in english.' },
             new: { marks: ['pass', 'pass', 'pass', 'pass'], note: 'asked first, in her script, with a listen button.' },
           },
           {
