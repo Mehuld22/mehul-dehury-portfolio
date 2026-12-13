@@ -1,7 +1,39 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { AnimatePresence, animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
-import { ArrowDown, ArrowLeft, ArrowUpRight, ChevronUp } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  BookOpen,
+  ChartPie,
+  ChevronUp,
+  CircleCheck,
+  Compass,
+  Eye,
+  Flag,
+  FlaskConical,
+  Footprints,
+  Lightbulb,
+  ListChecks,
+  MessageSquareQuote,
+  Monitor,
+  Network,
+  Palette,
+  PenTool,
+  Route,
+  Search,
+  Smartphone,
+  Sparkles,
+  Target,
+  TriangleAlert,
+  UserRound,
+  Users,
+  LayoutGrid,
+  Workflow,
+  Wrench,
+} from 'lucide-react'
 import clsx from 'clsx'
 import {
   EASE_IN_OUT,
@@ -22,6 +54,32 @@ import {
 
 /* ============================== shared bits ============================== */
 
+/** One icon per section label, so each section can be told apart at a glance. */
+const LABEL_ICON = {
+  overview: Eye,
+  'the problem': TriangleAlert,
+  goals: Target,
+  research: Search,
+  stakeholders: Users,
+  'secondary research': BookOpen,
+  'survey results': ChartPie,
+  insights: Lightbulb,
+  archetypes: UserRound,
+  'business model': LayoutGrid,
+  'information architecture': Network,
+  'user flows': Workflow,
+  'heuristic review': ListChecks,
+  'the platform': Smartphone,
+  'the brand': Sparkles,
+  'the flow': Route,
+  'design system': Palette,
+  'final designs': Monitor,
+  'before & after': ArrowLeftRight,
+  'cognitive walkthrough': Footprints,
+  reflection: MessageSquareQuote,
+}
+const iconFor = (label) => LABEL_ICON[label] ?? Compass
+
 function Section({ id, index, label, heading, sub, children, className }) {
   return (
     <section id={id} className={clsx('px-5 py-24 md:px-8 md:py-36', className)}>
@@ -29,7 +87,7 @@ function Section({ id, index, label, heading, sub, children, className }) {
         {(label || heading) && (
           <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div className="max-w-3xl">
-              {label && <Eyebrow index={index}>{label}</Eyebrow>}
+              {label && <Eyebrow index={index} icon={iconFor(label)}>{label}</Eyebrow>}
               {heading && (
                 <RevealWords text={heading} stagger={0.05} className="mt-6 font-display text-[clamp(2.4rem,5.4vw,4.8rem)] leading-[1]" />
               )}
@@ -298,7 +356,7 @@ function Glance({ study, onJump, firstKey }) {
     <section className="relative px-5 pb-24 md:px-8 md:pb-36">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Eyebrow>at a glance</Eyebrow>
+          <Eyebrow icon={Compass}>at a glance</Eyebrow>
           <p className="font-mono text-[11px] text-white/50">one-minute skim · about {readMinutes(study)} min for the full story</p>
         </div>
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
@@ -310,10 +368,11 @@ function Glance({ study, onJump, firstKey }) {
                 style={{ background: `${study.tint}2e` }}
               />
               <p className="relative text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+                <TriangleAlert aria-hidden className="mr-2 inline-block size-3.5 -translate-y-px align-middle" strokeWidth={1.75} />
                 the problem
               </p>
               <p className="relative mt-5 font-display text-[clamp(1.7rem,3.3vw,2.7rem)] leading-[1.12]">{g.problem}</p>
-              <p className={clsx(capLabel, 'relative mt-10')}>what I did</p>
+              <p className={clsx(capLabel, 'relative mt-10')}><Wrench aria-hidden className="mr-2 inline-block size-3.5 -translate-y-px align-middle" strokeWidth={1.75} />what I did</p>
               <ul className="relative mt-4 flex flex-wrap gap-2">
                 {g.did.map((d) => (
                   <li key={d} className="rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-sm text-white/85">
@@ -342,6 +401,7 @@ function Glance({ study, onJump, firstKey }) {
             >
               <div className="max-w-3xl">
                 <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+                  <Sparkles aria-hidden className="mr-2 inline-block size-3.5 -translate-y-px align-middle" strokeWidth={1.75} />
                   what changed
                 </p>
                 <p className="mt-3 font-display text-2xl leading-snug md:text-3xl">{g.outcome}</p>
@@ -367,6 +427,7 @@ function Glance({ study, onJump, firstKey }) {
 const CHAPTERS = [
   {
     key: 'brief',
+    icon: Flag,
     title: 'the brief',
     teaser: 'what was broken, and for whom.',
     keys: ['overview', 'problem', 'goals'],
@@ -374,6 +435,7 @@ const CHAPTERS = [
   },
   {
     key: 'research',
+    icon: Search,
     title: 'the research',
     teaser: 'what we asked, who we heard and what it told us.',
     keys: ['method', 'stakeholders', 'landscape', 'survey', 'insights', 'archetypes', 'canvas', 'audit'],
@@ -381,6 +443,7 @@ const CHAPTERS = [
   },
   {
     key: 'design',
+    icon: PenTool,
     title: 'the design',
     teaser: 'how the findings became structure, flows and screens.',
     keys: ['ia', 'userFlows', 'whyApp', 'flow', 'system', 'screens'],
@@ -393,6 +456,7 @@ const CHAPTERS = [
   },
   {
     key: 'proof',
+    icon: FlaskConical,
     title: 'putting it to the test',
     teaser: 'the redesign against the live app, one task at a time.',
     keys: ['compare', 'walkthrough'],
@@ -407,6 +471,7 @@ const CHAPTERS = [
   },
   {
     key: 'takeaway',
+    icon: MessageSquareQuote,
     title: 'the takeaway',
     teaser: 'what I learned, and what I’d do next.',
     keys: ['reflection'],
@@ -435,7 +500,7 @@ function ChapterBreak({ chapter, n, total, items, study, onJump }) {
         {n}
       </motion.span>
       <div className="relative mx-auto max-w-6xl">
-        <Eyebrow>
+        <Eyebrow icon={chapter.icon}>
           chapter {n} <span className="text-white/35">/ {total}</span>
         </Eyebrow>
         <RevealWords text={chapter.title} stagger={0.06} className="mt-6 font-display text-[clamp(3rem,9vw,7.5rem)] leading-[0.95]" />
@@ -530,7 +595,7 @@ function Problem({ study, n }) {
               <span className="font-display text-4xl tabular-nums text-white/25 transition-colors duration-500 group-hover:text-white/60">
                 {String(i + 1).padStart(2, '0')}
               </span>
-              <span className="text-[11px] uppercase tracking-[0.25em] text-white/45">pain point</span>
+              <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.25em] text-white/45"><TriangleAlert aria-hidden className="size-3.5" strokeWidth={1.75} />pain point</span>
             </div>
             <h3 className="mt-8 font-display text-2xl md:text-3xl">{j.step}</h3>
             <p className="mt-3 leading-relaxed text-white/70">{j.pain}</p>
@@ -551,6 +616,7 @@ function Goals({ study, n }) {
             <FadeUp delay={(i % 3) * 0.1} className="h-full">
               <TiltCard className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
                 <span className="text-xs uppercase tracking-[0.3em]" style={{ color: study.tint }}>
+                  <Target aria-hidden className="mr-2 inline-block size-3.5 -translate-y-px align-middle" strokeWidth={1.75} />
                   goal {String(i + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-6 font-display text-2xl md:text-3xl">{item.title}</h3>
@@ -708,10 +774,17 @@ function Insights({ study, n }) {
   return (
     <Section index={n} label="insights" heading={s.heading} sub={s.sub}>
       <div className="mt-14 hidden grid-cols-[150px_1fr_1fr_1fr] gap-8 border-b border-white/10 pb-4 text-[11px] uppercase tracking-[0.25em] text-white/50 md:grid">
-        <span>signal</span>
-        <span>finding</span>
-        <span>what it means</span>
-        <span>design decision</span>
+        {[
+          [ChartPie, 'signal'],
+          [Search, 'finding'],
+          [Lightbulb, 'what it means'],
+          [PenTool, 'design decision'],
+        ].map(([I, t]) => (
+          <span key={t} className="flex items-center gap-2">
+            <I aria-hidden className="size-3.5" strokeWidth={1.75} />
+            {t}
+          </span>
+        ))}
       </div>
       <ul className="mt-6 md:mt-0">
         {s.rows.map((r, i) => (
@@ -758,12 +831,13 @@ function Archetypes({ study, n }) {
               <p className="mt-1 text-xs uppercase tracking-[0.2em] text-white/50">{p.from}</p>
               <dl className="mt-8 space-y-5 text-sm leading-relaxed">
                 {[
-                  ['goal', p.goal],
-                  ['friction', p.friction],
-                  [a.answerLabel ?? 'how the app answers', p.answer],
-                ].map(([k, v]) => (
+                  ['goal', p.goal, Target],
+                  ['friction', p.friction, TriangleAlert],
+                  [a.answerLabel ?? 'how the app answers', p.answer, CircleCheck],
+                ].map(([k, v, I]) => (
                   <div key={k}>
-                    <dt className="text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+                    <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+                      <I aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
                       {k}
                     </dt>
                     <dd className="mt-1 text-white/80">{v}</dd>
@@ -784,7 +858,7 @@ function WhyApp({ study, n }) {
     <section className="overflow-hidden py-24 md:py-36">
       <div className="px-5 md:px-8">
         <div className="mx-auto max-w-6xl">
-          <Eyebrow index={n}>{w.label ?? 'the platform'}</Eyebrow>
+          <Eyebrow index={n} icon={iconFor(w.label ?? 'the platform')}>{w.label ?? 'the platform'}</Eyebrow>
         </div>
       </div>
       <div className="px-5 md:px-8">
@@ -811,7 +885,7 @@ function Flow({ study, n }) {
     <section className="bg-ink-2 px-5 py-24 md:px-8 md:py-36">
       <div className="mx-auto grid max-w-6xl gap-14 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
         <div className="md:sticky md:top-32 md:self-start">
-          <Eyebrow index={n}>the flow</Eyebrow>
+          <Eyebrow index={n} icon={Route}>the flow</Eyebrow>
           <RevealWords text={f.heading} className="mt-6 font-display text-[clamp(2.4rem,5.4vw,4.8rem)] leading-[1]" />
           <FadeUp delay={0.2}>
             <p className="mt-6 max-w-sm text-white/75">{f.sub}</p>
@@ -1924,6 +1998,7 @@ function Reflection({ study, n }) {
             <FadeUp key={n.title} delay={(i % 2) * 0.1} className="h-full">
               <li className="h-full rounded-xl border border-white/10 bg-ink-3 p-6">
                 <span className="text-xs uppercase tracking-[0.3em]" style={{ color: study.tint }}>
+                  <CircleCheck aria-hidden className="mr-2 inline-block size-3.5 -translate-y-px align-middle" strokeWidth={1.75} />
                   next {String(i + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-4 font-display text-xl">{n.title}</h3>

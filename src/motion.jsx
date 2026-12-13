@@ -647,7 +647,7 @@ export function TiltCard({ children, className, max = 7 }) {
 }
 
 /** "01 —— label" section eyebrow: line draws in, label slides in. */
-export function Eyebrow({ children, className, index, paper }) {
+export function Eyebrow({ children, className, index, paper, icon: Icon }) {
   return (
     <motion.p
       className={clsx('flex items-center gap-3 font-mono text-xs', paper ? 'text-ink/60' : 'text-white/60', className)}
@@ -668,7 +668,7 @@ export function Eyebrow({ children, className, index, paper }) {
         variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0 } }}
         transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.15 }}
       >
-        {'// '}
+        {Icon ? <Icon aria-hidden className={clsx('mr-1.5 inline-block size-3.5 -translate-y-px align-middle', paper ? 'text-ember' : 'text-lamp')} strokeWidth={1.75} /> : '// '}
         {children}
       </motion.span>
     </motion.p>

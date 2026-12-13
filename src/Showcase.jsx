@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useInView, useScroll, useTransform } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Hash, Maximize2, Palette, Workflow, X } from 'lucide-react'
 import clsx from 'clsx'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { EASE_OUT, Eyebrow, FadeUp, FlipLetters, RevealWords, RollText, VelocityMarquee, img, setScrollLocked, useReady } from './motion.jsx'
@@ -138,7 +138,7 @@ function Numbers({ sc, all, onOpen }) {
   return (
     <section className="overflow-hidden border-y border-white/10 py-20 md:py-28" style={{ background: `radial-gradient(90% 80% at 10% 0%, ${sc.tint}1f, transparent 60%)` }}>
       <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <Eyebrow>in numbers</Eyebrow>
+        <Eyebrow icon={Hash}>in numbers</Eyebrow>
         <dl className="mt-10 flex flex-wrap gap-x-14 gap-y-8 md:gap-x-20">
           {sc.stats.map((s) => (
             <div key={s.label}>
@@ -263,7 +263,7 @@ function Flows({ sc, n, onOpen }) {
   return (
     <section id="sc-flows" className="px-5 pb-12 pt-24 md:px-8 md:pt-36" style={{ backgroundImage: 'none' }}>
       <div className="mx-auto max-w-6xl">
-        <Eyebrow index={n}>the flows</Eyebrow>
+        <Eyebrow index={n} icon={Workflow}>the flows</Eyebrow>
         <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <RevealWords text={`${sc.flows.length} flows, screen by screen`} className="max-w-2xl font-display text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.02]" />
           <p className="max-w-sm text-white/65">pick a step to change the screen, scroll inside a window to see the whole page, or open it full size.</p>
@@ -304,7 +304,7 @@ function System({ sc, n }) {
   return (
     <section className="border-t border-white/10 px-5 py-24 md:px-8 md:py-36">
       <div className="mx-auto max-w-6xl">
-        <Eyebrow index={n}>design system</Eyebrow>
+        <Eyebrow index={n} icon={Palette}>design system</Eyebrow>
         <RevealWords text="one system under every screen" className="mt-8 max-w-3xl font-display text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.02]" />
         <div className="mt-12 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
           <FadeUp className="min-w-0">
