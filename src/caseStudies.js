@@ -38,6 +38,13 @@ export const woodpickers = {
     outcome: 'an app that goes from choosing a species to tracking the delivery in six steps, with the price shown before you pay.',
   },
 
+  process: [
+    { stage: 'discover', icon: 'search', did: 'surveyed 30 stakeholders across six user groups, from diy homeowners to architects.', keys: ['method', 'stakeholders', 'survey'] },
+    { stage: 'define', icon: 'target', did: 'turned seven findings into design decisions and three archetypes.', keys: ['insights', 'archetypes'] },
+    { stage: 'ideate', icon: 'lightbulb', did: 'made the case for an app and mapped a six-step purchase flow.', keys: ['whyApp', 'flow'] },
+    { stage: 'design', icon: 'pen', did: 'built a token-based design system and 32 screens.', keys: ['system', 'screens'] },
+    { stage: 'reflect', icon: 'quote', did: 'looked back at what worked and what comes next.', keys: ['reflection'] },
+  ],
   overview: {
     heading: 'buying wood shouldn’t need a middleman',
     body: [
@@ -365,6 +372,13 @@ export const premiumUllu = {
     outcome: 'a store that explains the science, the dose and the law before the cart, with thc levels and a lab report on every product.',
   },
 
+  process: [
+    { stage: 'discover', icon: 'search', did: 'ran surveys and interviews, and read what the law actually allows.', keys: ['method', 'stakeholders', 'landscape'] },
+    { stage: 'define', icon: 'target', did: 'named four customer segments and three archetypes, and mapped the business model.', keys: ['insights', 'archetypes', 'canvas'] },
+    { stage: 'ideate', icon: 'lightbulb', did: 'planned six pages with one trust layer and four journeys, from first visit to refill.', keys: ['ia', 'userFlows', 'whyApp'] },
+    { stage: 'design', icon: 'pen', did: 'designed a learn-first buying flow, the brand and 13 screens.', keys: ['flow', 'system', 'screens'] },
+    { stage: 'reflect', icon: 'quote', did: 'looked back at what worked and what comes next.', keys: ['reflection'] },
+  ],
   overview: {
     heading: 'the plant india misunderstood',
     highlight: ['misunderstood'],
@@ -740,6 +754,14 @@ export const nyaySetu = {
     outcome: 'an ecourts redesign that asks your language first, decodes every status and puts the next date and room before anything else.',
   },
 
+  process: [
+    { stage: 'discover', icon: 'search', did: 'interviewed five families and three legal aid lawyers, and visited courts and a prison.', keys: ['method', 'stakeholders', 'landscape'] },
+    { stage: 'define', icon: 'target', did: 'drew five insights from the fieldwork and two archetypes.', keys: ['insights', 'archetypes'] },
+    { stage: 'ideate', icon: 'lightbulb', did: 'reviewed the ecourts app against the heuristics, then planned five sections and five key moments.', keys: ['audit', 'ia', 'userFlows'] },
+    { stage: 'design', icon: 'pen', did: 'redesigned the app in six languages, and set it side by side with the original.', keys: ['whyApp', 'system', 'compare'] },
+    { stage: 'test', icon: 'flask', did: 'walked three tasks through as savitri, old app against new.', keys: ['walkthrough'] },
+    { stage: 'reflect', icon: 'quote', did: 'looked back at what worked and what comes next.', keys: ['reflection'] },
+  ],
   overview: {
     heading: 'who is the court actually for?',
     highlight: ['court', 'for?'],

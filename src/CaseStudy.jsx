@@ -423,6 +423,68 @@ function Glance({ study, onJump, firstKey }) {
   )
 }
 
+const PROCESS_ICON = { search: Search, target: Target, lightbulb: Lightbulb, pen: PenTool, flask: FlaskConical, quote: MessageSquareQuote }
+
+/** The design process as one row of stages: icon, what I did there, and the sections that tell it. */
+function Process({ study, onJump, labelOf }) {
+  const stages = study.process
+  const cols = { 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' }[stages.length] ?? 'lg:grid-cols-5'
+  return (
+    <section className="relative px-5 pb-24 md:px-8 md:pb-36">
+      <div className="mx-auto max-w-6xl">
+        <Eyebrow icon={Workflow}>design process</Eyebrow>
+        <h2 className="mt-5 max-w-3xl font-display text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.08]">
+          {stages.map((s) => s.stage).join(' → ')}
+        </h2>
+        <ol className={clsx('relative mt-12 grid gap-4 sm:grid-cols-2', cols)}>
+          {/* the thread that joins the stages on wide screens */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute left-8 right-8 top-[2.15rem] hidden h-px lg:block"
+            style={{ background: `linear-gradient(90deg, ${study.tint}, ${study.tint}33)` }}
+          />
+          {stages.map((s, i) => {
+            const Icon = PROCESS_ICON[s.icon] ?? Compass
+            const keys = s.keys.filter((k) => study[k])
+            return (
+              <FadeUp key={s.stage} delay={i * 0.07} className="h-full min-w-0">
+                <li className="relative flex h-full flex-col rounded-2xl border border-white/10 bg-ink-3 p-5">
+                  <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-5">
+                    <span
+                      className="relative grid size-11 shrink-0 place-items-center rounded-full"
+                      style={{ background: `color-mix(in srgb, ${study.tint} 18%, var(--color-ink-3))`, boxShadow: `inset 0 0 0 1px ${study.tint}66` }}
+                    >
+                      <Icon aria-hidden className="size-5" style={{ color: study.tint }} strokeWidth={1.75} />
+                    </span>
+                    <h3 className="font-display text-2xl">{s.stage}</h3>
+                    <span className="ml-auto font-mono text-[11px] text-white/40 lg:absolute lg:right-5 lg:top-5">{String(i + 1).padStart(2, '0')}</span>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-white/70">{s.did}</p>
+                  {keys.length > 0 && (
+                    <ul className="mt-auto flex flex-wrap gap-1.5 pt-5">
+                      {keys.map((k) => (
+                        <li key={k}>
+                          <button
+                            type="button"
+                            onClick={() => onJump(k)}
+                            className="whitespace-nowrap rounded-full border border-white/12 px-2.5 py-1 text-[11px] text-white/60 transition-colors duration-300 hover:border-white/40 hover:text-white"
+                          >
+                            {labelOf(k)}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              </FadeUp>
+            )
+          })}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
 /** The acts the sections are grouped into. Facts come from the study's own data. */
 const CHAPTERS = [
   {
@@ -2284,6 +2346,7 @@ export default function CaseStudy({ study, index, total }) {
   const indexItems = useMemo(
     () => [
       ...(study.glance ? [{ id: 'cs-glance', label: 'at a glance' }] : []),
+      ...(study.process ? [{ id: 'cs-process', label: 'design process' }] : []),
       ...sections.map(([key], i) => ({ id: `cs-${key}`, n: num(i), label: labelOf(key), chapter: chapterOf(key).title })),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2300,6 +2363,11 @@ export default function CaseStudy({ study, index, total }) {
       {study.glance && (
         <div id="cs-glance">
           <Glance study={study} onJump={jump} firstKey={sections[0][0]} />
+        </div>
+      )}
+      {study.process && (
+        <div id="cs-process">
+          <Process study={study} onJump={jump} labelOf={labelOf} />
         </div>
       )}
       {sections.map(([key, Comp], i) => {
