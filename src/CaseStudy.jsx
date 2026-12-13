@@ -433,14 +433,19 @@ function Process({ study, onJump, labelOf }) {
     <section className="relative px-5 pb-24 md:px-8 md:pb-36">
       <div className="mx-auto max-w-6xl">
         <Eyebrow icon={Workflow}>design process</Eyebrow>
-        <h2 className="mt-5 max-w-3xl font-display text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.08]">
-          {stages.map((s) => s.stage).join(' → ')}
+        <h2 className="mt-5 max-w-4xl font-display text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.08]">
+          {stages.map((s, i) => (
+            <span key={s.stage}>
+              {i > 0 && <span className="text-white/30"> → </span>}
+              <span style={s.core ? { color: study.tint } : undefined}>{s.title ?? s.stage}</span>
+            </span>
+          ))}
         </h2>
         <ol className={clsx('relative mt-12 grid gap-4 sm:grid-cols-2', cols)}>
           {/* the thread that joins the stages on wide screens */}
           <span
             aria-hidden
-            className="pointer-events-none absolute left-8 right-8 top-[2.15rem] hidden h-px lg:block"
+            className="pointer-events-none absolute left-8 right-8 top-[2.625rem] hidden h-px lg:block"
             style={{ background: `linear-gradient(90deg, ${study.tint}, ${study.tint}33)` }}
           />
           {stages.map((s, i) => {
@@ -448,7 +453,10 @@ function Process({ study, onJump, labelOf }) {
             const keys = s.keys.filter((k) => study[k])
             return (
               <FadeUp key={s.stage} delay={i * 0.07} className="h-full min-w-0">
-                <li className="relative flex h-full flex-col rounded-2xl border border-white/10 bg-ink-3 p-5">
+                <li
+                  className={clsx('relative flex h-full flex-col rounded-2xl border p-5', s.core ? 'border-transparent' : 'border-white/10 bg-ink-3')}
+                  style={s.core ? { background: `linear-gradient(160deg, ${study.tint}30, ${study.tint}0d 70%), var(--color-ink-3)`, boxShadow: `inset 0 0 0 1px ${study.tint}80` } : undefined}
+                >
                   <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-5">
                     <span
                       className="relative grid size-11 shrink-0 place-items-center rounded-full"
@@ -456,10 +464,20 @@ function Process({ study, onJump, labelOf }) {
                     >
                       <Icon aria-hidden className="size-5" style={{ color: study.tint }} strokeWidth={1.75} />
                     </span>
-                    <h3 className="font-display text-2xl">{s.stage}</h3>
-                    <span className="ml-auto font-mono text-[11px] text-white/40 lg:absolute lg:right-5 lg:top-5">{String(i + 1).padStart(2, '0')}</span>
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: study.tint }}>
+                        {String(i + 1).padStart(2, '0')} · {s.stage}
+                      </p>
+                      <h3 className="mt-1 font-display text-2xl leading-tight">{s.title ?? s.stage}</h3>
+                    </div>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-white/70">{s.did}</p>
+                  {s.core && (
+                    <p className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-black" style={{ background: study.tint }}>
+                      <Sparkles aria-hidden className="size-3" strokeWidth={2} />
+                      core of this study
+                    </p>
+                  )}
+                  <p className={clsx('text-sm leading-relaxed', s.core ? 'mt-3 text-white/85' : 'mt-3 text-white/70')}>{s.did}</p>
                   {keys.length > 0 && (
                     <ul className="mt-auto flex flex-wrap gap-1.5 pt-5">
                       {keys.map((k) => (
