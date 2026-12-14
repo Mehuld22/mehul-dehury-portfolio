@@ -9,7 +9,7 @@ import { showcases } from './showcases.js'
 /* A presentation of client work: the screens, flow by flow. */
 
 const pad = (i) => String(i + 1).padStart(2, '0')
-const cap = 'text-[11px] uppercase tracking-[0.25em] text-white/50'
+const cap = 'text-[12.5px] uppercase tracking-[0.25em] text-white/50'
 
 function CountUp({ value, className }) {
   const ref = useRef(null)
@@ -69,7 +69,7 @@ function Hero({ sc }) {
       <div className="relative mx-auto max-w-6xl">
         <motion.a
           href="#real-work"
-          className="group inline-flex items-center gap-2 rounded-md border border-white/15 py-1.5 pl-1.5 pr-3 font-mono text-xs text-white/75 transition-colors hover:border-white hover:text-white"
+          className="group inline-flex items-center gap-2 rounded-md border border-white/15 py-1.5 pl-1.5 pr-3 font-mono text-[13px] text-white/75 transition-colors hover:border-white hover:text-white"
           {...enter(0.2)}
         >
           <span className="grid size-6 place-items-center rounded-[4px] bg-white text-black">
@@ -77,7 +77,7 @@ function Hero({ sc }) {
           </span>
           all work
         </motion.a>
-        <motion.p className="mt-10 flex items-center gap-3 text-xs uppercase tracking-[0.35em] text-white/70" {...enter(0.3)}>
+        <motion.p className="mt-10 flex items-center gap-3 text-[13px] uppercase tracking-[0.35em] text-white/70" {...enter(0.3)}>
           <Mark slug={sc.slug} color={sc.tint} />
           <span style={{ color: sc.tint }}>client work</span>
           <span className="h-px w-10 bg-white/40" />
@@ -154,7 +154,7 @@ function Numbers({ sc, all, onOpen }) {
         <VelocityMarquee baseVelocity={-1.2} skew={false}>{row(wide.slice(0, half))}</VelocityMarquee>
         <VelocityMarquee baseVelocity={1.2} skew={false}>{row(wide.slice(half))}</VelocityMarquee>
       </div>
-      <p className="mx-auto mt-6 max-w-6xl px-5 font-mono text-[11px] text-white/40 md:px-8">every screen on this page · tap one to open it</p>
+      <p className="mx-auto mt-6 max-w-6xl px-5 font-mono text-[12.5px] text-white/40 md:px-8">every screen on this page · tap one to open it</p>
     </section>
   )
 }
@@ -170,7 +170,7 @@ function Flow({ sc, flow, index, total, onOpen }) {
     <article id={`flow-${index + 1}`} className="grid scroll-mt-28 gap-8 border-t border-white/10 py-14 md:py-20 lg:grid-cols-[0.8fr_1.6fr] lg:gap-14">
       <div className="lg:sticky lg:top-28 lg:self-start">
         <FadeUp>
-          <p className="flex items-center gap-3 font-mono text-xs text-white/50">
+          <p className="flex items-center gap-3 font-mono text-[13px] text-white/50">
             <span className="tabular-nums" style={{ color: sc.tint }}>
               flow {pad(index)} / {String(total).padStart(2, '0')}
             </span>
@@ -195,7 +195,7 @@ function Flow({ sc, flow, index, total, onOpen }) {
                   className={clsx('flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-300', i === step ? 'text-white' : 'text-white/55 hover:bg-white/5 hover:text-white')}
                   style={i === step ? { background: `${sc.tint}1f`, boxShadow: `inset 0 0 0 1px ${sc.tint}55` } : undefined}
                 >
-                  <span className="font-mono text-[11px] tabular-nums" style={{ color: i === step ? sc.tint : undefined }}>
+                  <span className="font-mono text-[12.5px] tabular-nums" style={{ color: i === step ? sc.tint : undefined }}>
                     {pad(index)}.{i + 1}
                   </span>
                   {x.caption}
@@ -232,14 +232,14 @@ function Flow({ sc, flow, index, total, onOpen }) {
         </div>
         <div className="mt-4 flex items-center justify-between gap-4">
           <p className="min-w-0 truncate text-sm text-white/60">
-            <span className="mr-2 font-mono text-[11px]" style={{ color: sc.tint }}>
+            <span className="mr-2 font-mono text-[12.5px]" style={{ color: sc.tint }}>
               {pad(index)}.{step + 1}
             </span>
             {shot.caption}
           </p>
           {many && (
             <div className="flex shrink-0 items-center gap-2">
-              <span className="mr-1 font-mono text-[11px] tabular-nums text-white/45">
+              <span className="mr-1 font-mono text-[12.5px] tabular-nums text-white/45">
                 {step + 1} / {flow.screens.length}
               </span>
               {[
@@ -279,14 +279,14 @@ function Flows({ sc, n, onOpen }) {
               }}
               className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-1.5 text-sm text-white/75 transition-colors hover:border-white/50 hover:text-white"
             >
-              <span className="font-mono text-[11px]" style={{ color: sc.tint }}>
+              <span className="font-mono text-[12.5px]" style={{ color: sc.tint }}>
                 {pad(i)}
               </span>
               {f.title}
             </a>
           ))}
         </nav>
-        {modules.length > 0 && <p className="mt-4 font-mono text-[11px] text-white/40">modules: {modules.join(' · ')}</p>}
+        {modules.length > 0 && <p className="mt-4 font-mono text-[12.5px] text-white/40">modules: {modules.join(' · ')}</p>}
         <div className="mt-12">
           {sc.flows.map((f, i) => (
             <Flow key={f.title} sc={sc} flow={f} index={i} total={sc.flows.length} onOpen={onOpen} />
@@ -318,7 +318,7 @@ function System({ sc, n }) {
                   <li key={name} className="group min-w-0" title={`${name} ${hex}`}>
                     <span className="block aspect-square rounded-md border border-white/15 transition-transform duration-500 group-hover:-translate-y-1" style={{ background: hex }} />
                     <span className="mt-1.5 block truncate text-[11px] text-white/70">{name}</span>
-                    <span className="block font-mono text-[10px] text-white/40">{hex.toLowerCase()}</span>
+                    <span className="block font-mono text-[11.5px] text-white/40">{hex.toLowerCase()}</span>
                   </li>
                 ))}
               </ul>
@@ -360,7 +360,7 @@ function Lightbox({ list, index, onClose, onStep, light }) {
       aria-label={shot.caption}
     >
       <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
-        <p className="min-w-0 truncate font-mono text-xs text-white/70">
+        <p className="min-w-0 truncate font-mono text-[13px] text-white/70">
           {shot.flow && <span className="text-white/45">{shot.flow} · </span>}
           {shot.caption}
           <span className="ml-3 text-white/40">

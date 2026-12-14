@@ -123,7 +123,7 @@ export function Preloader({ onDone }) {
           exit={{ clipPath: 'inset(0% 0% 100% 0%)', transition: { duration: 1, ease: EASE_IN_OUT } }}
         >
           <motion.div
-            className="flex items-center justify-between text-xs uppercase tracking-[0.3em] text-white/40"
+            className="flex items-center justify-between text-[13px] uppercase tracking-[0.3em] text-white/40"
             exit={{ opacity: 0, y: -20, transition: { duration: 0.4 } }}
           >
             <span>portfolio</span>
@@ -150,7 +150,7 @@ export function Preloader({ onDone }) {
             exit={{ opacity: 0, y: 20, transition: { duration: 0.4 } }}
           >
             <div className="w-full max-w-xs">
-              <p className="mb-3 font-mono text-xs text-white/50">loading portfolio…</p>
+              <p className="mb-3 font-mono text-[13px] text-white/50">loading portfolio…</p>
               <div className="h-px w-full bg-white/10">
                 <div
                   className="h-px origin-left bg-gradient-to-r from-ember to-lamp"
@@ -335,7 +335,7 @@ export function Cursor() {
             {mode === 'view' && (
               <motion.span
                 key={label}
-                className="text-xs font-medium uppercase tracking-[0.2em] text-black"
+                className="text-[13px] font-medium uppercase tracking-[0.2em] text-black"
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.6 }}
@@ -650,7 +650,7 @@ export function TiltCard({ children, className, max = 7 }) {
 export function Eyebrow({ children, className, index, paper, icon: Icon }) {
   return (
     <motion.p
-      className={clsx('flex items-center gap-3 font-mono text-xs', paper ? 'text-ink/60' : 'text-white/60', className)}
+      className={clsx('flex items-center gap-3 font-mono text-[13px]', paper ? 'text-ink/60' : 'text-white/60', className)}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, amount: 1 }}
