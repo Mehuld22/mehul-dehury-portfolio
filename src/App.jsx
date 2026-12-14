@@ -36,6 +36,10 @@ import { CodeLaptop } from './Screens.jsx'
 import { caseStudies } from './caseStudies.js'
 import { DELHI_PATH, INDIA, INDIA_PATH, STATES_PATH } from './indiaShape.js'
 
+// smaller copies of the images the home page shows at card size; the full ones still open in the viewer
+const THUMBS = new Set(['binge.png', 'coke/app-download.jpg', 'coke/emcee.jpg', 'coke/face-off-results.jpg', 'coke/kakkar-teaser.jpg', 'coke/know-before.jpg', 'coke/lineup.jpg', 'coke/manganiyar.jpg', 'coke/speakers-day1.jpg', 'coke/speakers-day2.jpg', 'ullu-home.jpg', 'verdis.png', 'wp-home.png', 'wp-product.png', 'wp-welcome.png'])
+const thumb = (src) => img(THUMBS.has(src) ? `thumbs/${src}` : src)
+
 /* ============================== header ============================== */
 
 function Header({ onCase }) {
@@ -749,9 +753,10 @@ function CampaignGallery() {
                 >
                   <span className="relative block aspect-[3/4] overflow-hidden rounded-lg border border-white/10 bg-ink-2 transition-colors duration-500 group-hover:border-lamp/60">
                     <img
-                      src={img(it.src)}
+                      src={thumb(it.src)}
                       alt={`${it.title} — ${it.kind}`}
                       loading="lazy"
+                      decoding="async"
                       className="absolute inset-0 size-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                     />
                     {it.motion && (
@@ -829,7 +834,7 @@ function CampaignGallery() {
                       >
                         <span className="relative block overflow-hidden rounded-lg border border-white/10 bg-ink-2 transition-colors duration-500 group-hover:border-lamp/60">
                           <img
-                            src={img(it.src)}
+                            src={thumb(it.src)}
                             alt={`${it.title} — ${it.kind}`}
                             width={it.w}
                             height={it.h}
@@ -1093,7 +1098,7 @@ function PhoneFrame({ src, alt }) {
   return (
     <div className="relative aspect-[900/1921] w-full rounded-[13%/6.1%] bg-[#151313] p-[3.6%] shadow-[0_30px_50px_rgba(0,0,0,0.55)] ring-1 ring-white/15">
       <div className="relative size-full overflow-hidden rounded-[10%/4.7%] bg-white">
-        <img src={img(src)} alt={alt} loading="lazy" className="size-full object-cover object-top" />
+        <img src={thumb(src)} alt={alt} loading="lazy" decoding="async" className="size-full object-cover object-top" />
         <span aria-hidden className="absolute left-1/2 top-[1.6%] h-[3.3%] w-[27%] -translate-x-1/2 rounded-full bg-black" />
       </div>
     </div>
@@ -1115,7 +1120,7 @@ function LaptopFrame({ src, alt }) {
     <div className="w-full drop-shadow-[0_40px_50px_rgba(0,0,0,0.6)]">
       <div className="mx-[8%] rounded-t-[2.4%] rounded-b-[1%] bg-[#0b0b0b] p-[1.3%] ring-1 ring-white/15">
         <div ref={screen} className="relative aspect-[16/10] overflow-hidden rounded-[0.6%] bg-white">
-          <img src={img(src)} alt={alt} loading="lazy" className="scroll-shot w-full" style={{ '--frame': `${frame}px` }} />
+          <img src={thumb(src)} alt={alt} loading="lazy" decoding="async" className="scroll-shot w-full" style={{ '--frame': `${frame}px` }} />
         </div>
       </div>
       <div className="relative h-[clamp(8px,1.6vw,16px)] rounded-b-[40%_100%] bg-gradient-to-b from-[#d9d9d9] via-[#bdbdbd] to-[#8c8c8c]">
@@ -1143,7 +1148,7 @@ function Phones({ project }) {
           {project.frame ? (
             <PhoneFrame src={src} alt={i === 1 ? `${project.title} screens` : ''} />
           ) : (
-            <img src={img(src)} alt={i === 1 ? `${project.title} screens` : ''} loading="lazy" className="w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]" style={phoneClip(src)} />
+            <img src={thumb(src)} alt={i === 1 ? `${project.title} screens` : ''} loading="lazy" decoding="async" className="w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]" style={phoneClip(src)} />
           )}
         </div>
       ))}
@@ -1205,7 +1210,7 @@ function Laptop({ project }) {
         ) : project.frame ? (
           <LaptopFrame src={src} alt={`${project.title} website`} />
         ) : (
-          <img src={img(src)} alt={`${project.title} dashboard`} loading="lazy" className="w-full drop-shadow-[0_40px_50px_rgba(0,0,0,0.6)]" />
+          <img src={thumb(src)} alt={`${project.title} dashboard`} loading="lazy" decoding="async" className="w-full drop-shadow-[0_40px_50px_rgba(0,0,0,0.6)]" />
         )}
       </div>
     </div>

@@ -415,7 +415,7 @@ export function RevealWords({ text, as = 'h2', className, delay = 0, stagger = 0
           <span aria-hidden className="-mb-[0.24em] -mr-[0.12em] inline-block overflow-hidden pb-[0.24em] pr-[0.12em] align-top">
             <motion.span
               className={clsx(
-                'inline-block origin-bottom-left will-change-transform',
+                'inline-block origin-bottom-left',
                 highlight.includes(normalize(w)) && 'text-shimmer',
               )}
               variants={{
@@ -456,7 +456,7 @@ export function FlipLetters({ text, as = 'h2', className, stagger = 0.025, highl
             {[...w].map((ch, j) => (
               <motion.span
                 key={`${i}-${j}`}
-                className="inline-block origin-bottom will-change-transform"
+                className="inline-block origin-bottom"
                 variants={{
                   hidden: { y: '60%', rotateX: -90, opacity: 0 },
                   show: { y: '0%', rotateX: 0, opacity: 1, transition: { type: 'spring', stiffness: 160, damping: 16 } },
