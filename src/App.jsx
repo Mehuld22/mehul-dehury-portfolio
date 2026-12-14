@@ -612,71 +612,67 @@ function Experience() {
         <RevealWords text={C.experience.heading} className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-none" />
       </div>
       <FadeUp>
-          {/* a full-width band, edge to edge, so the coca-cola work reads as its own thing */}
-          <div className="relative overflow-hidden border-y border-white/10 bg-ink-3">
-            <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ember to-transparent" />
-            <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 size-[34rem] rounded-full bg-[radial-gradient(circle,rgba(224,48,36,0.24),transparent_65%)]" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-48 -left-40 size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(224,48,36,0.12),transparent_65%)]" />
-            <div className="relative mx-auto grid max-w-6xl gap-8 px-5 py-12 md:box-content md:grid-cols-[1.5fr_1fr] md:items-center md:gap-10 md:px-8 md:py-16">
-              <div>
-                <span className="mb-5 inline-flex items-center gap-2 rounded-[4px] border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[12.5px] text-white/75">
+        {/* a full-width band, edge to edge, so the coca-cola work reads as its own thing */}
+        <div className="relative overflow-hidden border-y border-white/10 bg-ink-3">
+          <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-50" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ember to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute -right-40 -top-56 size-[38rem] rounded-full bg-[radial-gradient(circle,rgba(224,48,36,0.2),transparent_65%)]" />
+          <div className="relative mx-auto max-w-6xl px-5 py-14 md:box-content md:px-8 md:py-20">
+            <div className="grid gap-10 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-stretch md:gap-14">
+              {/* the role */}
+              <div className="flex flex-col">
+                <span className="inline-flex w-fit items-center gap-2 rounded-[4px] border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[12.5px] text-white/75">
                   <span className="relative flex size-2">
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-lamp opacity-75" />
                     <span className="relative inline-flex size-2 rounded-full bg-lamp" />
                   </span>
                   now playing · 2026
                 </span>
-                <p className="text-sm text-white/70">{C.experience.lead}</p>
-                <h3 className="mt-1.5 font-display text-[clamp(1.6rem,2.8vw,2.3rem)] leading-[1.05]">
-                  {C.experience.role}
-                </h3>
-                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/75">{C.experience.body}</p>
-              </div>
-              <div className="flex flex-col items-start gap-3 md:items-end">
-                <img
-                  src={img('coca-cola-gameplan.svg')}
-                  alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate"
-                  width={412}
-                  height={219}
-                  loading="lazy"
-                  className="h-auto w-full max-w-[190px]"
-                />
-                <div className="flex w-full max-w-[190px] items-center gap-3 font-mono text-[12.5px] text-white/60">
-                  <span>udaipur</span>
-                  <span className="h-px flex-1 bg-white/15" />
-                  <span>coca-cola</span>
+                <p className="mt-8 font-mono text-[12.5px] text-white/50">{C.experience.lead}</p>
+                <h3 className="mt-2 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] leading-[1.04]">{C.experience.role}</h3>
+                <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/75">{C.experience.body}</p>
+                {/* the headline number, under the story it belongs to */}
+                <div className="mt-auto flex items-end gap-4 pt-10">
+                  <span className="font-display text-[clamp(3.2rem,6vw,4.8rem)] leading-[0.85] text-lamp">{C.experience.designed}</span>
+                  <span className="max-w-[22ch] pb-1 font-mono text-[12.5px] leading-relaxed text-white/60">graphics designed — options, iterations &amp; finals</span>
                 </div>
               </div>
+              {/* the campaign's lockup, on its own plate */}
+              <figure className="relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#100c0c]">
+                <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_70%_at_50%_45%,rgba(224,48,36,0.22),transparent_70%)]" />
+                <div className="relative flex flex-1 items-center justify-center px-8 py-12 md:py-14">
+                  <img
+                    src={img('coca-cola-gameplan.svg')}
+                    alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate"
+                    width={412}
+                    height={219}
+                    loading="lazy"
+                    className="h-auto w-full max-w-[220px]"
+                  />
+                </div>
+                <figcaption className="relative flex items-center gap-3 whitespace-nowrap border-t border-white/10 px-4 py-3 font-mono text-[12.5px] text-white/55">
+                  <span>udaipur</span>
+                  <span aria-hidden className="h-px flex-1 bg-white/15" />
+                  <span>all hands</span>
+                  <span aria-hidden className="h-px flex-1 bg-white/15" />
+                  <span>2026</span>
+                </figcaption>
+              </figure>
             </div>
-            {/* numbers, folded into the band */}
-            <div className="relative border-t border-white/10">
-            <dl className="mx-auto grid max-w-6xl grid-cols-2 px-5 md:box-content md:px-8 lg:grid-cols-5">
-              {[{ value: C.experience.designed, label: 'graphics designed — options, iterations & finals' }, ...C.experience.stats].map((st, i) => (
-                <div
-                  key={st.label}
-                  className={clsx(
-                    'border-white/10 py-5 md:py-6',
-                    // the left column lines up with the text above
-                    i === 0 || i === 1 || i === 3 ? 'pr-5 lg:px-6' : 'px-5 lg:px-6',
-                    i === 0 && 'lg:pl-0',
-                    // phones & tablets: the headline number spans the row, the other four sit two by two; wide: one row of five
-                    i === 0 && 'col-span-2 border-b lg:col-span-1 lg:border-b-0',
-                    i > 0 && 'lg:border-l',
-                    (i === 2 || i === 4) && 'border-l',
-                    i >= 3 && 'border-t lg:border-t-0',
-                  )}
-                >
+            {/* the rest of the numbers: one even row, each on its own rule */}
+            <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 md:mt-16 lg:grid-cols-4">
+              {C.experience.stats.map((st) => (
+                <div key={st.label} className="border-t border-white/15 pt-4">
                   <dt className="sr-only">{st.label}</dt>
                   <dd>
-                    <span className={clsx('block font-display text-[clamp(1.6rem,2.4vw,2.1rem)] leading-none', i === 0 ? 'text-lamp' : 'text-white')}>{st.value}</span>
-                    <span className={clsx('mt-2 block font-mono text-[11.5px] leading-relaxed text-white/55', i === 0 ? 'max-w-[34ch] lg:max-w-[20ch]' : 'max-w-[20ch]')}>{st.label}</span>
+                    <span className="block font-display text-[clamp(1.7rem,2.6vw,2.2rem)] leading-none text-white">{st.value}</span>
+                    <span className="mt-2 block max-w-[24ch] font-mono text-[12.5px] leading-relaxed text-white/55">{st.label}</span>
                   </dd>
                 </div>
               ))}
             </dl>
-            </div>
           </div>
+        </div>
       </FadeUp>
       <div className="mx-auto max-w-6xl px-5 md:box-content md:px-8">
         <CampaignGallery />
@@ -1318,49 +1314,49 @@ function Education() {
 
 function Certifications() {
   const list = C.certifications
+  // newest year first, in the order the list already keeps
+  const years = [...new Set(list.map((c) => c.date.slice(-4)))]
+  const span = `${years[years.length - 1]}–${years[0]}`
   return (
-    <div className="relative mt-20 overflow-hidden border-t border-white/10 bg-ink-2 md:mt-28">
-      <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-50" />
+    <div className="relative mt-20 overflow-clip border-t border-white/10 bg-ink-2 md:mt-28">
+      <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-40" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lamp to-transparent opacity-70" />
-      <div className="relative mx-auto max-w-6xl px-5 py-14 md:box-content md:px-8 md:py-20">
-      <FadeUp className="flex items-baseline justify-between font-mono text-[12.5px] text-white/45">
-        <span>certifications</span>
-        <span className="tabular-nums">({String(list.length).padStart(2, '0')})</span>
-      </FadeUp>
-      <motion.ol
-        className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ staggerChildren: 0.06 }}
-      >
-        {list.map((c, i) => (
-          <motion.li
-            key={c.title}
-            className="relative flex gap-4 overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] p-4 md:p-5"
-            variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}
-            transition={{ duration: 0.7, ease: EASE_OUT }}
-          >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white p-1.5">
-              <img src={img(c.logo)} alt={c.issuer} loading="lazy" className="max-h-full max-w-full object-contain" />
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <p className="text-[15px] leading-snug text-white/90">{c.title}</p>
-              <p className="mt-1.5 text-[13px] text-white/55">{c.issuer}</p>
-              <p className="mt-auto flex items-center justify-between gap-3 pt-3 font-mono text-[11.5px] text-white/40">
-                <span className="tabular-nums">{c.date}</span>
-                {c.credential ? (
-                  <span>
-                    id <span className="normal-case">{c.credential}</span>
-                  </span>
-                ) : (
-                  <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                )}
-              </p>
-            </div>
-          </motion.li>
-        ))}
-      </motion.ol>
+      <div aria-hidden className="pointer-events-none absolute -left-40 -top-48 size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(232,176,75,0.1),transparent_65%)]" />
+      <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-16 md:box-content md:px-8 md:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-14">
+        {/* the heading holds still while the list passes */}
+        <FadeUp className="lg:sticky lg:top-28 lg:self-start">
+          <p className="font-mono text-[12.5px] text-white/45">certifications</p>
+          <p className="mt-4 font-display text-[clamp(3.4rem,6vw,5rem)] leading-[0.85] text-frost">{String(list.length).padStart(2, '0')}</p>
+          <p className="mt-4 max-w-[26ch] text-[15px] leading-relaxed text-white/60">
+            courses and programmes, {span}.
+          </p>
+        </FadeUp>
+        <div className="flex flex-col gap-10">
+          {years.map((y) => (
+            <FadeUp key={y} className="grid gap-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-6">
+              <p className="font-mono text-[12.5px] tabular-nums text-lamp sm:pt-5">{y}</p>
+              <ol className="divide-y divide-white/10 border-y border-white/10">
+                {list
+                  .filter((c) => c.date.endsWith(y))
+                  .map((c) => (
+                    <li key={c.title} className="flex items-center gap-4 py-4 md:gap-5">
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white p-1.5">
+                        <img src={img(c.logo)} alt={c.issuer} loading="lazy" className="max-h-full max-w-full object-contain" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[15px] leading-snug text-white/90">{c.title}</p>
+                        <p className="mt-1 text-[13px] text-white/55">{c.issuer}</p>
+                      </div>
+                      <div className="shrink-0 text-right font-mono text-[12.5px] leading-relaxed text-white/45">
+                        <p className="tabular-nums">{c.date.slice(0, 3)}</p>
+                        {c.credential && <p className="normal-case text-white/35">id {c.credential}</p>}
+                      </div>
+                    </li>
+                  ))}
+              </ol>
+            </FadeUp>
+          ))}
+        </div>
       </div>
     </div>
   )
