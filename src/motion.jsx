@@ -4,6 +4,7 @@ import {
   animate,
   motion,
   useAnimationFrame,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -581,8 +582,11 @@ export function VelocityMarquee({ children, baseVelocity = -3, className, skew =
   const x = useTransform(base, (v) => `${wrap(-50, 0, v)}%`)
   const hovering = useRef(false)
   const direction = useRef(1)
+  const box = useRef(null)
+  const onScreen = useInView(box, { margin: '200px 0px' })
 
   useAnimationFrame((_, delta) => {
+    if (!onScreen) return // no work while the strip is out of view
     const f = factor.get()
     if (f < 0) direction.current = -1
     else if (f > 0) direction.current = 1
@@ -593,6 +597,7 @@ export function VelocityMarquee({ children, baseVelocity = -3, className, skew =
 
   return (
     <div
+      ref={box}
       className={clsx('overflow-hidden', className)}
       onPointerEnter={() => (hovering.current = true)}
       onPointerLeave={() => (hovering.current = false)}

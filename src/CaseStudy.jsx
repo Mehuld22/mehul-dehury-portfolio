@@ -2007,6 +2007,7 @@ function Walkthrough({ study, n }) {
               <img
                 src={img(src)}
                 alt={`${task.title} — ${k}`}
+                loading="lazy"
                 style={shotStyle}
                 className={clsx('h-[300px] w-auto border border-white/10 md:h-[400px]', k === 'before' && 'opacity-80 grayscale-[35%]')}
               />

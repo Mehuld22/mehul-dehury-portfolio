@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowLeft, ArrowUp, ArrowUpRight, PenTool, Rocket, SearchCheck, Sparkles } from 'lucide-react'
 import clsx from 'clsx'
@@ -25,8 +25,11 @@ import {
   scrollToTarget,
   useReady,
 } from './motion.jsx'
-import CaseStudy from './CaseStudy.jsx'
-import Showcase from './Showcase.jsx'
+// the case study and screens pages load as their own files, so the home page starts faster
+const loadCaseStudy = () => import('./CaseStudy.jsx')
+const loadShowcase = () => import('./Showcase.jsx')
+const CaseStudy = lazy(loadCaseStudy)
+const Showcase = lazy(loadShowcase)
 import { showcases } from './showcases.js'
 import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { CodeLaptop } from './Screens.jsx'
@@ -1684,6 +1687,15 @@ export default function App() {
   const onDone = useCallback(() => setReady(true), [])
   const caseSlug = useCaseRoute()
   const caseIndex = caseSlug ? C.work.caseStudies.projects.findIndex((p) => p.slug === caseSlug) : -1
+  // fetch the case study pages quietly once the home page has settled, so opening one is instant
+  useEffect(() => {
+    if (!ready) return
+    const t = setTimeout(() => {
+      loadCaseStudy()
+      loadShowcase()
+    }, 2500)
+    return () => clearTimeout(t)
+  }, [ready])
   return (
     <MotionConfig reducedMotion="user">
       <ReadyContext.Provider value={ready}>
@@ -1694,9 +1706,13 @@ export default function App() {
         <Header onCase={Boolean(caseSlug)} />
         <main key={caseSlug ?? 'home'} className="bg-ink text-white">
           {caseSlug && showcases[caseSlug] ? (
-            <Showcase sc={showcases[caseSlug]} />
+            <Suspense fallback={<div className="min-h-screen" />}>
+              <Showcase sc={showcases[caseSlug]} />
+            </Suspense>
           ) : caseSlug ? (
-            <CaseStudy study={caseStudies[caseSlug]} index={caseIndex} total={C.work.caseStudies.projects.length} />
+            <Suspense fallback={<div className="min-h-screen" />}>
+              <CaseStudy study={caseStudies[caseSlug]} index={caseIndex} total={C.work.caseStudies.projects.length} />
+            </Suspense>
           ) : (
             <>
               <Hero />
