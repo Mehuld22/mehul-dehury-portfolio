@@ -30,6 +30,12 @@
   initial-value: 0deg;
 }
 
+/* decorative bits that sit on a section's edge never make the page scroll sideways */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   /* house style: everything in lowercase */

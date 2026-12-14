@@ -606,17 +606,19 @@ function Approach() {
 
 function Experience() {
   return (
-    <section id="experience" aria-label="Recent experience" className="scroll-mt-24 px-5 pb-24 md:px-8 md:pb-32">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-10 flex flex-col gap-6 md:mb-12">
-          <Eyebrow index="02">experience</Eyebrow>
-          <RevealWords text={C.experience.heading} className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-none" />
-        </div>
-        <FadeUp>
-          <div className="relative overflow-hidden rounded-xl border border-white/10 bg-ink-3">
+    <section id="experience" aria-label="Recent experience" className="scroll-mt-24 pb-24 md:pb-32">
+      <div className="mx-auto mb-10 flex max-w-6xl flex-col gap-6 px-5 md:mb-12 md:box-content md:px-8">
+        <Eyebrow index="02">experience</Eyebrow>
+        <RevealWords text={C.experience.heading} className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-none" />
+      </div>
+      <FadeUp>
+          {/* a full-width band, edge to edge, so the coca-cola work reads as its own thing */}
+          <div className="relative overflow-hidden border-y border-white/10 bg-ink-3">
             <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
-            <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[radial-gradient(circle,rgba(224,48,36,0.22),transparent_65%)]" />
-            <div className="relative grid gap-8 p-6 md:grid-cols-[1.5fr_1fr] md:items-center md:gap-10 md:p-9">
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ember to-transparent" />
+            <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 size-[34rem] rounded-full bg-[radial-gradient(circle,rgba(224,48,36,0.24),transparent_65%)]" />
+            <div aria-hidden className="pointer-events-none absolute -bottom-48 -left-40 size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(224,48,36,0.12),transparent_65%)]" />
+            <div className="relative mx-auto grid max-w-6xl gap-8 px-5 py-12 md:box-content md:grid-cols-[1.5fr_1fr] md:items-center md:gap-10 md:px-8 md:py-16">
               <div>
                 <span className="mb-5 inline-flex items-center gap-2 rounded-[4px] border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[12.5px] text-white/75">
                   <span className="relative flex size-2">
@@ -647,13 +649,17 @@ function Experience() {
                 </div>
               </div>
             </div>
-            {/* numbers, folded into the card */}
-            <dl className="relative grid grid-cols-2 border-t border-white/10 lg:grid-cols-5">
+            {/* numbers, folded into the band */}
+            <div className="relative border-t border-white/10">
+            <dl className="mx-auto grid max-w-6xl grid-cols-2 px-5 md:box-content md:px-8 lg:grid-cols-5">
               {[{ value: C.experience.designed, label: 'graphics designed — options, iterations & finals' }, ...C.experience.stats].map((st, i) => (
                 <div
                   key={st.label}
                   className={clsx(
-                    'border-white/10 px-6 py-4 md:px-7 md:py-5',
+                    'border-white/10 py-5 md:py-6',
+                    // the left column lines up with the text above
+                    i === 0 || i === 1 || i === 3 ? 'pr-5 lg:px-6' : 'px-5 lg:px-6',
+                    i === 0 && 'lg:pl-0',
                     // phones & tablets: the headline number spans the row, the other four sit two by two; wide: one row of five
                     i === 0 && 'col-span-2 border-b lg:col-span-1 lg:border-b-0',
                     i > 0 && 'lg:border-l',
@@ -669,8 +675,10 @@ function Experience() {
                 </div>
               ))}
             </dl>
+            </div>
           </div>
-        </FadeUp>
+      </FadeUp>
+      <div className="mx-auto max-w-6xl px-5 md:box-content md:px-8">
         <CampaignGallery />
       </div>
     </section>
@@ -1288,8 +1296,8 @@ function Education() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.6'] })
   return (
-    <section id="education" className="px-5 py-28 md:px-8 md:py-40">
-      <div className="mx-auto max-w-6xl">
+    <section id="education" className="pt-28 md:pt-40">
+      <div className="mx-auto max-w-6xl px-5 md:box-content md:px-8">
         <Eyebrow index="06">education</Eyebrow>
         <RevealWords text={C.educationHeading} className="mt-6 font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-none" />
         <div ref={ref} className="relative mt-14 md:mt-20">
@@ -1302,8 +1310,8 @@ function Education() {
             ))}
           </div>
         </div>
-        <Certifications />
       </div>
+      <Certifications />
     </section>
   )
 }
@@ -1311,7 +1319,10 @@ function Education() {
 function Certifications() {
   const list = C.certifications
   return (
-    <div className="mt-16 md:mt-20">
+    <div className="relative mt-20 overflow-hidden border-t border-white/10 bg-ink-2 md:mt-28">
+      <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-50" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lamp to-transparent opacity-70" />
+      <div className="relative mx-auto max-w-6xl px-5 py-14 md:box-content md:px-8 md:py-20">
       <FadeUp className="flex items-baseline justify-between font-mono text-[12.5px] text-white/45">
         <span>certifications</span>
         <span className="tabular-nums">({String(list.length).padStart(2, '0')})</span>
@@ -1350,6 +1361,7 @@ function Certifications() {
           </motion.li>
         ))}
       </motion.ol>
+      </div>
     </div>
   )
 }
