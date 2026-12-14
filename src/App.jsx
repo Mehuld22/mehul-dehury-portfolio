@@ -83,23 +83,9 @@ function Header({ onCase }) {
             scrolled ? 'border-white/10 bg-ink/95' : 'border-white/10 bg-ink/70',
           )}
         >
-          <div className="flex items-center gap-3">
-            <a href="#top" aria-label="mehuldehurygithub — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
-              <LogoMark />
-            </a>
-            {onCase && (
-              <button
-                type="button"
-                onClick={goBack}
-                className="group inline-flex h-9 items-center gap-2 rounded-md border border-white/15 pl-1.5 pr-3 font-mono text-[13px] text-white/80 transition-colors hover:border-white hover:text-white"
-              >
-                <span className="grid size-6 place-items-center rounded-[4px] bg-white text-black transition-transform duration-500 group-hover:-translate-x-0.5">
-                  <ArrowLeft aria-hidden className="size-3" />
-                </span>
-                back
-              </button>
-            )}
-          </div>
+          <a href="#top" aria-label="mehuldehurygithub — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
+            <LogoMark />
+          </a>
           <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
             {C.nav.map((item) => (
               <a
@@ -671,12 +657,13 @@ function Experience() {
                 </div>
               ))}
             </dl>
+            {/* the work itself, inside the same band */}
+            <div className="mt-16 md:mt-20">
+              <CampaignGallery />
+            </div>
           </div>
         </div>
       </FadeUp>
-      <div className="mx-auto max-w-6xl px-5 md:box-content md:px-8">
-        <CampaignGallery />
-      </div>
     </section>
   )
 }
@@ -1636,6 +1623,27 @@ export function goBack() {
   else window.location.hash = '#work'
 }
 
+/** Pinned to the corner of every project page, so the way back is there from any section. */
+function FloatingBack() {
+  const ready = useReady()
+  return (
+    <motion.button
+      type="button"
+      onClick={goBack}
+      aria-label="back to the previous page"
+      className="group fixed bottom-5 left-5 z-40 inline-flex h-12 items-center gap-2 rounded-full border border-white/15 bg-ink-3/90 pl-1.5 pr-1.5 font-mono text-[13px] text-white/85 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md transition-colors hover:border-white/50 hover:text-white sm:pr-4 md:bottom-6 md:left-6"
+      initial={{ opacity: 0, y: 16 }}
+      animate={ready ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.6 }}
+    >
+      <span className="grid size-9 place-items-center rounded-full bg-white text-black transition-transform duration-500 group-hover:-translate-x-0.5">
+        <ArrowLeft aria-hidden className="size-4" />
+      </span>
+      <span className="hidden sm:inline">back</span>
+    </motion.button>
+  )
+}
+
 function useCaseRoute() {
   const [slug, setSlug] = useState(caseSlugFromHash)
   const pendingAnchor = useRef(null)
@@ -1703,6 +1711,7 @@ export default function App() {
             </>
           )}
         </main>
+        {caseSlug && <FloatingBack key={`back-${caseSlug}`} />}
         <Footer onCase={Boolean(caseSlug)} />
       </ReadyContext.Provider>
     </MotionConfig>

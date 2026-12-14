@@ -2257,7 +2257,7 @@ function CaseIndex({ items, tint }) {
 
       {/* every screen: a contents pill with the full list behind it */}
       <motion.div
-        className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-5 min-[1720px]:hidden"
+        className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-5 max-sm:pl-[4.75rem] min-[1720px]:hidden"
         initial={false}
         animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 24 }}
         transition={{ duration: 0.45, ease: EASE_OUT }}
