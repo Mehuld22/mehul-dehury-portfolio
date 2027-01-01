@@ -90,7 +90,7 @@ function Scaled({ children }) {
   }, [])
   return (
     <div ref={box} className="relative w-full overflow-hidden" style={{ aspectRatio: `${W}/${H}` }}>
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${s})`, opacity: s ? 1 : 0 }}>
+      <div className="absolute left-0 top-0 origin-top-left normal-case" style={{ width: W, height: H, transform: `scale(${s})`, opacity: s ? 1 : 0 }}>
         {children}
       </div>
     </div>
@@ -144,7 +144,7 @@ function TabBar({ active }) {
       {NAV.map(([k, I]) => (
         <span key={k} className="flex w-[64px] flex-col items-center gap-[4px] text-[10.5px] font-medium" style={{ color: k === active ? INDIGO : '#9b98b2' }}>
           <I className="size-[21px]" strokeWidth={k === active ? 2.3 : 1.9} fill={k === active ? `${INDIGO}22` : 'none'} />
-          {k}
+          {k[0].toUpperCase() + k.slice(1)}
         </span>
       ))}
       <span className="absolute bottom-[7px] left-1/2 h-[4px] w-[118px] -translate-x-1/2 rounded-full bg-[#1d1b33]" />
@@ -210,9 +210,9 @@ function HomeScreen() {
         <div className="mt-[6px] flex items-center justify-between">
           <div>
             <p className="text-[13px]" style={{ color: MUTED }}>
-              good morning,
+              Good morning,
             </p>
-            <p className="text-[22px] font-bold leading-tight">riya</p>
+            <p className="text-[22px] font-bold leading-tight">Riya</p>
           </div>
           <div className="flex items-center gap-[10px]">
             <span className="relative grid size-[40px] place-items-center rounded-full bg-white shadow-[0_2px_8px_rgba(29,27,51,0.06)]">
@@ -228,9 +228,9 @@ function HomeScreen() {
         <div className="relative mt-[16px] overflow-hidden rounded-[20px] p-[16px] text-white" style={{ background: INDIGO }}>
           <span className="absolute -right-[30px] -top-[40px] size-[130px] rounded-full bg-white/10" />
           <div className="relative flex items-center justify-between">
-            <span className="text-[12px] font-medium text-white/75">monthly goal</span>
+            <span className="text-[12px] font-medium text-white/75">Monthly goal</span>
             <span className="flex items-center gap-[4px] rounded-full bg-white/15 px-[9px] py-[3px] text-[11px] font-semibold">
-              <Trophy className="size-[12px]" style={{ color: SUN }} /> level 3 · helper
+              <Trophy className="size-[12px]" style={{ color: SUN }} /> Level 3 · helper
             </span>
           </div>
           <p className="relative mt-[6px] text-[26px] font-bold leading-none">
@@ -244,7 +244,7 @@ function HomeScreen() {
 
         <div className="mt-[16px] flex gap-[10px]">
           <span className="flex h-[46px] flex-1 items-center gap-[10px] rounded-[14px] bg-white px-[14px] text-[13.5px] shadow-[0_2px_8px_rgba(29,27,51,0.05)]" style={{ color: '#9b98b2' }}>
-            <Search className="size-[17px]" /> causes, ngos or places
+            <Search className="size-[17px]" /> Causes, NGOs or places
           </span>
           <span className="grid size-[46px] place-items-center rounded-[14px] bg-white shadow-[0_2px_8px_rgba(29,27,51,0.05)]">
             <SlidersHorizontal className="size-[18px]" />
@@ -252,7 +252,7 @@ function HomeScreen() {
         </div>
 
         <div className="mt-[12px] flex gap-[8px] overflow-hidden whitespace-nowrap text-[12.5px] font-medium">
-          {['all', 'community', 'city', 'national', 'international'].map((c, i) => (
+          {['All', 'Community', 'City', 'National', 'International'].map((c, i) => (
             <span key={c} className="rounded-full px-[13px] py-[7px]" style={i ? { background: '#fff', color: MUTED } : { background: INK, color: '#fff' }}>
               {c}
             </span>
@@ -260,16 +260,16 @@ function HomeScreen() {
         </div>
 
         <div className="mt-[18px] flex items-baseline justify-between">
-          <p className="text-[16px] font-bold">recommended for you</p>
+          <p className="text-[16px] font-bold">Recommended for you</p>
           <p className="text-[12.5px] font-semibold" style={{ color: INDIGO }}>
-            see all
+            See all
           </p>
         </div>
         <div className="mt-[10px] flex gap-[12px]">
           {[
-            ['green', 'yamuna clean-up', 'sat, 21 dec · 4 km'],
-            ['food', 'community kitchen', 'sun, 22 dec · 1 km'],
-            ['paws', 'shelter walk', 'daily · 6 km'],
+            ['green', 'Yamuna clean-up', 'Sat, 21 Dec · 4 km'],
+            ['food', 'Community kitchen', 'Sun, 22 Dec · 1 km'],
+            ['paws', 'Shelter walk', 'Daily · 6 km'],
           ].map(([k, t, m]) => (
             <div key={t} className="w-[150px] shrink-0 overflow-hidden rounded-[16px] bg-white shadow-[0_2px_10px_rgba(29,27,51,0.06)]">
               <Illo kind={k} className="h-[78px]" icon={26} />
@@ -287,9 +287,9 @@ function HomeScreen() {
           <Illo kind="read" className="h-[96px]" />
           <div className="p-[13px]">
             <p className="text-[11px] font-semibold tracking-[0.02em]" style={{ color: '#c2456f' }}>
-              education · community
+              Education · community
             </p>
-            <p className="mt-[3px] text-[16px] font-bold">weekend reading circle</p>
+            <p className="mt-[3px] text-[16px] font-bold">Weekend reading circle</p>
             <div className="mt-[8px] flex items-center gap-[8px] text-[11.5px]" style={{ color: MUTED }}>
               <Faces n={2} size={20} /> 2 friends going
             </div>
@@ -302,13 +302,13 @@ function HomeScreen() {
 }
 
 const DETAILS = [
-  ['highlights', 'read with children, 8–12 yrs'],
-  ['roles', 'reading buddy, storyteller'],
-  ['location', 'lajpat nagar, delhi'],
-  ['dates', 'sat 14 – sun 15 dec'],
-  ['schedule', '10 am – 1 pm'],
-  ['accommodation', 'not needed'],
-  ['fees', 'free'],
+  ['Highlights', 'Read with children, 8–12 yrs'],
+  ['Roles', 'Reading buddy, storyteller'],
+  ['Location', 'Lajpat Nagar, Delhi'],
+  ['Dates', 'Sat 14 – Sun 15 Dec'],
+  ['Schedule', '10 am – 1 pm'],
+  ['Accommodation', 'Not needed'],
+  ['Fees', 'Free'],
 ]
 
 function NgoPage({ dim }) {
@@ -331,24 +331,24 @@ function NgoPage({ dim }) {
           <span className="grid size-[24px] place-items-center rounded-full bg-white">
             <Play className="ml-[2px] size-[11px]" fill={INK} color={INK} />
           </span>
-          a message from the team · 1:12
+          A message from the team · 1:12
         </span>
       </div>
       <div className="-mt-[14px] relative rounded-t-[22px] bg-white px-[20px] pt-[18px]">
         <span className="rounded-full px-[10px] py-[4px] text-[11px] font-semibold" style={{ background: '#ffe3ec', color: '#c2456f' }}>
-          education · community
+          Education · community
         </span>
-        <p className="mt-[10px] text-[22px] font-bold leading-tight">weekend reading circle</p>
+        <p className="mt-[10px] text-[22px] font-bold leading-tight">Weekend reading circle</p>
         <div className="mt-[6px] flex items-center gap-[6px] text-[12.5px]" style={{ color: MUTED }}>
-          pustak ghar <BadgeCheck className="size-[15px]" style={{ color: INDIGO }} />
+          Pustak Ghar <BadgeCheck className="size-[15px]" style={{ color: INDIGO }} />
           <span className="mx-[2px]">·</span>
           <Star className="size-[13px]" fill={SUN} color={SUN} /> 4.8 <span>(126 reviews)</span>
         </div>
         <div className="mt-[14px] grid grid-cols-3 rounded-[14px] py-[10px] text-center" style={{ background: BG }}>
           {[
-            ['24/30', 'spots filled'],
-            ['3', 'friends going'],
-            ['2 km', 'from you'],
+            ['24/30', 'Spots filled'],
+            ['3', 'Friends going'],
+            ['2 km', 'From you'],
           ].map(([v, l]) => (
             <div key={l}>
               <p className="text-[15px] font-bold">{v}</p>
@@ -371,9 +371,9 @@ function NgoPage({ dim }) {
       </div>
       <div className="absolute inset-x-0 bottom-0 flex gap-[10px] border-t border-[#efedf6] bg-white px-[20px] pb-[26px] pt-[12px]">
         <Btn ghost className="w-[96px]">
-          donate
+          Donate
         </Btn>
-        <Btn className="flex-1">volunteer</Btn>
+        <Btn className="flex-1">Volunteer</Btn>
       </div>
       {dim && <div className="absolute inset-0 bg-[#1d1b33]/55" />}
     </div>
@@ -386,16 +386,16 @@ function ConfirmScreen() {
       <NgoPage dim />
       <div className="absolute inset-x-0 bottom-0 rounded-t-[26px] bg-white px-[20px] pb-[28px] pt-[10px]">
         <span className="mx-auto block h-[5px] w-[40px] rounded-full bg-[#dcdaea]" />
-        <p className="mt-[16px] text-[20px] font-bold">confirm your spot</p>
+        <p className="mt-[16px] text-[20px] font-bold">Confirm your spot</p>
         <p className="mt-[4px] text-[13px]" style={{ color: MUTED }}>
-          weekend reading circle · pustak ghar
+          Weekend reading circle · Pustak Ghar
         </p>
         <ul className="mt-[14px] space-y-[10px] rounded-[16px] p-[14px] text-[13px]" style={{ background: BG }}>
           {[
-            [Users, 'role', 'reading buddy'],
-            [CalendarDays, 'date', 'sat, 14 dec'],
-            [Clock, 'time', '10 am – 1 pm'],
-            [MapPin, 'place', 'lajpat nagar, delhi'],
+            [Users, 'Role', 'Reading buddy'],
+            [CalendarDays, 'Date', 'Sat, 14 Dec'],
+            [Clock, 'Time', '10 am – 1 pm'],
+            [MapPin, 'Place', 'Lajpat Nagar, Delhi'],
           ].map(([I, k, v]) => (
             <li key={k} className="flex items-center gap-[10px]">
               <span className="grid size-[30px] place-items-center rounded-[9px] bg-white">
@@ -409,13 +409,13 @@ function ConfirmScreen() {
           ))}
         </ul>
         <p className="mt-[12px] flex items-center gap-[8px] text-[12px]" style={{ color: MUTED }}>
-          <Bell className="size-[14px]" style={{ color: INDIGO }} /> we’ll remind you a day before
+          <Bell className="size-[14px]" style={{ color: INDIGO }} /> We’ll remind you a day before
         </p>
         <div className="mt-[16px] flex gap-[10px]">
           <Btn ghost className="flex-1">
-            cancel
+            Cancel
           </Btn>
-          <Btn className="flex-1">confirm</Btn>
+          <Btn className="flex-1">Confirm</Btn>
         </div>
       </div>
     </div>
@@ -433,9 +433,9 @@ function DoneScreen() {
             <Check className="size-[28px] text-white" strokeWidth={3} />
           </span>
         </span>
-        <p className="mt-[14px] text-[24px] font-bold">you’re in!</p>
+        <p className="mt-[14px] text-[24px] font-bold">You’re in!</p>
         <p className="mt-[4px] text-[13px]" style={{ color: MUTED }}>
-          weekend reading circle · reading buddy
+          Weekend reading circle · reading buddy
         </p>
         <p className="mx-auto mt-[10px] flex w-fit items-center gap-[6px] rounded-full px-[12px] py-[5px] text-[12px] font-semibold" style={{ background: '#fff4da', color: '#a86a06' }}>
           <Flame className="size-[13px]" /> +30 points when you check in
@@ -443,14 +443,14 @@ function DoneScreen() {
       </div>
       <div className="mx-[20px] mt-[16px] rounded-[18px] border border-[#efedf6] p-[14px]">
         <div className="flex items-center justify-between">
-          <p className="text-[15px] font-bold">december</p>
+          <p className="text-[15px] font-bold">December</p>
           <span className="flex gap-[14px]" style={{ color: MUTED }}>
             <ChevronLeft className="size-[17px]" />
             <ChevronRight className="size-[17px]" />
           </span>
         </div>
         <div className="mt-[10px] grid grid-cols-7 gap-y-[6px] text-center text-[12px]">
-          {['m', 't', 'w', 't', 'f', 's', 's'].map((d, i) => (
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
             <span key={i} className="text-[10.5px] font-semibold" style={{ color: '#9b98b2' }}>
               {d}
             </span>
@@ -472,12 +472,12 @@ function DoneScreen() {
           ))}
         </div>
         <p className="mt-[10px] flex items-center gap-[6px] border-t border-[#efedf6] pt-[10px] text-[12px]" style={{ color: MUTED }}>
-          <span className="size-[8px] rounded-full" style={{ background: '#f07a9a' }} /> reminder set for fri, 13 dec
+          <span className="size-[8px] rounded-full" style={{ background: '#f07a9a' }} /> Reminder set for Fri, 13 Dec
         </p>
       </div>
       <div className="absolute inset-x-[20px] bottom-[28px] space-y-[10px]">
-        <Btn>back to home</Btn>
-        <Btn ghost>cancel the event</Btn>
+        <Btn>Back to home</Btn>
+        <Btn ghost>Cancel the event</Btn>
       </div>
     </div>
   )
@@ -485,17 +485,17 @@ function DoneScreen() {
 
 function RewardsScreen() {
   const badges = [
-    [Footprints, 'first step', '#ffb38a'],
-    [BookOpen, 'bookworm', PINK],
-    [Flame, 'weekend hero', SUN],
-    [Lock, 'team player', '#d8d6e6'],
+    [Footprints, 'First step', '#ffb38a'],
+    [BookOpen, 'Bookworm', PINK],
+    [Flame, 'Weekend hero', SUN],
+    [Lock, 'Team player', '#d8d6e6'],
   ]
   return (
     <div className="relative h-full font-[Satoshi,sans-serif]" style={{ background: BG, color: INK }}>
       <StatusBar />
       <div className="px-[20px]">
         <div className="mt-[6px] flex items-center justify-between">
-          <p className="text-[22px] font-bold">your impact</p>
+          <p className="text-[22px] font-bold">Your impact</p>
           <span className="grid size-[40px] place-items-center rounded-full bg-white">
             <Share2 className="size-[18px]" />
           </span>
@@ -507,20 +507,20 @@ function RewardsScreen() {
           </svg>
           <div>
             <p className="text-[12px] font-semibold tracking-[0.02em]" style={{ color: INDIGO }}>
-              level 3 · helper
+              Level 3 · helper
             </p>
             <p className="mt-[2px] text-[24px] font-bold leading-none">
               640 <span className="text-[13px] font-medium" style={{ color: MUTED }}>/ 1000 pts</span>
             </p>
             <p className="mt-[6px] text-[12px]" style={{ color: MUTED }}>
-              12 hours · 5 ngos · 3 causes
+              12 hours · 5 NGOs · 3 causes
             </p>
           </div>
         </div>
 
         <div className="mt-[12px] rounded-[20px] bg-white p-[16px]">
           <div className="flex items-baseline justify-between">
-            <p className="text-[14px] font-bold">december goal</p>
+            <p className="text-[14px] font-bold">December goal</p>
             <p className="text-[12px] font-semibold" style={{ color: INDIGO }}>
               6 / 10 hours
             </p>
@@ -532,7 +532,7 @@ function RewardsScreen() {
           </div>
         </div>
 
-        <p className="mt-[16px] text-[15px] font-bold">badges</p>
+        <p className="mt-[16px] text-[15px] font-bold">Badges</p>
         <div className="mt-[10px] grid grid-cols-4 gap-[8px] text-center">
           {badges.map(([I, t, c]) => (
             <div key={t}>
@@ -551,17 +551,17 @@ function RewardsScreen() {
             <Play className="ml-[2px] size-[16px]" fill="#fff" />
           </span>
           <div className="text-[12.5px] leading-snug">
-            <p className="font-bold">pustak ghar sent you a thank-you</p>
-            <p className="text-white/70">watch · 0:42</p>
+            <p className="font-bold">Pustak Ghar sent you a thank-you</p>
+            <p className="text-white/70">Watch · 0:42</p>
           </div>
         </div>
 
-        <p className="mt-[14px] text-[15px] font-bold">friends this month</p>
+        <p className="mt-[14px] text-[15px] font-bold">Friends this month</p>
         <ul className="mt-[6px]">
           {[
-            ['aman', 9, '#7fd6b4'],
-            ['you', 6, '#ffb38a'],
-            ['kavya', 4, '#a9b1ff'],
+            ['Aman', 9, '#7fd6b4'],
+            ['You', 6, '#ffb38a'],
+            ['Kavya', 4, '#a9b1ff'],
           ].map(([n, h, c], i) => (
             <li key={n} className="flex items-center gap-[10px] py-[5px] text-[13px]">
               <span className="w-[12px] text-[12px] font-bold" style={{ color: MUTED }}>
@@ -570,7 +570,7 @@ function RewardsScreen() {
               <span className="grid size-[28px] place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: c }}>
                 {n[0].toUpperCase()}
               </span>
-              <span className={clsx('flex-1', n === 'you' && 'font-bold')}>{n}</span>
+              <span className={clsx('flex-1', n === 'You' && 'font-bold')}>{n}</span>
               <span className="font-semibold">{h} hrs</span>
             </li>
           ))}
@@ -677,13 +677,13 @@ function WelcomeScreen() {
         <span className="grid size-[46px] place-items-center rounded-[14px] bg-white">
           <HeartHandshake className="size-[24px]" style={{ color: INDIGO }} />
         </span>
-        <p className="mt-[16px] text-[32px] font-bold leading-[1.05]">better place</p>
-        <p className="mt-[8px] text-[15px] leading-snug text-white/80">find causes near you, volunteer with friends, and level up as you go.</p>
+        <p className="mt-[16px] text-[32px] font-bold leading-[1.05]">Better Place</p>
+        <p className="mt-[8px] text-[15px] leading-snug text-white/80">Find causes near you, volunteer with friends, and level up as you go.</p>
         <span className="mt-[22px] grid h-[50px] place-items-center rounded-[14px] bg-white text-[15px] font-semibold" style={{ color: INDIGO }}>
-          get started
+          Get started
         </span>
         <p className="mt-[14px] text-center text-[13.5px] text-white/80">
-          i already have an account · <span className="font-semibold text-white">log in</span>
+          I already have an account · <span className="font-semibold text-white">Log in</span>
         </p>
       </div>
     </Page>
@@ -695,28 +695,28 @@ function SignupScreen() {
     <Page bg="#fff">
       <StatusBar />
       <Steps n={1} />
-      <Title sub="one account for every ngo — no more forms on each website.">create your account</Title>
+      <Title sub="One account for every NGO — no more forms on each website.">Create your account</Title>
       <div className="px-[20px]">
         <span className="mt-[20px] flex h-[48px] items-center justify-center gap-[10px] rounded-[14px] text-[14px] font-semibold" style={{ boxShadow: 'inset 0 0 0 1px #e4e2ee' }}>
           <span className="grid size-[20px] place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: '#ea4335' }}>
             G
           </span>
-          continue with google
+          Continue with Google
         </span>
         <p className="my-[14px] flex items-center gap-[10px] text-[12px]" style={{ color: '#9b98b2' }}>
-          <span className="h-px flex-1 bg-[#e4e2ee]" /> or with email <span className="h-px flex-1 bg-[#e4e2ee]" />
+          <span className="h-px flex-1 bg-[#e4e2ee]" /> Or with email <span className="h-px flex-1 bg-[#e4e2ee]" />
         </p>
-        <Field label="full name" value="riya sharma" />
-        <Field label="email" value="riya@example.com" icon={Mail} focus />
-        <Field label="password" value="••••••••" icon={Lock} masked />
+        <Field label="Full name" value="Riya Sharma" />
+        <Field label="Email" value="riya@example.com" icon={Mail} focus />
+        <Field label="Password" value="••••••••" icon={Lock} masked />
         <p className="mt-[12px] flex items-center gap-[6px] text-[12px]" style={{ color: MINT }}>
-          <Check className="size-[14px]" strokeWidth={3} /> strong password
+          <Check className="size-[14px]" strokeWidth={3} /> Strong password
         </p>
       </div>
       <Bottom>
-        <Btn>create account</Btn>
+        <Btn>Create account</Btn>
         <p className="text-center text-[11.5px]" style={{ color: MUTED }}>
-          by continuing you agree to the terms and privacy policy
+          By continuing you agree to the terms and privacy policy
         </p>
       </Bottom>
     </Page>
@@ -729,26 +729,26 @@ function LoginScreen() {
       <StatusBar />
       <div className="px-[20px] pt-[30px]">
         <Avatar size={76} />
-        <p className="mt-[16px] text-[26px] font-bold leading-tight">welcome back, riya</p>
+        <p className="mt-[16px] text-[26px] font-bold leading-tight">Welcome back, Riya</p>
         <p className="mt-[6px] text-[13.5px]" style={{ color: MUTED }}>
-          you’re 4 hours from your next badge.
+          You’re 4 hours from your next badge.
         </p>
         <span className="mt-[22px] flex h-[48px] items-center justify-center gap-[10px] rounded-[14px] text-[14px] font-semibold" style={{ boxShadow: 'inset 0 0 0 1px #e4e2ee' }}>
           <span className="grid size-[20px] place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: '#ea4335' }}>
             G
           </span>
-          continue with google
+          Continue with Google
         </span>
-        <Field label="email" value="riya@example.com" icon={Mail} />
-        <Field label="password" value="••••••••" icon={Lock} masked focus />
+        <Field label="Email" value="riya@example.com" icon={Mail} />
+        <Field label="Password" value="••••••••" icon={Lock} masked focus />
         <p className="mt-[12px] text-right text-[12.5px] font-semibold" style={{ color: INDIGO }}>
-          forgot password?
+          Forgot password?
         </p>
       </div>
       <Bottom>
-        <Btn>log in</Btn>
+        <Btn>Log in</Btn>
         <p className="text-center text-[13px]" style={{ color: MUTED }}>
-          new here? <span className="font-semibold" style={{ color: INDIGO }}>create an account</span>
+          New here? <span className="font-semibold" style={{ color: INDIGO }}>Create an account</span>
         </p>
       </Bottom>
     </Page>
@@ -760,37 +760,37 @@ function DetailsScreen() {
     <Page bg="#fff">
       <StatusBar />
       <Steps n={2} />
-      <Title sub="only what ngos need — filled in once, shared when you sign up.">a little about you</Title>
+      <Title sub="Only what NGOs need — filled in once, shared when you sign up.">A little about you</Title>
       <div className="px-[20px]">
-        <Field label="city" value="new delhi" icon={MapPin} />
+        <Field label="City" value="New Delhi" icon={MapPin} />
         <p className="mt-[16px] text-[12px] font-semibold" style={{ color: MUTED }}>
-          how much time can you give?
+          How much time can you give?
         </p>
         <div className="mt-[8px] flex flex-wrap gap-[8px]">
-          <Chip>a few hours a month</Chip>
-          <Chip on>weekends</Chip>
-          <Chip>every week</Chip>
+          <Chip>A few hours a month</Chip>
+          <Chip on>Weekends</Chip>
+          <Chip>Every week</Chip>
         </div>
         <p className="mt-[16px] text-[12px] font-semibold" style={{ color: MUTED }}>
-          how would you like to help?
+          How would you like to help?
         </p>
         <div className="mt-[8px] flex flex-wrap gap-[8px]">
-          <Chip on>on-site</Chip>
-          <Chip on>online</Chip>
-          <Chip>one-time</Chip>
-          <Chip>long-term</Chip>
+          <Chip on>On-site</Chip>
+          <Chip on>Online</Chip>
+          <Chip>One-time</Chip>
+          <Chip>Long-term</Chip>
         </div>
         <p className="mt-[16px] text-[12px] font-semibold" style={{ color: MUTED }}>
-          languages
+          Languages
         </p>
         <div className="mt-[8px] flex flex-wrap gap-[8px]">
-          <Chip on>hindi</Chip>
-          <Chip on>english</Chip>
-          <Chip icon={Plus}>add</Chip>
+          <Chip on>Hindi</Chip>
+          <Chip on>English</Chip>
+          <Chip icon={Plus}>Add</Chip>
         </div>
       </div>
       <Bottom>
-        <Btn>continue</Btn>
+        <Btn>Continue</Btn>
       </Bottom>
     </Page>
   )
@@ -802,16 +802,16 @@ function AvatarScreen() {
     <Page bg="#fff">
       <StatusBar />
       <Steps n={3} />
-      <Title sub="it grows with you — new looks unlock as you level up.">make your avatar</Title>
+      <Title sub="It grows with you — new looks unlock as you level up.">Make your avatar</Title>
       <div className="relative mx-auto mt-[18px] w-fit">
         <Avatar size={150} />
         <span className="absolute -bottom-[6px] left-1/2 flex -translate-x-1/2 items-center gap-[4px] whitespace-nowrap rounded-full bg-white px-[10px] py-[4px] text-[11px] font-bold shadow-[0_4px_12px_rgba(29,27,51,0.12)]" style={{ color: INDIGO }}>
-          <Award className="size-[12px]" /> level 1 · newcomer
+          <Award className="size-[12px]" /> Level 1 · newcomer
         </span>
       </div>
       <div className="mt-[24px] px-[20px]">
         <p className="text-[12px] font-semibold" style={{ color: MUTED }}>
-          skin tone
+          Skin tone
         </p>
         <div className="mt-[8px] flex gap-[10px]">
           {skins.map((c, i) => (
@@ -819,7 +819,7 @@ function AvatarScreen() {
           ))}
         </div>
         <p className="mt-[16px] text-[12px] font-semibold" style={{ color: MUTED }}>
-          hair
+          Hair
         </p>
         <div className="mt-[8px] grid grid-cols-4 gap-[10px]">
           {[0, 1, 2, 3].map((i) => (
@@ -831,11 +831,11 @@ function AvatarScreen() {
           ))}
         </div>
         <p className="mt-[16px] flex items-center gap-[6px] text-[12px]" style={{ color: '#9b98b2' }}>
-          <Lock className="size-[13px]" /> hats and badges unlock at level 2
+          <Lock className="size-[13px]" /> Hats and badges unlock at level 2
         </p>
       </div>
       <Bottom>
-        <Btn>continue</Btn>
+        <Btn>Continue</Btn>
       </Bottom>
     </Page>
   )
@@ -848,7 +848,7 @@ function TourScreen() {
       <Steps n={4} />
       <div className="flex justify-end px-[20px] pt-[10px]">
         <span className="text-[13px] font-semibold" style={{ color: MUTED }}>
-          skip tour
+          Skip tour
         </span>
       </div>
       <div className="mx-[20px] mt-[10px] overflow-hidden rounded-[26px]">
@@ -856,11 +856,11 @@ function TourScreen() {
       </div>
       <div className="px-[24px] pt-[22px] text-center">
         <p className="text-[12px] font-semibold" style={{ color: INDIGO }}>
-          quick tour · 1 of 3
+          Quick tour · 1 of 3
         </p>
-        <p className="mt-[8px] text-[24px] font-bold leading-tight">causes near you, sorted by level</p>
+        <p className="mt-[8px] text-[24px] font-bold leading-tight">Causes near you, sorted by level</p>
         <p className="mt-[8px] text-[13.5px] leading-snug" style={{ color: MUTED }}>
-          community, city, national or international — filter by what you can give.
+          Community, city, national or international — filter by what you can give.
         </p>
         <div className="mt-[16px] flex justify-center gap-[6px]">
           <span className="h-[6px] w-[22px] rounded-full" style={{ background: INDIGO }} />
@@ -869,7 +869,7 @@ function TourScreen() {
         </div>
       </div>
       <Bottom>
-        <Btn>next</Btn>
+        <Btn>Next</Btn>
       </Bottom>
     </Page>
   )
@@ -877,20 +877,20 @@ function TourScreen() {
 
 function InterestsScreen() {
   const causes = [
-    [BookOpen, 'education', true],
-    [Sprout, 'environment', true],
-    [Soup, 'hunger', false],
-    [PawPrint, 'animals', true],
-    [HeartHandshake, 'elder care', false],
-    [Stethoscope, 'health', false],
-    [Baby, 'children', true],
-    [LifeBuoy, 'disaster relief', false],
-    [Brush, 'art & culture', false],
+    [BookOpen, 'Education', true],
+    [Sprout, 'Environment', true],
+    [Soup, 'Hunger', false],
+    [PawPrint, 'Animals', true],
+    [HeartHandshake, 'Elder care', false],
+    [Stethoscope, 'Health', false],
+    [Baby, 'Children', true],
+    [LifeBuoy, 'Disaster relief', false],
+    [Brush, 'Art & culture', false],
   ]
   return (
     <Page bg="#fff">
       <StatusBar />
-      <Title sub="pick three or more — your recommendations start here.">what do you care about?</Title>
+      <Title sub="Pick three or more — your recommendations start here.">What do you care about?</Title>
       <div className="mt-[18px] grid grid-cols-3 gap-[10px] px-[20px]">
         {causes.map(([I, t, on]) => (
           <span
@@ -909,7 +909,7 @@ function InterestsScreen() {
         ))}
       </div>
       <Bottom>
-        <Btn>continue · 4 picked</Btn>
+        <Btn>Continue · 4 picked</Btn>
       </Bottom>
     </Page>
   )
@@ -917,18 +917,18 @@ function InterestsScreen() {
 
 function FriendsScreen() {
   const people = [
-    ['aman', 'volunteers with 3 ngos', '#7fd6b4', true],
-    ['kavya', 'level 4 · mentor', '#a9b1ff', true],
-    ['sameer', 'new to better place', '#ffb38a', false],
-    ['neha', 'in your contacts', '#f29bb9', false],
+    ['Aman', 'Volunteers with 3 NGOs', '#7fd6b4', true],
+    ['Kavya', 'Level 4 · mentor', '#a9b1ff', true],
+    ['Sameer', 'New to Better Place', '#ffb38a', false],
+    ['Neha', 'In your contacts', '#f29bb9', false],
   ]
   return (
     <Page bg="#fff">
       <StatusBar />
-      <Title sub="see where your friends are going, and go together.">volunteer with friends</Title>
+      <Title sub="See where your friends are going, and go together.">Volunteer with friends</Title>
       <div className="px-[20px]">
         <span className="mt-[16px] flex h-[46px] items-center gap-[10px] rounded-[14px] px-[14px] text-[13.5px]" style={{ background: BG, color: '#9b98b2' }}>
-          <Search className="size-[17px]" /> search by name or number
+          <Search className="size-[17px]" /> Search by name or number
         </span>
         <ul className="mt-[8px]">
           {people.map(([n, sub, c, added]) => (
@@ -947,19 +947,19 @@ function FriendsScreen() {
                 style={added ? { background: '#e6f7f1', color: '#1f8a68' } : { background: INDIGO, color: '#fff' }}
               >
                 {added ? <Check className="size-[13px]" strokeWidth={3} /> : <UserPlus className="size-[13px]" />}
-                {added ? 'added' : 'add'}
+                {added ? 'Added' : 'Add'}
               </span>
             </li>
           ))}
         </ul>
         <span className="mt-[14px] flex items-center gap-[10px] rounded-[14px] p-[14px] text-[13px] font-semibold" style={{ background: '#eeedfb', color: INDIGO }}>
-          <Link className="size-[17px]" /> invite with a link · you both get 20 points
+          <Link className="size-[17px]" /> Invite with a link · you both get 20 points
         </span>
       </div>
       <Bottom>
-        <Btn>done</Btn>
+        <Btn>Done</Btn>
         <p className="text-center text-[13px] font-semibold" style={{ color: MUTED }}>
-          skip for now
+          Skip for now
         </p>
       </Bottom>
     </Page>
@@ -971,18 +971,18 @@ function SavedScreen() {
     <Page tab="saved">
       <StatusBar />
       <div className="px-[20px]">
-        <p className="mt-[6px] text-[22px] font-bold">saved</p>
+        <p className="mt-[6px] text-[22px] font-bold">Saved</p>
         <div className="mt-[12px] flex rounded-[14px] bg-white p-[4px] text-[13px] font-semibold">
           <span className="flex-1 rounded-[11px] py-[8px] text-center text-white" style={{ background: INDIGO }}>
-            enrolled · 2
+            Enrolled · 2
           </span>
           <span className="flex-1 py-[8px] text-center" style={{ color: MUTED }}>
-            saved for later · 3
+            Saved for later · 3
           </span>
         </div>
         {[
-          ['read', 'weekend reading circle', 'pustak ghar', 'sat, 14 dec', 'in 3 days', 'reading buddy'],
-          ['green', 'yamuna clean-up', 'green yamuna', 'every 3rd sunday', 'long-term', 'team lead'],
+          ['read', 'Weekend reading circle', 'Pustak Ghar', 'Sat, 14 Dec', 'In 3 days', 'reading buddy'],
+          ['green', 'Yamuna clean-up', 'Green Yamuna', 'Every 3rd Sunday', 'Long-term', 'team lead'],
         ].map(([k, t, o, d, when, role]) => (
           <div key={t} className="mt-[12px] overflow-hidden rounded-[18px] bg-white">
             <div className="flex gap-[12px] p-[12px]">
@@ -996,21 +996,21 @@ function SavedScreen() {
                   <CalendarDays className="size-[13px]" style={{ color: INDIGO }} /> {d}
                 </p>
               </div>
-              <span className="h-fit rounded-full px-[9px] py-[3px] text-[10.5px] font-bold" style={{ background: when === 'in 3 days' ? '#ffe3ec' : '#e6f7f1', color: when === 'in 3 days' ? '#c2456f' : '#1f8a68' }}>
+              <span className="h-fit rounded-full px-[9px] py-[3px] text-[10.5px] font-bold" style={{ background: when === 'In 3 days' ? '#ffe3ec' : '#e6f7f1', color: when === 'In 3 days' ? '#c2456f' : '#1f8a68' }}>
                 {when}
               </span>
             </div>
             <div className="flex border-t border-[#efedf6] text-[12.5px] font-semibold">
               <span className="flex flex-1 items-center justify-center gap-[6px] py-[10px]" style={{ color: INDIGO }}>
-                <MessageCircle className="size-[14px]" /> group chat
+                <MessageCircle className="size-[14px]" /> Group chat
               </span>
               <span className="flex flex-1 items-center justify-center gap-[6px] border-l border-[#efedf6] py-[10px]" style={{ color: INDIGO }}>
-                <Navigation className="size-[14px]" /> directions
+                <Navigation className="size-[14px]" /> Directions
               </span>
             </div>
           </div>
         ))}
-        <p className="mt-[16px] text-[13px] font-bold">saved for later</p>
+        <p className="mt-[16px] text-[13px] font-bold">Saved for later</p>
         <div className="mt-[8px] flex gap-[10px]">
           {['food', 'paws', 'care'].map((k) => (
             <Illo key={k} kind={k} className="h-[70px] flex-1 rounded-[14px]" icon={22} />
@@ -1027,33 +1027,33 @@ function HelpScreen() {
       <StatusBar />
       <div className="flex items-center gap-[10px] px-[20px] pt-[6px]">
         <ChevronLeft className="size-[20px]" />
-        <p className="text-[15px] font-bold">other ways to help</p>
+        <p className="text-[15px] font-bold">Other ways to help</p>
       </div>
       <p className="px-[20px] pt-[6px] text-[13px]" style={{ color: MUTED }}>
-        pustak ghar · can’t make the dates? you can still help.
+        Pustak Ghar · can’t make the dates? You can still help.
       </p>
       <div className="mx-[20px] mt-[16px] rounded-[20px] p-[16px]" style={{ background: BG }}>
         <p className="flex items-center gap-[8px] text-[14.5px] font-bold">
-          <Gift className="size-[18px]" style={{ color: '#c2456f' }} /> donate
+          <Gift className="size-[18px]" style={{ color: '#c2456f' }} /> Donate
         </p>
         <div className="mt-[12px] grid grid-cols-4 gap-[8px] text-center text-[13px] font-bold">
-          {['₹100', '₹250', '₹500', 'other'].map((a, i) => (
+          {['₹100', '₹250', '₹500', 'Other'].map((a, i) => (
             <span key={a} className="rounded-[12px] py-[10px]" style={i === 1 ? { background: INDIGO, color: '#fff' } : { background: '#fff' }}>
               {a}
             </span>
           ))}
         </div>
         <p className="mt-[10px] flex items-center gap-[6px] text-[12px]" style={{ color: MUTED }}>
-          <Repeat className="size-[13px]" /> make it monthly
+          <Repeat className="size-[13px]" /> Make it monthly
           <span className="ml-auto h-[20px] w-[34px] rounded-full bg-[#dcdaea] p-[2px]">
             <span className="block size-[16px] rounded-full bg-white" />
           </span>
         </p>
       </div>
       {[
-        [Megaphone, 'spread the word', 'share this drive with your friends', '#f6b93b'],
-        [Pencil, 'share a skill', 'design, writing, teaching or tech — from home', INDIGO],
-        [BookOpen, 'give books', 'drop off at a collection point near you', MINT],
+        [Megaphone, 'Spread the word', 'Share this drive with your friends', '#f6b93b'],
+        [Pencil, 'Share a skill', 'Design, writing, teaching or tech — from home', INDIGO],
+        [BookOpen, 'Give books', 'Drop off at a collection point near you', MINT],
       ].map(([I, t, b, c]) => (
         <div key={t} className="mx-[20px] mt-[10px] flex items-center gap-[12px] rounded-[18px] border border-[#efedf6] p-[14px]">
           <span className="grid size-[42px] place-items-center rounded-[13px]" style={{ background: `${c}22` }}>
@@ -1069,7 +1069,7 @@ function HelpScreen() {
         </div>
       ))}
       <Bottom>
-        <Btn>donate ₹250</Btn>
+        <Btn>Donate ₹250</Btn>
       </Bottom>
     </Page>
   )
@@ -1077,29 +1077,29 @@ function HelpScreen() {
 
 function ChatListScreen() {
   const rows = [
-    ['weekend reading circle', 'kavya: see you all on saturday!', '2m', 3, 'read', true],
-    ['aman', 'that clean-up was so much fun', '1h', 0, '#7fd6b4'],
-    ['yamuna clean-up', 'green yamuna: gloves provided 🧤', '3h', 1, 'green', true],
-    ['kavya', 'sending you the form', 'mon', 0, '#a9b1ff'],
-    ['pustak ghar', 'thank you for signing up, riya!', 'sun', 0, 'read', true],
+    ['Weekend reading circle', 'Kavya: See you all on Saturday!', '2m', 3, 'read', true],
+    ['Aman', 'That clean-up was so much fun', '1h', 0, '#7fd6b4'],
+    ['Yamuna clean-up', 'Green Yamuna: Gloves provided 🧤', '3h', 1, 'green', true],
+    ['Kavya', 'Sending you the form', 'Mon', 0, '#a9b1ff'],
+    ['Pustak Ghar', 'Thank you for signing up, Riya!', 'Sun', 0, 'read', true],
   ]
   return (
     <Page tab="chat">
       <StatusBar />
       <div className="px-[20px]">
         <div className="mt-[6px] flex items-center justify-between">
-          <p className="text-[22px] font-bold">chat</p>
+          <p className="text-[22px] font-bold">Chat</p>
           <span className="grid size-[38px] place-items-center rounded-full bg-white">
             <Pencil className="size-[17px]" />
           </span>
         </div>
         <span className="mt-[12px] flex h-[44px] items-center gap-[10px] rounded-[14px] bg-white px-[14px] text-[13.5px]" style={{ color: '#9b98b2' }}>
-          <Search className="size-[17px]" /> search chats
+          <Search className="size-[17px]" /> Search chats
         </span>
         <div className="mt-[12px] flex gap-[8px]">
-          <Chip on>all</Chip>
-          <Chip>friends</Chip>
-          <Chip>ngos joined</Chip>
+          <Chip on>All</Chip>
+          <Chip>Friends</Chip>
+          <Chip>NGOs joined</Chip>
         </div>
         <ul className="mt-[10px] overflow-hidden rounded-[18px] bg-white">
           {rows.map(([n, m, t, u, av, group]) => (
@@ -1162,7 +1162,7 @@ function EventChatScreen() {
         <ChevronLeft className="size-[20px]" />
         <Illo kind="read" className="size-[38px] rounded-[12px]" icon={16} />
         <div className="flex-1">
-          <p className="text-[14.5px] font-bold leading-tight">weekend reading circle</p>
+          <p className="text-[14.5px] font-bold leading-tight">Weekend reading circle</p>
           <p className="flex items-center gap-[6px] text-[11.5px]" style={{ color: MUTED }}>
             <Faces n={3} size={14} /> 24 volunteers · 5 online
           </p>
@@ -1172,25 +1172,25 @@ function EventChatScreen() {
       <div className="mx-[16px] mt-[12px] flex items-start gap-[10px] rounded-[14px] p-[11px] text-[12.5px] leading-snug" style={{ background: '#fff4da' }}>
         <Pin className="mt-[2px] size-[14px] shrink-0" style={{ color: '#a86a06' }} />
         <p>
-          <span className="font-bold">pustak ghar:</span> bring a book you loved as a kid. we start at 10 sharp — see you there!
+          <span className="font-bold">Pustak Ghar:</span> Bring a book you loved as a kid. We start at 10 sharp — see you there!
         </p>
       </div>
       <div className="space-y-[14px] px-[16px] pt-[16px]">
-        <Msg who="kavya" c="#a9b1ff">
-          first time as a storyteller — any tips? 😅
+        <Msg who="Kavya" c="#a9b1ff">
+          First time as a storyteller — any tips? 😅
         </Msg>
-        <Msg who="aman" c="#7fd6b4">
-          do the voices. the kids love it
+        <Msg who="Aman" c="#7fd6b4">
+          Do the voices. The kids love it
         </Msg>
-        <Msg me>i’m bringing a stack of panchatantra stories 📚</Msg>
-        <Msg who="kavya" c="#a9b1ff">
-          perfect, let’s pair up!
+        <Msg me>I’m bringing a stack of Panchatantra stories 📚</Msg>
+        <Msg who="Kavya" c="#a9b1ff">
+          Perfect, let’s pair up!
         </Msg>
       </div>
       <div className="absolute inset-x-0 bottom-0 flex items-center gap-[10px] border-t border-[#e7e5f2] bg-white px-[16px] pb-[26px] pt-[10px]">
         <Paperclip className="size-[20px]" style={{ color: '#9b98b2' }} />
         <span className="flex h-[42px] flex-1 items-center rounded-full px-[14px] text-[13.5px]" style={{ background: BG, color: '#9b98b2' }}>
-          message the group
+          Message the group
         </span>
         <span className="grid size-[42px] place-items-center rounded-full" style={{ background: INDIGO }}>
           <Send className="size-[17px] text-white" />
@@ -1231,37 +1231,37 @@ function EventDayScreen() {
           <Navigation className="size-[19px] text-white" />
         </span>
         <div className="flex-1">
-          <p className="text-[15px] font-bold leading-tight">turn left in 300 m</p>
+          <p className="text-[15px] font-bold leading-tight">Turn left in 300 m</p>
           <p className="text-[12px]" style={{ color: MUTED }}>
-            onto ring road · 1.2 km to go
+            Onto Ring Road · 1.2 km to go
           </p>
         </div>
       </div>
       <span className="absolute right-[16px] top-[124px] flex items-center gap-[6px] rounded-full bg-[#1d1b33] px-[12px] py-[7px] text-[11.5px] font-semibold text-white">
-        <Bike className="size-[14px]" /> two-wheeler · <Mic className="size-[13px]" /> voice on
+        <Bike className="size-[14px]" /> Two-wheeler · <Mic className="size-[13px]" /> Voice on
       </span>
       <div className="absolute inset-x-0 bottom-0 rounded-t-[26px] bg-white px-[20px] pb-[28px] pt-[10px] shadow-[0_-10px_30px_rgba(29,27,51,0.1)]">
         <span className="mx-auto block h-[5px] w-[40px] rounded-full bg-[#dcdaea]" />
         <div className="mt-[14px] flex items-center justify-between">
           <div>
             <p className="text-[12px] font-semibold" style={{ color: '#c2456f' }}>
-              today · 10 am
+              Today · 10 am
             </p>
-            <p className="text-[18px] font-bold">weekend reading circle</p>
+            <p className="text-[18px] font-bold">Weekend reading circle</p>
             <p className="text-[12.5px]" style={{ color: MUTED }}>
-              arriving 9:46 · 6 min by scooter
+              Arriving 9:46 · 6 min by scooter
             </p>
           </div>
           <Faces n={3} size={26} />
         </div>
         <p className="mt-[10px] flex items-center gap-[6px] text-[12px]" style={{ color: MUTED }}>
-          <Users className="size-[14px]" style={{ color: INDIGO }} /> aman and 2 friends are already there
+          <Users className="size-[14px]" style={{ color: INDIGO }} /> Aman and 2 friends are already there
         </p>
         <div className="mt-[14px] flex gap-[10px]">
           <Btn ghost className="w-[110px]">
-            message
+            Message
           </Btn>
-          <Btn className="flex-1">check in</Btn>
+          <Btn className="flex-1">Check in</Btn>
         </div>
       </div>
     </Page>
@@ -1280,7 +1280,7 @@ function ThanksScreen() {
           <Play className="ml-[4px] size-[24px]" fill={INK} color={INK} />
         </span>
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-[16px] text-white">
-          <p className="text-[11.5px] font-semibold text-white/80">a thank-you from pustak ghar · 0:42</p>
+          <p className="text-[11.5px] font-semibold text-white/80">A thank-you from Pustak Ghar · 0:42</p>
           <div className="mt-[8px] h-[4px] rounded-full bg-white/30">
             <div className="h-full w-[18%] rounded-full bg-white" />
           </div>
@@ -1289,27 +1289,27 @@ function ThanksScreen() {
       </div>
       <div className="px-[20px] pt-[20px] text-white">
         <p className="text-[24px] font-bold leading-tight">18 kids read with you today 💛</p>
-        <p className="mt-[6px] text-[13.5px] text-white/70">thank you for giving your saturday, riya.</p>
+        <p className="mt-[6px] text-[13.5px] text-white/70">Thank you for giving your Saturday, Riya.</p>
         <div className="mt-[16px] flex gap-[10px]">
           <div className="flex-1 rounded-[16px] bg-white/10 p-[12px]">
             <p className="text-[20px] font-bold" style={{ color: SUN }}>
               +30
             </p>
-            <p className="text-[11.5px] text-white/70">points earned</p>
+            <p className="text-[11.5px] text-white/70">Points earned</p>
           </div>
           <div className="flex flex-1 items-center gap-[10px] rounded-[16px] bg-white/10 p-[12px]">
             <span className="grid size-[36px] place-items-center rounded-[11px]" style={{ background: `${PINK}40` }}>
               <BookOpen className="size-[18px]" style={{ color: PINK }} />
             </span>
             <p className="text-[11.5px] leading-tight text-white/80">
-              <span className="block text-[13px] font-bold text-white">bookworm</span>badge unlocked
+              <span className="block text-[13px] font-bold text-white">Bookworm</span>Badge unlocked
             </p>
           </div>
         </div>
       </div>
       <Bottom>
         <span className="flex h-[48px] items-center justify-center gap-[8px] rounded-[14px] bg-white text-[15px] font-semibold" style={{ color: INDIGO }}>
-          <Share2 className="size-[17px]" /> share your day
+          <Share2 className="size-[17px]" /> Share your day
         </span>
       </Bottom>
     </Page>
@@ -1325,7 +1325,7 @@ function MissionScreen() {
       </div>
       <div className="px-[24px] text-center">
         <p className="mt-[6px] text-[12px] font-semibold" style={{ color: INDIGO }}>
-          december mission
+          December mission
         </p>
         <div className="relative mx-auto mt-[14px] size-[180px]">
           <svg viewBox="0 0 100 100" className="size-full -rotate-90">
@@ -1341,18 +1341,18 @@ function MissionScreen() {
             </div>
           </div>
         </div>
-        <p className="mt-[18px] text-[26px] font-bold leading-tight">so close — and it still counts</p>
+        <p className="mt-[18px] text-[26px] font-bold leading-tight">So close — and it still counts</p>
         <p className="mx-auto mt-[8px] max-w-[280px] text-[14px] leading-snug" style={{ color: MUTED }}>
-          you gave 8 hours this month. that’s 8 hours of reading, cleaning and cooking that happened because of you.
+          You gave 8 hours this month. That’s 8 hours of reading, cleaning and cooking that happened because of you.
         </p>
         <div className="mt-[18px] flex justify-center gap-[8px]">
-          <Chip icon={Heart}>3 ngos</Chip>
+          <Chip icon={Heart}>3 NGOs</Chip>
           <Chip icon={Users}>2 friends joined</Chip>
         </div>
       </div>
       <Bottom>
-        <Btn>set january’s goal</Btn>
-        <Btn ghost>carry 2 hours over</Btn>
+        <Btn>Set January’s goal</Btn>
+        <Btn ghost>Carry 2 hours over</Btn>
       </Bottom>
     </Page>
   )
