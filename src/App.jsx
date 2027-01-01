@@ -36,6 +36,7 @@ import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { CodeLaptop } from './Screens.jsx'
 import { caseStudies } from './caseStudies.js'
 import { DELHI_PATH, INDIA, INDIA_PATH, STATES_PATH } from './indiaShape.js'
+import PillPit from './PillPit.jsx'
 import * as H from './Home.jsx'
 
 // smaller copies of the images the home page shows at card size; the full ones still open in the viewer
@@ -1858,75 +1859,95 @@ function WorkIndex({ onCase, compact, className }) {
 }
 
 function Footer({ onCase }) {
+  const wide = H.useWide()
   const home = (href) => (onCase ? `#${href.slice(1)}` : href)
   const jump = (href) => (onCase ? undefined : (e) => (e.preventDefault(), scrollToTarget(href)))
-  const cols = [
-    { title: 'sitemap', links: C.nav.map((n) => ({ label: n.label, href: home(n.href), onClick: jump(n.href) })) },
-    {
-      title: 'elsewhere',
-      links: [
-        { label: 'linkedin', href: C.links.linkedin, external: true },
-        { label: 'portfolio files', href: C.links.getInTouch, external: true },
-      ],
-    },
-  ]
   const ext = { target: '_blank', rel: 'noreferrer' }
+  const links = [
+    ...C.nav.map((n) => ({ label: n.label, href: home(n.href), onClick: jump(n.href) })),
+    { label: 'linkedin ↗', href: C.links.linkedin, external: true },
+  ]
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-char px-5 pt-20 md:px-10 md:pt-28">
-      <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-12 lg:gap-8">
-        {onCase && <WorkIndex onCase className="lg:col-span-7" />}
+    <footer className="bg-char">
+      {onCase && (
+        <div className="border-t border-white/10 px-5 pb-10 pt-20 md:px-10 md:pt-28">
+          <WorkIndex onCase className="mx-auto max-w-7xl" />
+        </div>
+      )}
+      {/* a curtain: the page slides up and the footer is already there underneath, pinned in place */}
+      <div className="relative h-[100svh]" style={{ clipPath: 'inset(0)' }}>
+        <div className="relative -top-[100svh] h-[200svh]">
+          <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-char text-sand">
+            {/* texture: a dot grid and a huge, faint monogram */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(238,236,230,0.09)_1px,transparent_1.2px)] [background-size:22px_22px]" />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -right-[6vw] top-[6vh] select-none font-logo text-[clamp(14rem,42vw,40rem)] leading-none text-sand/[0.045]">
+              MD
+            </span>
 
-        {/* contact + links */}
-        <div className={clsx('flex flex-col gap-12', onCase ? 'lg:col-span-4 lg:col-start-9' : 'lg:col-span-12 lg:grid lg:grid-cols-3 lg:items-start lg:gap-8')}>
-          <div>
-            <p className="font-display text-[clamp(2.4rem,4vw,3.4rem)] font-medium leading-none tracking-[-0.05em] text-sand">let’s talk.</p>
-            <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-white/65">open to product and communication design work.</p>
-            <a href={C.links.getInTouch} {...ext} className={clsx(linkLine, 'mt-6')}>
-              get in touch <span className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
-            </a>
-          </div>
-          <div className={clsx('grid grid-cols-2 gap-6', onCase && 'border-t border-white/10 pt-6')}>
-            {cols.map((c) => (
-              <div key={c.title}>
-                <p className="font-mono text-[12.5px] text-white/40">{c.title}</p>
-                <ul className="mt-2 text-[15px] text-white/75 md:mt-3 md:space-y-2">
-                  {c.links.map((l) => (
-                    <li key={l.label}>
-                      <a href={l.href} onClick={l.onClick} {...(l.external ? ext : {})} className="inline-block py-1.5 transition-colors hover:text-ember md:py-0">
-                        {l.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+            <div className="relative z-10 mx-auto grid w-full max-w-[1400px] gap-8 px-5 pt-24 md:grid-cols-[1.2fr_1fr_auto] md:gap-10 md:px-10 md:pt-28">
+              <div>
+                <p className="font-mono text-[12.5px] text-sand/45">(let’s talk)</p>
+                <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-sand/70 md:text-base">open to product and communication design work — say hello.</p>
+                <a
+                  href={C.links.getInTouch}
+                  {...ext}
+                  className="group mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-sand px-6 font-mono text-[13px] text-char transition-colors hover:bg-ember hover:text-white">
+                  get in touch <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </a>
               </div>
-            ))}
-          </div>
-          <div className={clsx('grid grid-cols-2 gap-6 font-mono text-[12.5px]', onCase && 'border-t border-white/10 pt-6')}>
-            <div>
-              <p className="text-white/40">local time</p>
-              <p className="mt-2 text-white/75"><IstClock /></p>
+              <ul className="grid grid-cols-3 gap-x-4 gap-y-1 font-mono text-[13px] md:grid-cols-2">
+                {links.map((l) => (
+                  <li key={l.label}>
+                    <a href={l.href} onClick={l.onClick} {...(l.external ? ext : {})} className="inline-block py-1.5 text-sand/70 transition-colors hover:text-ember">
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex gap-8 font-mono text-[12.5px] md:flex-col md:gap-4 md:text-right">
+                <p>
+                  <span className="text-sand/40">local time</span>
+                  <br />
+                  <span className="text-sand/80">
+                    <IstClock />
+                  </span>
+                </p>
+                <p>
+                  <span className="text-sand/40">status</span>
+                  <br />
+                  <span className="inline-flex items-center gap-2 text-sand/80">
+                    <span className="relative flex size-1.5">
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-ember opacity-70" />
+                      <span className="relative inline-flex size-1.5 rounded-full bg-ember" />
+                    </span>
+                    available
+                  </span>
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-white/40">status</p>
-              <p className="mt-2 flex items-center gap-2 text-white/75">
-                <span className="relative flex size-1.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-lamp opacity-70" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-lamp" />
-                </span>
-                available for work
-              </p>
+
+            {/* the name, set huge; the skills fall on top of it */}
+            <p className="pointer-events-none relative z-0 mx-auto mt-auto w-full max-w-[1400px] px-5 pb-[84px] font-display text-[clamp(4.2rem,15vw,15rem)] font-medium leading-[0.86] tracking-[-0.06em] text-sand md:px-10 md:pb-24">
+              mehul
+              <br />
+              dehury<span className="text-ember">.</span>
+            </p>
+            <PillPit className="absolute inset-0 z-20" floorGap={64} count={wide ? 16 : 10} />
+
+            <div className="absolute inset-x-0 bottom-0 z-30 border-t border-sand/10 bg-char/80 backdrop-blur-sm">
+              <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 font-mono text-[12px] text-sand/50 md:px-10">
+                <span>© {new Date().getFullYear()} mehul dehury</span>
+                <span className="hidden md:inline">grab a skill and throw it</span>
+                <button type="button" onClick={() => scrollToTarget(0)} aria-label="Back to top" className="group inline-flex h-11 items-center gap-2 hover:text-sand">
+                  back to top <ArrowUp className="size-3.5 transition-transform duration-500 group-hover:-translate-y-1" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <div className={clsx('mx-auto mt-20 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[12.5px] text-white/45 md:flex-row md:items-center md:justify-between', !onCase && 'md:mt-28')}>
-        <span>© {new Date().getFullYear()} mehuldehurygithub · india</span>
-        <span>set in satoshi &amp; geist mono</span>
-        <button type="button" onClick={() => scrollToTarget(0)} aria-label="Back to top" className="group inline-flex items-center gap-2 py-3 hover:text-white md:py-0">
-          back to top <ArrowUp className="size-3.5 transition-transform duration-500 group-hover:-translate-y-1" />
-        </button>
       </div>
     </footer>
   )

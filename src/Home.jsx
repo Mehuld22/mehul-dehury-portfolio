@@ -606,37 +606,89 @@ export function Clients() {
           </h2>
           <p className={label}>clients · {String(C.clients.logos.length).padStart(2, '0')}</p>
         </div>
-        {/* phones: the logos drift past on a strip instead of a tall grid */}
-        <div className="logo-drift relative -mx-5 mt-10 overflow-hidden border-y border-char/15 py-7 md:hidden" aria-hidden>
-          <div className="flex w-max animate-[logo-drift_26s_linear_infinite] items-center gap-12 pl-12">
-            {[...C.clients.logos, ...C.clients.logos].map((logo, i) => (
-              <span key={i} className="flex h-10 w-24 shrink-0 items-center justify-center opacity-75 brightness-0">
-                <Logo logo={logo} />
-              </span>
-            ))}
-          </div>
-        </div>
-        <ul className="sr-only md:hidden">
-          {C.clients.logos.map((logo) => (
-            <li key={logo.name}>{logo.name}</li>
-          ))}
-        </ul>
-        <div className="mt-12 hidden grid-cols-2 border-t border-char/20 sm:grid-cols-3 md:grid lg:grid-cols-6">
+        <div role="list" className="mt-10 grid grid-cols-2 gap-2.5 md:mt-12 md:grid-cols-3 md:gap-4">
           {C.clients.logos.map((logo, i) => (
-            <FadeUp key={logo.name} delay={i * 0.06} className="group flex h-36 flex-col justify-between border-b border-char/15 px-4 py-4 md:h-40 lg:border-r lg:last:border-r-0">
-              <span className="font-mono text-[11.5px] text-char/40">{String(i + 1).padStart(2, '0')}</span>
-              <span className="grid flex-1 place-items-center opacity-70 brightness-0 transition duration-500 group-hover:opacity-100 group-hover:brightness-100">
-                <Logo logo={logo} />
-              </span>
-              <span className="font-mono text-[12px] text-char/55">{logo.name.toLowerCase()}</span>
-            </FadeUp>
+            <FlipTile key={logo.name} logo={logo} i={i} />
           ))}
         </div>
+        <p className="mt-5 font-mono text-[12px] text-char/45">
+          <span className="md:hidden">tap a logo to see what i did there</span>
+          <span className="hidden md:inline">hover a logo to see what i did there</span>
+        </p>
       </div>
     </section>
   )
 }
 
+/** A client's logo that turns over to say what the work was; it tilts toward the pointer on the way. */
+function FlipTile({ logo, i }) {
+  const [open, setOpen] = useState(false)
+  const rx = useMotionValue(0)
+  const ry = useMotionValue(0)
+  const srx = useSpring(rx, { stiffness: 220, damping: 20 })
+  const sry = useSpring(ry, { stiffness: 220, damping: 20 })
+  const reduce = useReducedMotion()
+  const tilt = (e) => {
+    if (e.pointerType !== 'mouse' || reduce) return
+    const b = e.currentTarget.getBoundingClientRect()
+    rx.set(((e.clientY - b.top) / b.height - 0.5) * -10)
+    ry.set(((e.clientX - b.left) / b.width - 0.5) * 10)
+  }
+  const Back = logo.href ? 'a' : 'div'
+  return (
+    <FadeUp delay={i * 0.06}>
+      <div
+        role="listitem"
+        className="relative h-44 [perspective:1000px] md:h-56"
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
+        onPointerMove={tilt}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') setOpen(false)
+          rx.set(0)
+          ry.set(0)
+        }}>
+        <motion.div className="relative size-full" style={{ rotateX: srx, rotateY: sry, transformStyle: 'preserve-3d' }}>
+          <motion.div
+            className="relative size-full"
+            style={{ transformStyle: 'preserve-3d' }}
+            animate={{ rotateY: open ? 180 : 0 }}
+            transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 20 }}>
+            {/* front */}
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-label={`${logo.name}: what i did there`}
+              className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-char/12 bg-[#f6f4ef] p-4 text-left [backface-visibility:hidden] md:p-5">
+              <span className="flex items-center justify-between font-mono text-[11.5px] text-char/40">
+                {String(i + 1).padStart(2, '0')}
+                <span aria-hidden className="text-base leading-none text-char/30">↻</span>
+              </span>
+              <span className="grid flex-1 place-items-center brightness-0 opacity-75">
+                <Logo logo={logo} />
+              </span>
+              <span className="font-mono text-[12px] text-char/60">{logo.name.toLowerCase()}</span>
+            </button>
+            {/* back */}
+            <Back
+              {...(logo.href ? { href: logo.href } : {})}
+              tabIndex={open ? 0 : -1}
+              aria-hidden={!open}
+              onClick={logo.href ? undefined : () => setOpen(false)}
+              className="absolute inset-0 flex flex-col justify-between rounded-2xl bg-char p-4 text-sand [backface-visibility:hidden] [transform:rotateY(180deg)] md:p-5">
+              <span className="flex items-center justify-between font-mono text-[11.5px] text-sand/50">
+                {logo.via}
+                {logo.href && <ArrowUpRight className="size-4 text-ember" />}
+              </span>
+              <span className="text-[15px] font-medium leading-snug tracking-[-0.02em] !text-sand md:text-[19px]">{logo.note}</span>
+              <span className="font-mono text-[12px] text-ember">{logo.name.toLowerCase()}</span>
+            </Back>
+          </motion.div>
+        </motion.div>
+      </div>
+    </FadeUp>
+  )
+}
 /* ============================== statement ============================== */
 
 function Word({ children, progress, range }) {
@@ -735,6 +787,229 @@ function ProjectPanel({ project, index, total }) {
   )
 }
 
+
+/**
+ * The case studies as a carousel: the chosen project sits large in the middle, its neighbours
+ * angle away on either side, the page floods with its colour and its name drifts past behind.
+ * Drag or swipe the stage, use the arrows or keys, or pick a project on the timeline; it moves on by itself
+ * while it's on screen and nobody is touching it.
+ */
+function CaseCarousel({ projects }) {
+  const n = projects.length
+  const [active, setActive] = useState(0)
+  const [drag, setDrag] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const [hold, setHold] = useState(false)
+  const [size, setSize] = useState({ w: 1200, card: 620 })
+  const stage = useRef(null)
+  const press = useRef({ x: 0, moved: 0, id: null })
+  const wide = useWide()
+  const reduce = useReducedMotion()
+  const inView = useInView(stage, { amount: 0.45 })
+  const p = projects[active]
+  const study = caseStudies[p.slug]
+  const year = study?.meta.find((m) => m.label === 'year')?.value.split(' ')[0]
+  const step = size.card * (wide ? 0.82 : 0.9)
+  const AUTO = 6500
+  const playing = inView && !hold && !dragging && !reduce
+
+  useEffect(() => {
+    const el = stage.current
+    const measure = () => {
+      const w = el.clientWidth
+      setSize({ w, card: wide ? Math.min(900, w * 0.54) : w * 0.8 })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [wide])
+
+  const go = (k) => setActive(((k % n) + n) % n)
+  useEffect(() => {
+    if (!playing) return
+    const t = setTimeout(() => go(active + 1), AUTO)
+    return () => clearTimeout(t)
+  }, [playing, active])
+
+  const onDown = (e) => {
+    press.current = { x: e.clientX, moved: 0, id: e.pointerId }
+    setDragging(true)
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+  const onMove = (e) => {
+    if (!dragging) return
+    const dx = e.clientX - press.current.x
+    press.current.moved = Math.max(press.current.moved, Math.abs(dx))
+    setDrag(dx)
+  }
+  const onUp = () => {
+    if (!dragging) return
+    setDragging(false)
+    if (Math.abs(drag) > step * 0.18) go(active + (drag < 0 ? 1 : -1))
+    setDrag(0)
+  }
+
+  const cardH = size.card / (wide ? 1.6 : 0.8)
+  const words = `${p.title} — `.repeat(4)
+
+  return (
+    <motion.div
+      className="relative overflow-hidden pb-10 pt-20 md:pb-14 md:pt-24"
+      animate={{ backgroundColor: deep(p.tint) }}
+      transition={{ duration: 0.9, ease: EASE_OUT }}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHold(false)}>
+      {/* the project's name, drifting past behind the cards */}
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.div
+          key={p.slug}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-[42%] -translate-y-1/2 overflow-hidden"
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -40 }}
+          transition={{ duration: 0.7, ease: EASE_OUT }}>
+          <p className="flex w-max animate-[logo-drift_38s_linear_infinite] whitespace-nowrap font-display text-[clamp(7rem,22vw,22rem)] font-medium leading-none tracking-[-0.06em] text-sand/[0.88]">
+            <span>{words}</span>
+            <span>{words}</span>
+          </p>
+        </motion.div>
+      </AnimatePresence>
+
+      <div className="relative z-10 mx-auto flex max-w-[1400px] items-center justify-between px-5 font-mono text-[12.5px] text-white/60 md:px-10">
+        <span>
+          selected work · {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+        </span>
+        <span className="hidden md:inline">drag, or use ← →</span>
+        <span className="md:hidden">swipe →</span>
+      </div>
+
+      {/* the stage */}
+      <div
+        ref={stage}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="case studies"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') go(active + 1)
+          if (e.key === 'ArrowLeft') go(active - 1)
+        }}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        className={clsx('relative z-10 mt-8 touch-pan-y select-none outline-none [perspective:1600px]', dragging ? 'cursor-grabbing' : 'cursor-grab')}
+        style={{ height: cardH + 40 }}>
+        {projects.map((proj, k) => {
+          let d = k - active
+          if (d > n / 2) d -= n
+          if (d < -n / 2) d += n
+          const off = d + drag / step
+          const a = Math.abs(off)
+          const front = d === 0
+          const st = caseStudies[proj.slug]
+          return (
+            <motion.div
+              key={proj.slug}
+              className="absolute left-1/2 top-5"
+              style={{ width: size.card, marginLeft: -size.card / 2, zIndex: 20 - Math.round(a * 4) }}
+              animate={{
+                x: off * step,
+                rotateY: reduce ? 0 : Math.max(-40, Math.min(40, -off * 24)),
+                scale: 1 - Math.min(a, 2) * 0.14,
+                opacity: a > 1.7 ? 0 : 1 - Math.min(a, 1.5) * 0.35,
+                filter: `brightness(${1 - Math.min(a, 1) * 0.35})`,
+              }}
+              transition={dragging ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 26 }}>
+              <a
+                href={`#/work/${proj.slug}`}
+                draggable={false}
+                tabIndex={front ? 0 : -1}
+                aria-label={front ? `${proj.title} — read the case study` : `show ${proj.title}`}
+                data-cursor={front ? 'view' : undefined}
+                data-cursor-label={front ? 'view' : undefined}
+                onClick={(e) => {
+                  if (press.current.moved > 6) return e.preventDefault()
+                  if (!front) {
+                    e.preventDefault()
+                    go(k)
+                  }
+                }}
+                className="block overflow-hidden rounded-2xl shadow-[0_40px_90px_-30px_rgba(0,0,0,0.75)] ring-1 ring-white/10 md:rounded-[22px]"
+                style={{ background: deep(proj.tint, 0.11) }}>
+                <DeviceStage project={proj} theme={st?.theme} className={wide ? 'aspect-[16/10]' : 'aspect-[4/5]'} />
+              </a>
+            </motion.div>
+          )
+        })}
+      </div>
+
+      {/* what it is */}
+      <div className="relative z-10 mx-auto mt-6 grid max-w-[1400px] gap-6 px-5 md:mt-10 md:grid-cols-[1fr_auto] md:items-end md:px-10">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={p.slug}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.4, ease: EASE_OUT }}
+            className="max-w-2xl">
+            <h3 className="font-display text-[clamp(2rem,3.4vw,3rem)] font-medium leading-none tracking-[-0.045em] text-white">{p.title}</h3>
+            <p className="mt-3 font-mono text-[12.5px] text-white/60">
+              {p.tags.join(' · ')}
+              {year && ` · ${year}`}
+            </p>
+            <p className="mt-2 line-clamp-2 font-mono text-[12.5px] leading-relaxed text-white/75 md:line-clamp-none">{p.description}</p>
+          </motion.div>
+        </AnimatePresence>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="previous case study"
+            onClick={() => go(active - 1)}
+            className="grid size-12 shrink-0 place-items-center rounded-full border border-white/30 text-white transition-colors hover:bg-white hover:text-char">
+            <ArrowRight className="size-4 rotate-180" />
+          </button>
+          <button
+            type="button"
+            aria-label="next case study"
+            onClick={() => go(active + 1)}
+            className="grid size-12 shrink-0 place-items-center rounded-full border border-white/30 text-white transition-colors hover:bg-white hover:text-char">
+            <ArrowRight className="size-4" />
+          </button>
+          <a href={`#/work/${p.slug}`} className={clsx(pillLine(true), 'h-12 flex-1 justify-center md:flex-none')}>
+            <RollText text="read case study" /> <ArrowRight className="size-3.5" />
+          </a>
+        </div>
+      </div>
+
+      {/* the timeline: every project, the current one filling up until the carousel moves on */}
+      <div className="relative z-10 mx-auto mt-8 grid max-w-[1400px] grid-cols-4 gap-2 px-5 md:mt-12 md:gap-4 md:px-10">
+        {projects.map((proj, k) => (
+          <button key={proj.slug} type="button" onClick={() => go(k)} className="group text-left" aria-label={`show ${proj.title}`} aria-current={k === active}>
+            <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/20">
+              {k === active && (
+                <motion.span
+                  key={`${proj.slug}-${playing}`}
+                  className="absolute inset-y-0 left-0 bg-white"
+                  initial={{ width: playing ? '0%' : '100%' }}
+                  animate={{ width: '100%' }}
+                  transition={{ duration: playing ? AUTO / 1000 : 0, ease: 'linear' }}
+                />
+              )}
+            </span>
+            <span className={clsx('mt-2.5 hidden font-mono text-[12px] transition-colors md:block', k === active ? 'text-white' : 'text-white/45 group-hover:text-white/75')}>
+              {String(k + 1).padStart(2, '0')} · {proj.title}
+            </span>
+          </button>
+        ))}
+      </div>
+    </motion.div>
+  )
+}
+
 export function CaseStudies() {
   const group = C.work.caseStudies
   return (
@@ -745,9 +1020,7 @@ export function CaseStudies() {
           <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
       </div>
-      {group.projects.map((p, i) => (
-        <ProjectPanel key={p.slug} project={p} index={i} total={group.projects.length} />
-      ))}
+      <CaseCarousel projects={group.projects} />
     </section>
   )
 }

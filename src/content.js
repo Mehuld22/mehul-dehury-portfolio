@@ -27,12 +27,12 @@ export const clients = {
   heading: 'designed solutions built for users — and used by thousands.',
   // crop = visible-ink box inside the file (x0, y0, x1, y1); aspect/density of that box drive optical sizing
   logos: [
-    { name: '91 Astrology', image: 'logo-91.png', width: 54, crop: [0.118, 0.026, 0.872, 0.989], aspect: 0.83, density: 0.52 },
-    { name: 'Internshala', image: 'logo-internshala.png', width: 102, crop: [0.053, 0.165, 0.938, 0.68], aspect: 4.04, density: 0.23 },
-    { name: 'Morris Garages', image: 'logo-mg.svg', width: 50, aspect: 1.07, density: 0.51 },
-    { name: 'Honda', image: 'logo-honda.svg', width: 58, aspect: 1.14, density: 0.41 },
-    { name: 'Binge Networks', image: 'logo-binge.png', width: 60, aspect: 1.1, density: 0.28 },
-    { name: 'Foreantech', image: 'logo-foreantech.png', width: 70, aspect: 1.77, density: 0.23 },
+    { name: '91 Astrology', via: '91wheels · 2024', note: 'redesigned the app and site — the revamped prediction widgets lifted engagement by 200%.', image: 'logo-91.png', width: 54, crop: [0.118, 0.026, 0.872, 0.989], aspect: 0.83, density: 0.52 },
+    { name: 'Internshala', via: 'teaching assistant · 2023', note: 'founding teaching assistant for ui/ux — 500+ student projects reviewed, 12 students placed.', image: 'logo-internshala.png', width: 102, crop: [0.053, 0.165, 0.938, 0.68], aspect: 4.04, density: 0.23 },
+    { name: 'Morris Garages', via: 'verdis · 2024', note: 'a client of the b2b supply chain platform i designed screens for at verdis.', href: '#/work/verdis', image: 'logo-mg.svg', width: 50, aspect: 1.07, density: 0.51 },
+    { name: 'Honda', via: 'verdis · 2024', note: 'another client of the verdis platform — modular ui built to one system.', href: '#/work/verdis', image: 'logo-honda.svg', width: 58, aspect: 1.14, density: 0.41 },
+    { name: 'Binge Networks', via: 'client work', note: 'a creator dashboard — titles, earnings and reporting — with its own design system.', href: '#/work/binge-networks', image: 'logo-binge.png', width: 60, aspect: 1.1, density: 0.28 },
+    { name: 'Foreantech', via: 'ux intern · 2022', note: 'my first design internship — research and brainstorms turned into wireframes.', image: 'logo-foreantech.png', width: 70, aspect: 1.77, density: 0.23 },
   ],
 }
 
