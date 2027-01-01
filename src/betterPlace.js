@@ -11,18 +11,19 @@ export const betterPlace = {
   brand: '#4049b2',
   theme: { ink: '#140b12', ink2: '#1b0f18', ink3: '#241420', line: '#f29bb9' },
   tones: ['#f29bb9', '#f7d0de', '#b85d80', '#6fd3b8'],
-  hero: ['bp-wire-2.jpg', 'bp-wire-3.jpg', 'bp-wire-5.jpg'],
+  hero: [],
+  codedHero: ['home', 'ngo', 'done'],
   meta: [
     { label: 'role', value: 'ux research (solo)' },
     { label: 'type', value: 'ux research assignment' },
     { label: 'platform', value: 'mobile app' },
     { label: 'duration', value: '3 days · 22–24 sept' },
-    { label: 'scope', value: 'research → low-fi wireframes' },
+    { label: 'scope', value: 'research → final screens' },
   ],
   links: {},
   glance: {
     problem: 'people who want to volunteer can’t find opportunities near them, get lost in long ngo pages and forms, and get little reason to come back.',
-    did: ['a survey of 11 people', 'interviews & task analysis', 'ngo research', '3 existing solutions reviewed', 'a storyboard, journey maps & a user flow', 'low-fi wireframes'],
+    did: ['a survey of 11 people', 'interviews & task analysis', 'ngo research', '3 existing solutions reviewed', 'a storyboard, journey maps & a user flow', 'low-fi wireframes & final screens'],
     stats: [
       { value: '10/11', label: 'would look for volunteering opportunities online' },
       { value: '8/10', label: 'of them had trouble with search engine results' },
@@ -34,7 +35,7 @@ export const betterPlace = {
     { stage: 'discover', title: 'survey & interviews', core: true, icon: 'search', did: 'surveyed 11 people, interviewed those who agreed, and studied how ngos and existing apps work.', keys: ['method', 'stakeholders', 'survey', 'boards', 'existing', 'answers'] },
     { stage: 'define', title: 'pain points', icon: 'target', did: 'turned the findings into five pain points, a persona, an archetype and a design direction.', keys: ['insights', 'archetypes', 'journeyMap', 'tension', 'pains', 'principles'] },
     { stage: 'ideate', title: 'storyboard & flows', icon: 'lightbulb', did: 'sketched a storyboard, mapped the journey through the app and drew the user flow.', keys: ['storyboard', 'flow', 'appJourney', 'flowMap'] },
-    { stage: 'design', title: 'wireframes', icon: 'pen', did: 'drew low-fidelity wireframes for one flow, with accessibility in mind.', keys: ['wireframes', 'a11y'] },
+    { stage: 'design', title: 'wireframes to final', icon: 'pen', did: 'drew low-fi wireframes for one flow, then took them to final screens with accessibility in mind.', keys: ['wireframes', 'a11y'] },
     { stage: 'reflect', title: 'reflect', icon: 'quote', did: 'checked the design against the brief and looked at what comes next.', keys: ['coverage', 'impact', 'reflection'] },
   ],
   overview: {
@@ -104,13 +105,47 @@ export const betterPlace = {
   },
   boards: {
     heading: 'the research boards',
-    sub: 'the working boards from the ngo and user research. open any to see it full size.',
-    cols: 2,
-    items: [
-      { image: 'bp-ngo-map.jpg', caption: 'ngo research: ngos by level and orientation, what their websites show, and the kinds of volunteering.', wide: true },
-      { image: 'bp-questions.jpg', caption: 'the direction of questions for group a (have volunteered) and group b (haven’t).', wide: true },
-      { image: 'bp-motivations.jpg', caption: 'why people volunteer: reasons you can’t measure (left) and ones you can (right).' },
-      { image: 'bp-barriers.jpg', caption: 'group b: the stereotypes (left) and the pains (right).' },
+    sub: 'the ngo research and the user research, redrawn from the working boards.',
+    ngoMap: {
+      center: 'ngo',
+      branches: [
+        { side: 'left', title: 'info shown on the website', items: ['campaign', 'donate', 'volunteer', 'additional points'] },
+        { side: 'left', title: 'types of volunteering', items: ['traditional', 'internship', 'voluntourism', 'online volunteering', 'micro volunteering'] },
+        { side: 'right', title: 'level of operation', items: ['international', 'national', 'city', 'community based'] },
+        { side: 'right', title: 'types by orientation', items: ['charitable', 'service', 'participatory', 'empowerment'] },
+      ],
+    },
+    questions: [
+      {
+        letter: 'a',
+        name: 'have volunteered',
+        chains: [
+          ['which ngo', 'how many times'],
+          ['how did they know', 'what medium', 'problems faced', ['searching', 'desired results']],
+          ['why did they volunteer', 'what type of work they did', 'received feedback', 'still connected with them?', ['why', 'why not']],
+        ],
+      },
+      {
+        letter: 'b',
+        name: 'left or never started',
+        chains: [['why'], ['in future?', ['yes — why', 'no — why']]],
+      },
+    ],
+    stickies: [
+      {
+        title: 'why people volunteer',
+        clusters: [
+          { title: 'you can’t measure', color: '#7fd3cf', notes: ['values', 'enhancement', 'understanding', 'satisfaction', 'positive life experience', 'social recognition'] },
+          { title: 'you can measure', color: '#9fdc8f', notes: ['career', 'responsibility', 'protective', 'time', 'job', 'interpersonal contact', 'community contribution', 'extrinsic rewards'] },
+        ],
+      },
+      {
+        title: 'what stops group b',
+        clusters: [
+          { title: 'stereotypes', color: '#ec9cc1', notes: ['lack of time', 'requires experience', 'expenditure', 'lot of people already there', 'they don’t measure up to other volunteers'] },
+          { title: 'pains', color: '#f7c6da', notes: ['unaware about opportunity', 'no clear description of work', 'not trustable', 'information overload', 'lot of paperwork', 'no feedback', 'no previous records to review'] },
+        ],
+      },
     ],
   },
   existing: {
@@ -204,31 +239,81 @@ export const betterPlace = {
   },
   appJourney: {
     heading: 'the journey through the app',
-    sub: 'registration, onboarding and the first session: what people do, think and need.',
-    cols: 1,
-    items: [
-      { image: 'bp-journey-onboard.jpg', caption: 'registration and onboarding. the low point is “why is the training so long”, so the training gets shorter.' },
-      { image: 'bp-journey-session.jpg', caption: 'the first session. the low points — slow loading, an event alert ten minutes before, a missed target — become a smaller app, a reminder a day before, and an uplifting message.' },
+    sub: 'registration, onboarding and the first session: what people do, use, think — and what we can do about it.',
+    boards: [
+      {
+        title: 'registration & onboarding',
+        caption: 'the one low point is “why is the training so long”, so the training gets shorter.',
+        phases: [
+          {
+            name: 'registration',
+            color: '#4049b2',
+            dark: true,
+            steps: [
+              { actions: 'opens the app', touch: 'login page', thoughts: { t: 'ui considering a11y', m: 1 }, opps: 'a11y' },
+              { actions: 'sign in / log in', touch: 'call to action button', thoughts: { t: 'this is easy, i can sign up with my google account', m: 1 }, opps: 'gamification of avatar' },
+              { actions: 'provides details', touch: 'main page', thoughts: { t: 'efficient filling of the details', m: 1 }, opps: 'only important details' },
+            ],
+          },
+          {
+            name: 'onboarding',
+            color: '#f6c453',
+            steps: [
+              { actions: 'goes through the training', touch: 'training interface', thoughts: { t: 'why is the training so long', m: -1 }, opps: 'make the training shorter' },
+              { actions: 'set up your dashboard', touch: 'proper icons and colours', opps: 'interactive ui' },
+              { actions: 'option to connect with friends', touch: 'friends profile and social media options', thoughts: { t: 'i can see my friends and their progress', m: 1 }, opps: 'chat with friends and share progress' },
+              { actions: 'interested areas of volunteering', touch: 'ngo pages with briefs', thoughts: { t: 'easy sorted info', m: 1 }, opps: 'simple info template to follow' },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'the first session',
+        caption: 'the low points — slow loading, an alert only ten minutes before, no map on a two-wheeler, a missed target — become a smaller app, a reminder a day before, an interactive map and an uplifting message.',
+        phases: [
+          {
+            name: 'first session',
+            color: '#f29bb9',
+            steps: [
+              { actions: 'open an ngo page with reviews', touch: 'new section', thoughts: { t: 'i can know the past of this ngo and see if it suits me', m: 1 }, opps: 'previous reviews and images' },
+              { actions: 'go through the details and requirements', touch: 'uniform details with headings and images', thoughts: { t: 'it takes time to load', m: -1 }, opps: 'considering app size' },
+              { actions: 'easy apply for the volunteer role', touch: 'link with the dashboard to collect information', thoughts: { t: 'i don’t have to enter details again', m: 1 } },
+              { actions: 'chat in the discussion panel with other volunteers', touch: 'chat box with live chat enabled', thoughts: { t: 'people are so excited to work', m: 1 } },
+              { actions: 'get the event notification in your calendar', touch: 'time and date in calendar', thoughts: { t: 'event in 10 minutes! oh no', m: -1 }, opps: 'event reminder a day before' },
+              { actions: 'go and volunteer', touch: 'physical / online reporting' },
+              { actions: 'come back home', touch: 'map provided', thoughts: { t: 'how do i see the map on a two-wheeler?', m: -1 }, opps: 'interactive feature with map' },
+              { actions: 'get your rewards', touch: 'badges or tokens in rewards section', thoughts: { t: 'i can redeem these for stuff', m: 1 }, opps: 'collaboration with different companies' },
+              { actions: 'get a thank-you video from the ngo', touch: 'reward section', thoughts: { t: 'this is so sweet', m: 1 } },
+              { actions: 'share on social media', touch: 'link with the accounts' },
+              {
+                actions: 'follow up on monthly missions',
+                touch: 'mission section',
+                thoughts: [
+                  { t: 'i achieved my targets, wohoo', m: 1 },
+                  { t: 'i couldn’t achieve my target', m: -1 },
+                ],
+                opps: 'uplifting message even if failed',
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
   flowMap: {
     heading: 'the user flow',
-    sub: 'from opening the app to registering for a role.',
-    cols: 1,
-    items: [
-      { image: 'bp-flow.jpg', caption: 'sign up, an optional training, then home, saved, chat and account. an ngo page leads to volunteering — highlights, roles, location, dates, schedule, accommodation and fees — and then registration.' },
-    ],
+    sub: 'from opening the app to registering for a role, redrawn from the original board.',
   },
   wireframes: {
-    heading: 'low-fidelity wireframes',
-    sub: 'one of the flows: a recommendation, the ngo page, a re-confirmation and the summary.',
-    cols: 4,
-    phone: true,
+    heading: 'final designs',
+    sub: 'the low-fi wireframes taken to final screens — and one screen the flow needed that the wireframes didn’t have yet. switch to “wireframe” to compare.',
+    note: 'the ngo, its event and the people on these screens are sample content, written for the designs.',
     items: [
-      { image: 'bp-wire-2.jpg', caption: 'recommendations — projects based on your likes.' },
-      { image: 'bp-wire-3.jpg', caption: 'the ngo page, with a video and the key details.' },
-      { image: 'bp-wire-4.jpg', caption: 're-confirmation before you sign up.' },
-      { image: 'bp-wire-5.jpg', caption: 'the summary, with the date in your calendar.' },
+      { screen: 'home', wire: 'bp-wire-2.jpg', title: 'home', body: 'recommendations sorted by level, with the monthly goal up top — the wireframe’s feed, with a reason to come back.' },
+      { screen: 'ngo', wire: 'bp-wire-3.jpg', title: 'ngo page', body: 'a video from the team, reviews, friends going, and the same seven details on every ngo.' },
+      { screen: 'confirm', wire: 'bp-wire-4.jpg', title: 're-confirm', body: 'one last look at the role, date, time and place before you sign up.' },
+      { screen: 'done', wire: 'bp-wire-5.jpg', title: 'you’re in', body: 'the date lands in your calendar with a reminder a day before — the fix for “event in 10 minutes! oh no”.' },
+      { screen: 'rewards', title: 'your impact', body: 'level, monthly goal, badges, the ngo’s thank-you and friends — the account dashboard from the flow.' },
     ],
   },
   a11y: {
@@ -247,7 +332,7 @@ export const betterPlace = {
     next: [
       { title: 'information architecture', body: 'map the ia for the rest of the app’s screens.' },
       { title: 'test it', body: 'decide kpis, a script and tasks for each stage, and change the design after each.' },
-      { title: 'design the ui', body: 'take every screen from low-fi wireframes to a proper ui.' },
+      { title: 'design the rest', body: 'five screens now have a final ui; onboarding, saved and chat still need theirs.' },
     ],
   },
 }

@@ -36,6 +36,7 @@ import {
 } from 'lucide-react'
 import clsx from 'clsx'
 import * as R from './Research.jsx'
+import { BpPhone, FinalScreens, JourneyBoards, ResearchBoards, UserFlow } from './BetterPlaceArt.jsx'
 import {
   EASE_IN_OUT,
   EASE_OUT,
@@ -90,7 +91,7 @@ const LABEL_ICON = {
   storyboard: PenTool,
   'app journey': Route,
   'user flow': Workflow,
-  wireframes: Smartphone,
+  'final designs': Smartphone,
   accessibility: Eye,
 }
 const iconFor = (label) => LABEL_ICON[label] ?? Compass
@@ -307,6 +308,21 @@ function CaseHero({ study, index, total }) {
 
         {study.cover ? (
           <CoverWindows study={study} play={ready} progress={scrollYProgress} />
+        ) : study.codedHero ? (
+        <motion.div className="relative mx-auto aspect-[1/0.95] w-[90%] max-w-[620px] sm:w-full" style={{ y: phonesY }}>
+          {study.codedHero.map((screen, i) => (
+            <motion.div
+              key={screen}
+              className={clsx('absolute', HERO_PHONES[i])}
+              initial={{ opacity: 0, y: 120 }}
+              animate={ready ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 1.3, ease: EASE_OUT, delay: 0.5 + Math.abs(i - 1) * 0.15 }}
+              style={i === 1 ? {} : { scale: fan }}
+            >
+              <BpPhone screen={screen} label={i === 1 ? `${study.title} app screens` : ''} />
+            </motion.div>
+          ))}
+        </motion.div>
         ) : (
         <motion.div className="relative mx-auto aspect-[1/0.95] w-[90%] max-w-[620px] sm:w-full" style={{ y: phonesY }}>
           {study.hero.map((src, i) => (
@@ -2188,7 +2204,7 @@ const INDEX_LABEL = {
   storyboard: 'storyboard',
   appJourney: 'app journey',
   flowMap: 'user flow',
-  wireframes: 'wireframes',
+  wireframes: 'final designs',
   a11y: 'accessibility',
 }
 
@@ -2371,7 +2387,7 @@ const SECTIONS = [
   ['stakeholders', Stakeholders],
   ['landscape', Landscape],
   ['survey', Survey],
-  ['boards', thread('boards', (p) => <R.Boards {...p} boardKey="boards" />)],
+  ['boards', thread('boards', ResearchBoards)],
   ['existing', thread('existing', R.Existing, true)],
   ['answers', thread('answers', R.Answers)],
   ['insights', Insights],
@@ -2387,9 +2403,9 @@ const SECTIONS = [
   ['whyApp', WhyApp],
   ['storyboard', thread('storyboard', (p) => <R.Boards {...p} boardKey="storyboard" />)],
   ['flow', Flow],
-  ['appJourney', thread('appJourney', (p) => <R.Boards {...p} boardKey="appJourney" />)],
-  ['flowMap', thread('flowMap', (p) => <R.Boards {...p} boardKey="flowMap" />, true)],
-  ['wireframes', thread('wireframes', (p) => <R.Boards {...p} boardKey="wireframes" />)],
+  ['appJourney', thread('appJourney', JourneyBoards)],
+  ['flowMap', thread('flowMap', UserFlow, true)],
+  ['wireframes', thread('wireframes', FinalScreens)],
   ['a11y', thread('a11y', (p) => <R.Notes {...p} noteKey="a11y" />, true)],
   ['system', System],
   ['screens', Screens],

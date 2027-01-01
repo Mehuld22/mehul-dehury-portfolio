@@ -1,3 +1,4 @@
+import { BpPhone } from './BetterPlaceArt.jsx'
 import { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowLeft, ArrowUp, ArrowUpRight, PenTool, Rocket, SearchCheck, Sparkles } from 'lucide-react'
@@ -1138,6 +1139,20 @@ const PHONE_POSITIONS = [
 ]
 
 function Phones({ project }) {
+  if (project.codedScreens)
+    return (
+      <div className="absolute inset-0">
+        {project.codedScreens.map((screen, i) => (
+          <div
+            key={screen}
+            className={`absolute w-[30%] max-w-[210px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${PHONE_POSITIONS[i]}`}
+            style={{ transitionDelay: `${i * 40}ms` }}
+          >
+            <BpPhone screen={screen} label={i === 1 ? `${project.title} screens` : ''} />
+          </div>
+        ))}
+      </div>
+    )
   return (
     <div className="absolute inset-0">
       {project.images.map((src, i) => (

@@ -129,10 +129,11 @@ export const work = {
       {
         slug: 'better-place',
         title: 'better place',
-        description: 'Better Place is UX research for an app that helps people find NGOs to volunteer with, and uses rewards and friends to keep them coming back.',
+        description: 'Better Place is UX research and a final app design that helps people find NGOs to volunteer with, and uses rewards and friends to keep them coming back.',
         href: '#/work/better-place',
         kind: 'phones',
-        images: ['bp-wire-2.jpg', 'bp-wire-3.jpg', 'bp-wire-5.jpg'],
+        images: [],
+        codedScreens: ['home', 'ngo', 'done'],
         tint: '#f29bb9',
         tags: ['ux research', 'mobile app'],
       },
