@@ -2051,6 +2051,7 @@ export default function App() {
               <H.Approach />
               <H.CaseStudies />
               <H.ClientWork />
+              <H.Career />
               <H.Campaign />
               <H.Services />
               <H.Education />

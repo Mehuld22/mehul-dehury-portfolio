@@ -1165,3 +1165,334 @@ function PosterSwipe({ items, onOpen }) {
     </div>
   )
 }
+
+/* ============================== experience ============================== */
+
+const SPAN = 60 // months on the timeline: jan 2022 → dec 2026
+
+function yearsOf(r) {
+  const a = 2022 + Math.floor(r.start / 12)
+  const b = 2022 + Math.floor(r.end / 12)
+  return a === b ? String(a) : `${a}–${String(b).slice(2)}`
+}
+
+function months(r) {
+  return r.end - r.start + 1
+}
+
+/** A company's mark: its real logo where the site has one, otherwise a lettermark in its colour. */
+function CoMark({ r, className }) {
+  if (r.mark)
+    return (
+      <span
+        className={clsx('grid shrink-0 place-items-center rounded-xl font-display font-semibold lowercase tracking-[-0.04em] text-white', className)}
+        style={{ background: r.tone }}>
+        {r.mark}
+      </span>
+    )
+  const known = C.clients.logos.find((l) => l.image === r.logo)
+  return (
+    <span className={clsx('grid shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-char/10', className)}>
+      {known ? (
+        <span className={clsx('scale-[0.8]', r.logo !== 'logo-91wheels.png' && 'brightness-0')}>
+          <Logo logo={known} />
+        </span>
+      ) : (
+        <img src={img(r.logo)} alt="" className="w-[82%] object-contain" />
+      )}
+    </span>
+  )
+}
+
+/** The years 2022–2026 as a track; every role is a bar, and dragging the handle along it picks a role. */
+function CareerTrack({ roles, active, onPick }) {
+  const ref = useRef(null)
+  const dragging = useRef(false)
+  const r = roles[active]
+  const centre = ((r.start + r.end + 1) / 2 / SPAN) * 100
+
+  const pickAt = (clientX) => {
+    const box = ref.current.getBoundingClientRect()
+    const m = ((clientX - box.left) / box.width) * SPAN
+    let best = 0
+    let bestD = Infinity
+    roles.forEach((x, k) => {
+      const d = m < x.start ? x.start - m : m > x.end + 1 ? m - x.end - 1 : 0
+      if (d < bestD) {
+        bestD = d
+        best = k
+      }
+    })
+    if (best !== active) onPick(best)
+  }
+
+  return (
+    <div className="select-none">
+      <div
+        ref={ref}
+        role="slider"
+        tabIndex={0}
+        aria-label="experience timeline"
+        aria-valuemin={1}
+        aria-valuemax={roles.length}
+        aria-valuenow={active + 1}
+        aria-valuetext={`${r.company}, ${r.dates}`}
+        onPointerDown={(e) => {
+          dragging.current = true
+          e.currentTarget.setPointerCapture(e.pointerId)
+          pickAt(e.clientX)
+        }}
+        onPointerMove={(e) => dragging.current && pickAt(e.clientX)}
+        onPointerUp={() => (dragging.current = false)}
+        onPointerCancel={() => (dragging.current = false)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') onPick(Math.min(roles.length - 1, active + 1))
+          if (e.key === 'ArrowRight') onPick(Math.max(0, active - 1))
+        }}
+        className="relative h-20 cursor-grab touch-none rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-char/40 active:cursor-grabbing">
+        {/* years */}
+        {[0, 1, 2, 3, 4].map((y) => (
+          <span key={y} className="absolute inset-y-0 border-l border-char/15" style={{ left: `${(y * 12 * 100) / SPAN}%` }}>
+            <span className="absolute bottom-0 left-2 font-mono text-[11.5px] text-char/45">{2022 + y}</span>
+          </span>
+        ))}
+        {/* roles */}
+        {roles.map((x, k) => (
+          <span
+            key={x.company}
+            className="absolute top-7 h-3 rounded-full transition-[background-color,transform] duration-300"
+            style={{
+              left: `${(x.start / SPAN) * 100}%`,
+              width: `max(14px, ${(months(x) / SPAN) * 100}%)`,
+              background: k === active ? x.tone : 'rgba(20,20,20,0.18)',
+              transform: k === active ? 'scaleY(1.5)' : 'none',
+            }}
+          />
+        ))}
+        {/* handle */}
+        <motion.span
+          className="pointer-events-none absolute top-0 z-10 -ml-px flex h-[60%] w-0.5 flex-col items-center"
+          animate={{ left: `${centre}%` }}
+          transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+          style={{ background: r.tone }}>
+          <span
+            className="absolute -top-3 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[11.5px] text-white shadow-[0_6px_16px_rgba(0,0,0,0.18)]"
+            style={{ background: r.tone, transform: `translateX(${centre > 80 ? '-85%' : centre < 15 ? '-15%' : '-50%'})`, left: 0 }}>
+            {r.company.toLowerCase()}
+          </span>
+          <span className="absolute top-[26px] h-4 w-4 rounded-full border-2 border-sand shadow" style={{ background: r.tone }} />
+        </motion.span>
+      </div>
+    </div>
+  )
+}
+
+function CareerCard({ r, front }) {
+  return (
+    <article
+      className="relative overflow-hidden rounded-[22px] border border-char/10 bg-[#f8f6f1] p-6 shadow-[0_24px_50px_-28px_rgba(20,20,20,0.35)] md:rounded-[28px] md:p-9"
+      aria-hidden={!front}>
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ background: r.tone }} />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-[0.14] blur-3xl"
+        style={{ background: r.tone }}
+      />
+      <div className="relative flex items-start justify-between gap-4">
+        <CoMark r={r} className={clsx(r.mark ? 'h-14 w-14 text-xl md:h-16 md:w-16 md:text-2xl' : 'h-14 w-28 md:h-16 md:w-32')} />
+        <div className="text-right font-mono text-[12.5px] leading-relaxed text-char/55">
+          <p className="text-char">{r.dates}</p>
+          <p>{r.start === r.end && r.kind === 'event campaign' ? r.kind : `${months(r)} months · ${r.kind}`}</p>
+          <p>{r.place}</p>
+        </div>
+      </div>
+      <h3 className="relative mt-7 font-display text-[clamp(2rem,4vw,3.2rem)] font-medium leading-[0.98] tracking-[-0.045em] text-char">
+        {r.company.toLowerCase()}
+      </h3>
+      <p className="relative mt-2 font-mono text-[13px]" style={{ color: r.tone }}>
+        {r.role}
+      </p>
+      <p className="relative mt-5 max-w-[52ch] text-[15px] leading-relaxed text-char/75 md:text-base">{r.summary}</p>
+
+      {r.points.length > 0 && (
+        <ul className={clsx('relative mt-7 grid gap-x-6 gap-y-5 border-t border-char/10 pt-6', r.points.length > 2 ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-2')}>
+          {r.points.map((p) => (
+            <li key={p.text}>
+              <span className="block font-display text-[2.4rem] font-medium leading-none tracking-[-0.04em]" style={{ color: r.tone }}>
+                {front ? <CountTo to={p.n} /> : p.n}
+                {p.suffix}
+              </span>
+              <span className="mt-2 block text-[13px] leading-snug text-char/65">{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {r.extra && <p className="relative mt-6 text-[14px] leading-relaxed text-char/65">{r.extra}</p>}
+
+      <div className="relative mt-7 flex flex-wrap items-center gap-2">
+        {r.tags.map((t) => (
+          <span key={t} className="rounded-full border border-char/15 px-3 py-1.5 font-mono text-[12px] text-char/70">
+            {t}
+          </span>
+        ))}
+        {r.link && (
+          <a
+            href={r.link.href}
+            onClick={(e) => {
+              if (r.link.href.startsWith('#') && !r.link.href.startsWith('#/')) {
+                e.preventDefault()
+                scrollToTarget(r.link.href)
+              }
+            }}
+            tabIndex={front ? 0 : -1}
+            className="ml-auto inline-flex h-11 items-center gap-2 rounded-full px-4 font-mono text-[12.5px] text-white transition-transform hover:-translate-y-0.5"
+            style={{ background: r.tone }}>
+            {r.link.label}
+            <ArrowRight className="h-4 w-4" />
+          </a>
+        )}
+      </div>
+    </article>
+  )
+}
+
+/** The deck: the chosen role in front, the next two fanned behind it; swipe or tap a card behind to move. */
+function CareerDeck({ roles, active, onPick }) {
+  const n = roles.length
+  const reduce = useReducedMotion()
+  return (
+    <div className="relative grid pt-10">
+      {roles.map((r, k) => {
+        const d = (k - active + n) % n
+        const front = d === 0
+        return (
+          <motion.div
+            key={r.company}
+            className={clsx('[grid-area:1/1]', !front && 'cursor-pointer')}
+            style={{ zIndex: n - d, transformOrigin: '50% 0%' }}
+            initial={false}
+            animate={{
+              y: d === 0 ? 0 : d < 3 ? -d * 18 : -36,
+              scale: 1 - Math.min(d, 3) * 0.045,
+              rotate: reduce ? 0 : d === 0 ? 0 : d % 2 ? 1.4 : -1.2,
+              opacity: d < 3 ? 1 - d * 0.18 : 0,
+            }}
+            transition={{ type: 'spring', stiffness: 240, damping: 28 }}
+            drag={front ? 'x' : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.5}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -70) onPick((active + 1) % n)
+              else if (info.offset.x > 70) onPick((active - 1 + n) % n)
+            }}
+            onClick={() => !front && onPick(k)}>
+            <div className={clsx(!front && 'pointer-events-none')}>
+              <CareerCard r={r} front={front} />
+            </div>
+          </motion.div>
+        )
+      })}
+    </div>
+  )
+}
+
+export function Career() {
+  const roles = C.career.roles
+  const [active, setActive] = useState(0)
+  const n = roles.length
+  const r = roles[active]
+  return (
+    <section id="career" className="on-paper relative overflow-hidden bg-sand px-5 py-20 text-char md:px-10 md:py-32">
+      <div className="mx-auto max-w-[1400px]">
+        <div className="grid gap-6 border-t border-char/20 pt-6 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <p className={label}>(experience)</p>
+            <h2 className="mt-5 font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium leading-[0.95] tracking-[-0.05em] text-char">
+              {C.career.heading}
+            </h2>
+            <p className="mt-5 max-w-[46ch] font-mono text-[13px] leading-relaxed text-char/60">{C.career.sub}</p>
+          </div>
+          <div className="flex items-end gap-6 md:text-right">
+            <p>
+              <span className="block font-display text-6xl font-medium leading-none tracking-[-0.05em] md:text-7xl">
+                {String(n).padStart(2, '0')}
+              </span>
+              <span className={label}>teams</span>
+            </p>
+            <p>
+              <span className="block font-display text-6xl font-medium leading-none tracking-[-0.05em] text-char/25 md:text-7xl">’22</span>
+              <span className={label}>since</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-14">
+          <CareerTrack roles={roles} active={active} onPick={setActive} />
+        </div>
+
+        <div className="mt-8 grid gap-10 md:mt-12 md:grid-cols-[0.85fr_1.15fr] md:gap-14">
+          {/* the list (desktop) */}
+          <ol className="hidden self-start md:block">
+            {roles.map((x, k) => {
+              const on = k === active
+              return (
+                <li key={x.company}>
+                  <button
+                    type="button"
+                    onClick={() => setActive(k)}
+                    onMouseEnter={() => setActive(k)}
+                    aria-pressed={on}
+                    className="group relative flex w-full items-center gap-4 border-b border-char/15 py-5 text-left">
+                    <motion.span
+                      aria-hidden
+                      className="absolute inset-y-3 -left-3 w-1 rounded-full"
+                      animate={{ opacity: on ? 1 : 0, scaleY: on ? 1 : 0.3 }}
+                      style={{ background: x.tone }}
+                    />
+                    <span className="w-7 font-mono text-[12px] text-char/40">{String(k + 1).padStart(2, '0')}</span>
+                    <CoMark r={x} className={clsx(x.mark ? 'h-10 w-10 text-sm' : 'h-10 w-20', 'transition-transform duration-300 group-hover:scale-105')} />
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={clsx('block font-display text-[1.6rem] font-medium leading-none tracking-[-0.04em] transition-colors', on ? 'text-char' : 'text-char/40 group-hover:text-char/70')}>
+                        {x.company.toLowerCase()}
+                      </span>
+                      <span className="mt-1.5 block truncate font-mono text-[12px] text-char/50">{x.role}</span>
+                    </span>
+                    <span className="font-mono text-[12px] text-char/45">{yearsOf(x)}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+
+          <div>
+            <CareerDeck roles={roles} active={active} onPick={setActive} />
+            {/* phone controls */}
+            <div className="mt-6 flex items-center justify-between md:hidden">
+              <span className="font-mono text-[12.5px] text-char/55">
+                {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')} · swipe the card
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  aria-label="previous company"
+                  onClick={() => setActive((active - 1 + n) % n)}
+                  className="grid h-11 w-11 place-items-center rounded-full border border-char/20">
+                  <ArrowRight className="h-4 w-4 rotate-180" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="next company"
+                  onClick={() => setActive((active + 1) % n)}
+                  className="grid h-11 w-11 place-items-center rounded-full text-white"
+                  style={{ background: r.tone }}>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
