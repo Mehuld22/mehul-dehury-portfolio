@@ -1020,7 +1020,9 @@ export function CaseStudies() {
           <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
       </div>
-      <CaseCarousel projects={group.projects} />
+      {group.projects.map((p, i) => (
+        <ProjectPanel key={p.slug} project={p} index={i} total={group.projects.length} />
+      ))}
     </section>
   )
 }
@@ -1754,6 +1756,12 @@ function CoMark({ r, className }) {
       </span>
     )
   if (r.full) return <img src={img(r.logo)} alt="" className={clsx('shrink-0 rounded-xl object-cover', className)} />
+  if (r.fit)
+    return (
+      <span className={clsx('grid shrink-0 place-items-center overflow-hidden rounded-xl', className)} style={{ background: r.fit }}>
+        <img src={img(r.logo)} alt="" className="w-[84%] object-contain" />
+      </span>
+    )
   if (r.mark)
     return (
       <span

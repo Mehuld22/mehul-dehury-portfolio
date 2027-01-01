@@ -297,7 +297,8 @@ export const career = {
     },
     {
       company: 'Verdis',
-      wordmark: 'verdis',
+      logo: 'logo-verdis.png',
+      fit: '#022039',
       tone: '#1d4d6b',
       role: 'user interface designer',
       dates: 'mar 2024 – may 2024',
@@ -312,7 +313,7 @@ export const career = {
     },
     {
       company: 'Internshala',
-      logo: 'logo-internshala.png',
+      logo: 'logo-internshala-color.jpg',
       tone: '#008bdc',
       role: 'ui/ux design — founding teaching assistant',
       dates: 'jun 2023 – jan 2024',
