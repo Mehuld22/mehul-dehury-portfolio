@@ -39,6 +39,7 @@ import * as R from './Research.jsx'
 import { work } from './content.js'
 import { deepTone } from './Home.jsx'
 import { ShowReel } from './ShowReel.jsx'
+import UlluProduct from './UlluProduct.jsx'
 import { BpPhone, FinalScreens, FlowScreens, JourneyBoards, ResearchBoards, UserFlow } from './BetterPlaceArt.jsx'
 import {
   EASE_IN_OUT,
@@ -565,7 +566,7 @@ const CHAPTERS = [
     icon: PenTool,
     title: 'the design',
     teaser: 'how the findings became structure, flows and screens.',
-    keys: ['ia', 'userFlows', 'whyApp', 'storyboard', 'flow', 'appJourney', 'flowMap', 'wireframes', 'moreScreens', 'a11y', 'system', 'screens'],
+    keys: ['ia', 'userFlows', 'whyApp', 'storyboard', 'flow', 'appJourney', 'flowMap', 'wireframes', 'moreScreens', 'a11y', 'system', 'screens', 'liveProduct'],
     facts: (s) => [
       s.userFlows && { value: s.userFlows.items.length, label: 'user flows' },
       s.flow && { value: s.flow.steps.length, label: 'steps in the flow' },
@@ -1323,6 +1324,17 @@ function System({ study, n }) {
         </div>
         {s.source && <p className="max-w-sm text-sm leading-relaxed text-white/50 md:text-right">{s.source}</p>}
       </div>
+    </Section>
+  )
+}
+
+function LiveProduct({ study, n }) {
+  const s = study.liveProduct
+  return (
+    <Section index={n} label="the product page, live" heading={s.heading} sub={s.sub}>
+      <FadeUp amount={0.15} className="mt-14">
+        <UlluProduct />
+      </FadeUp>
     </Section>
   )
 }
@@ -2202,6 +2214,7 @@ function Outro({ study }) {
 // Each section renders only when the study has data for it; numbering follows what is shown.
 /** What each section is called in the case study index. */
 const INDEX_LABEL = {
+  liveProduct: 'the product page, live',
   overview: 'overview',
   problem: 'the problem',
   goals: 'goals',
@@ -2441,6 +2454,7 @@ const SECTIONS = [
   ['a11y', thread('a11y', (p) => <R.Notes {...p} noteKey="a11y" />, true)],
   ['system', System],
   ['screens', Screens],
+  ['liveProduct', LiveProduct],
   ['compare', Compare],
   ['walkthrough', Walkthrough],
   ['coverage', thread('coverage', R.Coverage)],

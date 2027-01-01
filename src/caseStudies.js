@@ -682,6 +682,10 @@ export const premiumUllu = {
     principles: ['honest', 'consistent', 'educational', 'responsible'],
   },
 
+  liveProduct: {
+    heading: 'pick it up and try it.',
+    sub: 'the product page, built to work: drag the bottle to tilt it, switch oils, find your first dose on the ladder and fill the bag.',
+  },
   screens: {
     heading: 'final designs',
     sub: 'the 2026 website — six core pages, seven supporting screens.',
