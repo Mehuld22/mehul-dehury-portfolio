@@ -1,7 +1,7 @@
 import { BpPhone } from './BetterPlaceArt.jsx'
 import { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { ArrowLeft, ArrowUp, ArrowUpRight, PenTool, Rocket, SearchCheck, Sparkles } from 'lucide-react'
+import { AnimatePresence, MotionConfig, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Hand, Pause, PenTool, Play, Rocket, SearchCheck, Sparkles } from 'lucide-react'
 import clsx from 'clsx'
 import * as C from './content.js'
 import {
@@ -965,6 +965,10 @@ function Work({ group, index }) {
             <p className="text-white/70 md:text-right">{group.sub}</p>
           </FadeUp>
         </div>
+        {group === C.work.caseStudies ? (
+          <CaseCarousel group={group} />
+        ) : (
+        <>
         <motion.div
           ref={rail}
           onScroll={onRail}
@@ -1001,6 +1005,8 @@ function Work({ group, index }) {
             / {String(total).padStart(2, '0')} · swipe
           </span>
         </div>
+        </>
+        )}
       </div>
     </section>
   )
@@ -1044,27 +1050,7 @@ function ProjectCard({ project, index, total }) {
       </div>
 
       {/* device stage */}
-      <div className="@container relative aspect-[5/4] overflow-hidden border-b border-white/10 md:aspect-[4/3]">
-        {theme ? (
-          <>
-            <div aria-hidden className="absolute inset-0" style={{ backgroundImage: patternFor(project.slug, theme.line) }} />
-            <Motif
-              slug={project.slug}
-              color={theme.line}
-              className="pointer-events-none absolute left-1/2 top-1/2 w-[105%] max-w-[480px] -translate-x-1/2 -translate-y-1/2 opacity-25"
-            />
-          </>
-        ) : (
-          <div aria-hidden className="dot-grid absolute inset-0 opacity-70" />
-        )}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 size-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 transition-opacity duration-700 group-hover:opacity-80"
-          style={{ background: `radial-gradient(circle, ${project.tint}66, transparent 62%)` }}
-        />
-        <div aria-hidden className="absolute bottom-[6%] left-1/2 h-5 w-[62%] -translate-x-1/2 rounded-[50%] bg-black/70 blur-xl" />
-        {project.kind === 'phones' ? <Phones project={project} /> : <Laptop project={project} />}
-      </div>
+      <DeviceStage project={project} theme={theme} />
 
       {/* copy */}
       <div className="relative z-10 flex flex-1 flex-col gap-4 p-4 md:gap-5 md:p-6">
@@ -1090,6 +1076,327 @@ function ProjectCard({ project, index, total }) {
         </span>
       </div>
     </motion.a>
+  )
+}
+
+
+/** The patterned stage with the project's devices on it, shared by the cards and the carousel. */
+function DeviceStage({ project, theme, className = 'aspect-[5/4] border-b border-white/10 md:aspect-[4/3]' }) {
+  return (
+    <div className={clsx('@container relative overflow-hidden', className)}>
+      {theme ? (
+        <>
+          <div aria-hidden className="absolute inset-0" style={{ backgroundImage: patternFor(project.slug, theme.line) }} />
+          <Motif
+            slug={project.slug}
+            color={theme.line}
+            className="pointer-events-none absolute left-1/2 top-1/2 w-[105%] max-w-[480px] -translate-x-1/2 -translate-y-1/2 opacity-25"
+          />
+        </>
+      ) : (
+        <div aria-hidden className="dot-grid absolute inset-0 opacity-70" />
+      )}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 size-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 transition-opacity duration-700 group-hover:opacity-80"
+        style={{ background: `radial-gradient(circle, ${project.tint}66, transparent 62%)` }}
+      />
+      <div aria-hidden className="absolute bottom-[6%] left-1/2 h-5 w-[62%] -translate-x-1/2 rounded-[50%] bg-black/70 blur-xl" />
+      {project.kind === 'phones' ? <Phones project={project} /> : <Laptop project={project} />}
+    </div>
+  )
+}
+
+/* ============================== case study carousel ============================== */
+
+const SPIN_MS = 7000
+
+// Where each card sits on the arc, by its distance from the front card.
+function arcPose(d) {
+  const a = Math.abs(d)
+  return {
+    x: `${d * 34}%`,
+    z: -a * 180,
+    rotateY: d * -32,
+    scale: 1 - a * 0.1,
+    opacity: a > 1.6 ? 0 : 1 - a * 0.25,
+    filter: `brightness(${1 - a * 0.35}) saturate(${1 - a * 0.3})`,
+  }
+}
+
+/** A 3D arc of case studies: drag or swipe to turn it, tilt the front card with the pointer,
+    scrub along the timeline, or leave it to turn on its own while it's on screen. */
+function CaseCarousel({ group }) {
+  const projects = group.projects
+  const n = projects.length
+  const [at, setAt] = useState(0)
+  const [dir, setDir] = useState(1)
+  const [hold, setHold] = useState(false) // pointer over the carousel
+  const [paused, setPaused] = useState(false) // the pause button
+  const box = useRef(null)
+  const dragged = useRef(false)
+  const reduced = useReducedMotion()
+  const inView = useInView(box, { amount: 0.45 })
+  const playing = inView && !hold && !paused && !reduced
+
+  const go = useCallback(
+    (i, d) => {
+      setDir(d ?? (i > at ? 1 : -1))
+      setAt(((i % n) + n) % n)
+    },
+    [at, n],
+  )
+
+  useEffect(() => {
+    if (!playing) return
+    const t = setTimeout(() => go(at + 1, 1), SPIN_MS)
+    return () => clearTimeout(t)
+  }, [playing, at, go])
+
+  // pointer tilt for the front card
+  const rx = useSpring(0, { stiffness: 150, damping: 18 })
+  const ry = useSpring(0, { stiffness: 150, damping: 18 })
+  const onMove = (e) => {
+    if (e.pointerType !== 'mouse') return
+    const r = e.currentTarget.getBoundingClientRect()
+    ry.set(((e.clientX - r.left) / r.width - 0.5) * 14)
+    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 10)
+  }
+  const sheen = useTransform(ry, [-7, 7], ['linear-gradient(115deg, rgba(255,255,255,0.18), transparent 45%)', 'linear-gradient(245deg, rgba(255,255,255,0.18), transparent 45%)'])
+  const onLeave = () => {
+    rx.set(0)
+    ry.set(0)
+    setHold(false)
+  }
+
+  const onKey = (e) => {
+    if (e.key === 'ArrowRight') go(at + 1, 1)
+    else if (e.key === 'ArrowLeft') go(at - 1, -1)
+    else return
+    e.preventDefault()
+  }
+
+  const p = projects[at]
+  const study = caseStudies[p.slug]
+  const stats = (study?.glance?.stats ?? []).filter((x) => x.value).slice(0, 3)
+  const role = study?.meta.find((m) => m.label === 'role')?.value
+  const two = (i) => String(i + 1).padStart(2, '0')
+
+  return (
+    <div
+      ref={box}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="case studies"
+      tabIndex={0}
+      onKeyDown={onKey}
+      onPointerEnter={() => setHold(true)}
+      onPointerLeave={onLeave}
+      className="relative mt-10 outline-none md:mt-16"
+    >
+      {/* the room takes the colour of the project in front */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -inset-x-[20vw] -inset-y-24 -z-10"
+        animate={{ background: `radial-gradient(60% 55% at 70% 45%, ${p.tint}2e, transparent 70%)` }}
+        transition={{ duration: 1.2, ease: EASE_OUT }}
+      />
+
+      <div className="grid items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-14">
+        {/* the arc */}
+        <div className="order-1 lg:order-2">
+          <motion.div
+            className="relative aspect-[5/4] cursor-grab touch-pan-y select-none [perspective:1600px] active:cursor-grabbing"
+            onPointerMove={onMove}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.18}
+            dragMomentum={false}
+            onDragStart={() => (dragged.current = true)}
+            onDragEnd={(_, info) => {
+              const push = info.offset.x + info.velocity.x * 0.2
+              if (push < -60) go(at + 1, 1)
+              else if (push > 60) go(at - 1, -1)
+              setTimeout(() => (dragged.current = false), 60)
+            }}
+            data-lenis-prevent-horizontal
+          >
+            {projects.map((proj, i) => {
+              let d = i - at
+              if (d > n / 2) d -= n
+              if (d < -n / 2) d += n
+              const front = d === 0
+              const theme = caseStudies[proj.slug]?.theme ?? proj.theme
+              return (
+                <motion.div
+                  key={proj.slug}
+                  className="absolute inset-x-[11%] inset-y-[4%] [transform-style:preserve-3d]"
+                  style={{ zIndex: 10 - Math.abs(d) * 2 }}
+                  initial={false}
+                  animate={arcPose(d)}
+                  transition={{ type: 'spring', stiffness: 90, damping: 20, mass: 0.9 }}
+                  aria-hidden={!front}
+                >
+                  <motion.a
+                    href={`#/work/${proj.slug}`}
+                    tabIndex={front ? 0 : -1}
+                    draggable={false}
+                    data-cursor="view"
+                    data-cursor-label={front ? 'open' : 'bring forward'}
+                    onClick={(e) => {
+                      if (dragged.current || !front) {
+                        e.preventDefault()
+                        if (!dragged.current) go(i, d > 0 ? 1 : -1)
+                      }
+                    }}
+                    className="group block size-full overflow-hidden rounded-2xl border shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]"
+                    style={{
+                      background: theme?.ink2 ?? 'var(--color-ink-2)',
+                      borderColor: front ? `${proj.tint}66` : 'rgba(255,255,255,0.08)',
+                      rotateX: front ? rx : 0,
+                      rotateY: front ? ry : 0,
+                    }}
+                  >
+                    <DeviceStage project={proj} theme={theme} className="size-full" />
+                    {/* a sheen that follows the tilt */}
+                    {front && (
+                      <motion.span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 mix-blend-overlay"
+                        style={{ background: sheen }}
+                      />
+                    )}
+                  </motion.a>
+                </motion.div>
+              )
+            })}
+          </motion.div>
+          <p className="mt-3 flex items-center justify-center gap-2 font-mono text-[12px] text-white/40">
+            <Hand className="size-3.5" /> drag, swipe or use ← → to turn
+          </p>
+        </div>
+
+        {/* what's in front */}
+        <div className="relative order-2 min-h-[23rem] lg:order-1 lg:min-h-[27rem]">
+          <AnimatePresence mode="wait" custom={dir} initial={false}>
+            <motion.div
+              key={p.slug}
+              custom={dir}
+              initial="enter"
+              animate="show"
+              exit="leave"
+              variants={{
+                enter: (d) => ({ opacity: 0, x: d * 40 }),
+                show: { opacity: 1, x: 0, transition: { duration: 0.6, ease: EASE_OUT, staggerChildren: 0.06 } },
+                leave: (d) => ({ opacity: 0, x: d * -40, transition: { duration: 0.3 } }),
+              }}
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -top-12 right-0 select-none font-display text-[clamp(7rem,14vw,12rem)] leading-none text-transparent"
+                style={{ WebkitTextStroke: `1px ${p.tint}40` }}
+              >
+                {two(at)}
+              </span>
+              <motion.p variants={{ enter: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }} className="relative flex items-center gap-2.5 font-mono text-[12.5px] text-white/55">
+                <Mark slug={p.slug} color={p.tint} className="size-3.5" />
+                <span style={{ color: p.tint }}>
+                  {two(at)} / {String(n).padStart(2, '0')}
+                </span>
+                <span className="h-px w-6 bg-white/25" />
+                {p.tags.join(' · ')}
+              </motion.p>
+              <motion.h3 variants={{ enter: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } }} className="relative mt-5 font-display text-[clamp(2.6rem,5vw,4.4rem)] leading-[0.95]">
+                {p.title}
+              </motion.h3>
+              <motion.p variants={{ enter: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }} className="relative mt-4 max-w-md leading-relaxed text-white/70">
+                {p.description}
+              </motion.p>
+              {stats.length > 0 && (
+                <motion.dl variants={{ enter: { opacity: 0 }, show: { opacity: 1 } }} className="relative mt-7 grid grid-cols-3 gap-4 border-t border-white/10 pt-5">
+                  {stats.map((x) => (
+                    <div key={x.label}>
+                      <dt className="font-display text-[clamp(1.5rem,2.4vw,2.1rem)] leading-none" style={{ color: p.tint }}>
+                        {x.value}
+                      </dt>
+                      <dd className="mt-2 line-clamp-3 text-[12px] leading-snug text-white/55">{x.label}</dd>
+                    </div>
+                  ))}
+                </motion.dl>
+              )}
+              <motion.div variants={{ enter: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }} className="relative mt-7 flex flex-wrap items-center gap-4">
+                <a href={`#/work/${p.slug}`} className={clsx(btnLine, 'group h-11 px-5 text-sm hover:border-white hover:bg-white hover:text-black')}>
+                  <RollText text="read case study" />
+                  <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
+                </a>
+                {role && <span className="font-mono text-[12.5px] text-white/45">{role}</span>}
+              </motion.div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* the timeline: every project, with the front one filling while it waits its turn */}
+      <div className="mt-10 flex items-center gap-3 md:mt-14 md:gap-4">
+        <button
+          type="button"
+          onClick={() => go(at - 1, -1)}
+          aria-label="previous case study"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 text-white/75 transition-colors hover:border-white hover:text-white"
+        >
+          <ArrowLeft className="size-4" />
+        </button>
+        <ol className="grid flex-1 gap-2" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+          {projects.map((proj, i) => (
+            <li key={proj.slug}>
+              <button
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`show ${proj.title}`}
+                aria-current={i === at}
+                className="group block w-full text-left"
+              >
+                <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/12">
+                  {i === at ? (
+                    <motion.span
+                      key={`${at}-${playing}`}
+                      className="absolute inset-y-0 left-0 rounded-full"
+                      style={{ background: proj.tint }}
+                      initial={{ width: playing ? '0%' : '100%' }}
+                      animate={{ width: '100%' }}
+                      transition={{ duration: playing ? SPIN_MS / 1000 : 0.3, ease: 'linear' }}
+                    />
+                  ) : (
+                    <span className="absolute inset-0 origin-left scale-x-0 rounded-full bg-white/40 transition-transform duration-500 group-hover:scale-x-100" />
+                  )}
+                </span>
+                <span
+                  className={clsx('mt-2.5 hidden truncate font-mono text-[12.5px] transition-colors sm:block', i === at ? 'text-white' : 'text-white/40 group-hover:text-white/75')}
+                >
+                  {two(i)} {proj.title}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <button
+          type="button"
+          onClick={() => setPaused((v) => !v)}
+          aria-label={paused ? 'play the carousel' : 'pause the carousel'}
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 text-white/75 transition-colors hover:border-white hover:text-white"
+        >
+          {paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
+        </button>
+        <button
+          type="button"
+          onClick={() => go(at + 1, 1)}
+          aria-label="next case study"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 text-white/75 transition-colors hover:border-white hover:text-white"
+        >
+          <ArrowRight className="size-4" />
+        </button>
+      </div>
+    </div>
   )
 }
 
