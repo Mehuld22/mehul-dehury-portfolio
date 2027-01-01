@@ -1328,10 +1328,29 @@ function System({ study, n }) {
   )
 }
 
+function SiteLink({ href, className }) {
+  return (
+    <a
+      href={`${import.meta.env.BASE_URL}${href}`}
+      target="_blank"
+      rel="noreferrer"
+      className={clsx('group inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium text-black transition-transform hover:-translate-y-0.5', className)}>
+      open the working website
+      <span className="transition-transform group-hover:translate-x-1">↗</span>
+    </a>
+  )
+}
+
 function LiveProduct({ study, n }) {
   const s = study.liveProduct
   return (
     <Section index={n} label="the product page, live" heading={s.heading} sub={s.sub}>
+      {s.site && (
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <SiteLink href={s.site} className="keep-dark !bg-[#123d27] !text-white" />
+          <span className="text-[14px] opacity-60">all 14 pages, clickable: shop, bag, checkout, sign in and the quiz.</span>
+        </div>
+      )}
       <FadeUp amount={0.15} className="mt-14">
         <UlluProduct />
       </FadeUp>
@@ -1416,6 +1435,7 @@ function DesktopScreens({ study, n }) {
   const [lead, ...rest] = s.items
   return (
     <Section index={n} label="final designs" heading={s.heading} sub={s.sub} className="bg-ink-2">
+      {study.liveProduct?.site && <SiteLink href={study.liveProduct.site} className="mt-8" />}
       <FadeUp className="mt-16" amount={0.15}>
         <BrowserShot study={study} item={lead} tall />
       </FadeUp>

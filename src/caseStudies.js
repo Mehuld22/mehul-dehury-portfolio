@@ -684,11 +684,12 @@ export const premiumUllu = {
 
   liveProduct: {
     heading: 'pick it up and try it.',
+    site: 'ullu-site/index.html',
     sub: 'the product page, built to work: drag the bottle to tilt it, switch oils, find your first dose on the ladder and fill the bag.',
   },
   screens: {
     heading: 'final designs',
-    sub: 'the 2026 website — six core pages, seven supporting screens.',
+    sub: 'the 2026 website — six core pages, eight supporting screens.',
     items: [
       { image: 'ullu-home.jpg', path: '/', title: 'home', body: 'hero, collection, dosage ritual, myths and the law in four numbers.', scroll: 9 },
       { image: 'ullu-product.jpg', path: '/shop/cbd-relief-oil', title: 'product', body: 'sizes, subscriptions, a dosage ladder and the lab report.', scroll: 6 },
@@ -708,6 +709,7 @@ export const premiumUllu = {
         { image: 'ullu-confirmed.jpg', path: '/order/UL-48213', title: 'order confirmed', body: 'tracking and optional dose reminders.' },
         { image: 'ullu-account.jpg', path: '/account', title: 'account', body: 'refills, a dosage log and one-tap reorders.', scroll: 3 },
         { image: 'ullu-empty.jpg', path: '/cart', title: 'empty cart', body: 'a nudge to the quiz and beginner picks.', scroll: 3 },
+        { image: 'ullu-quiz.jpg', path: '/quiz', title: '60-second quiz', body: 'four questions, one product and a starting dose.' },
       ],
     },
   },
