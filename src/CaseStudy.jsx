@@ -2438,7 +2438,7 @@ export default function CaseStudy({ study, index, total }) {
   const indexItems = useMemo(
     () => [
       ...(study.glance ? [{ id: 'cs-glance', label: 'at a glance' }] : []),
-      { id: 'cs-reel', label: 'show reel' },
+      { id: 'cs-reel', label: 'try the flow' },
       ...(study.process ? [{ id: 'cs-process', label: 'design process' }] : []),
       ...sections.map(([key], i) => ({ id: `cs-${key}`, n: num(i), label: labelOf(key), chapter: chapterOf(key).title })),
     ],

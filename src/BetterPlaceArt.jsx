@@ -97,6 +97,16 @@ function Scaled({ children }) {
   )
 }
 
+/** Just the screen, no phone around it, for the interactive demo. */
+export function BpScreen({ screen }) {
+  const Screen = SCREENS[screen]
+  return (
+    <Scaled>
+      <Screen />
+    </Scaled>
+  )
+}
+
 /** A phone with one of the final screens inside. */
 export function BpPhone({ screen, className, label }) {
   const Screen = SCREENS[screen]

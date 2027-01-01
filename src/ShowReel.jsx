@@ -1,170 +1,231 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Clapperboard, Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react'
+import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Hand, MousePointer2, Play, RotateCcw, Sparkles } from 'lucide-react'
 import { FadeUp, img } from './motion.jsx'
-import { BpPhone } from './BetterPlaceArt.jsx'
+import { BpScreen } from './BetterPlaceArt.jsx'
 
-/* A show reel for each case study: the finished product played as a short film, scene by
-   scene. Phone apps glide through a three-phone stage; the website pans down each full page
-   inside a browser. It plays while on screen, pauses when scrolled away, and can be scrubbed. */
+/* The show reel, as a prototype you can use. Each case study's finished flow sits in a real
+   device: a glowing spot shows where to tap next, and tapping it moves the story on. Until
+   you touch it, a finger plays the demo for you; the moment you do, it's your turn. */
 
 const EASE = [0.22, 1, 0.36, 1]
 
+// [screen, title, what you tap, what the screen does, [x%, y%] of the tap, time-skip before the next screen]
 const REELS = {
   woodpickers: {
     kind: 'phone',
-    title: 'the app, start to finish',
+    framed: true, // the exports already carry their own phone
+    ratio: 640 / 1366,
+    heading: 'order wood in nine taps',
+    finish: 'screens',
     scenes: [
-      ['wp-welcome.png', 'welcome', 'a warm hello and one-tap sign in'],
-      ['wp-home.png', 'home', 'search, categories and a featured species'],
-      ['wp-variety.png', 'choose a variety', 'price per cubic foot, up front'],
-      ['wp-product.png', 'product', 'grain, properties and stock at a glance'],
-      ['wp-configure.png', 'configure', 'set the size — the price updates live'],
-      ['wp-payment.png', 'payment', 'secure, with every cost spelled out'],
-      ['wp-confirmed.png', 'confirmed', 'the order, locked in'],
-      ['wp-status.png', 'track it', 'every step until the wood arrives'],
-      ['wp-profile.png', 'profile', 'orders, addresses and help in one place'],
+      ['wp-welcome.png', 'welcome', 'continue with google', 'a warm hello and one-tap sign in', [50, 82.8]],
+      ['wp-home.png', 'home', 'open the featured beech', 'search, categories and a featured species', [80, 58]],
+      ['wp-variety.png', 'choose a variety', 'continue with american beech', 'price per cubic foot, up front', [50, 91.8]],
+      ['wp-product.png', 'product', 'choose dimensions', 'grain, properties and stock at a glance', [58.6, 91.8]],
+      ['wp-configure.png', 'configure', 'add to order', 'set the size — the price updates live', [64, 91.8]],
+      ['wp-payment.png', 'payment', 'pay ₹22,500', 'upi first, every cost spelled out', [50, 88.7]],
+      ['wp-confirmed.png', 'confirmed', 'track the order', 'the order, locked in', [50, 84.2], 'a few hours later'],
+      ['wp-status.png', 'track it', 'open your profile', 'every step until the wood arrives', [81.4, 92]],
+      ['wp-profile.png', 'profile', 'open my orders', 'orders, addresses and help in one place', [29, 55]],
     ],
   },
   'nyay-setu': {
     kind: 'phone',
-    title: 'the app, start to finish',
+    ratio: 554 / 1200,
+    heading: 'find a hearing in seven taps',
+    finish: 'compare',
     scenes: [
-      ['ecourts-v2-language.jpg', 'her language first', 'six languages, each in its own script'],
-      ['ecourts-v2-home.jpg', 'home', 'one clear place to start'],
-      ['ecourts-v2-find.jpg', 'find a case', 'by number, or by name and fir'],
-      ['ecourts-v2-case.jpg', 'read the case', 'what happened, and what’s next, in plain words'],
-      ['ecourts-v2-cases.jpg', 'my cases', 'every case she follows, saved'],
-      ['ecourts-v2-today.jpg', 'today in court', 'the day’s list, one tap away'],
-      ['ecourts-v2-court.jpg', 'the court', 'where to go, and when'],
+      ['ecourts-v2-language.jpg', 'her language first', 'continue in hindi', 'six languages, each in its own script', [49.5, 87.7]],
+      ['ecourts-v2-home.jpg', 'home', 'enter the case number', 'one clear place to start', [42, 36.7]],
+      ['ecourts-v2-find.jpg', 'find a case', 'find my case', 'by number, or by name and fir', [49.6, 88.4]],
+      ['ecourts-v2-case.jpg', 'read the case', 'save it to my cases', 'what happened, and what’s next, in plain words', [41.6, 91.9]],
+      ['ecourts-v2-cases.jpg', 'my cases', 'check today’s hearings', 'every case she follows, saved', [61.4, 93.6], 'on the morning of the hearing'],
+      ['ecourts-v2-today.jpg', 'today in court', 'change the court', 'the day’s list, one tap away', [88, 20]],
+      ['ecourts-v2-court.jpg', 'the court', 'use saket district court', 'picked once, remembered for every search', [49, 91.9]],
+    ],
+  },
+  'better-place': {
+    kind: 'phone',
+    coded: true,
+    ratio: 360 / 760,
+    heading: 'from sign-up to saturday',
+    finish: 'wireframes',
+    scenes: [
+      ['welcome', 'welcome', 'get started', 'find causes, go with friends, level up', [50, 88]],
+      ['interests', 'your causes', 'continue', 'pick three — the feed starts here', [50, 93]],
+      ['home', 'home', 'open the reading circle', 'recommendations sorted by level', [50, 79]],
+      ['ngo', 'the ngo', 'volunteer', 'a video, reviews and friends going', [64.7, 93.4]],
+      ['confirm', 're-confirm', 'confirm', 'one last look before you sign up', [73.6, 93]],
+      ['done', 'you’re in', 'back to home', 'in your calendar, with a reminder', [50, 85.5], 'a few days later'],
+      ['saved', 'saved', 'open the group chat', 'the drive, counting down', [27.8, 33.8]],
+      ['eventChat', 'event chat', 'send', 'every volunteer on the drive, together', [89.7, 93.8], 'saturday morning'],
+      ['eventDay', 'on the way', 'check in', 'two-wheeler directions with voice', [66.7, 93], 'after the event'],
+      ['thanks', 'a thank-you', 'share your day', 'what your saturday did', [50, 93]],
+      ['rewards', 'your impact', 'share your impact', 'level, goal and badges', [88.9, 9.2]],
     ],
   },
   'premium-ullu': {
     kind: 'web',
-    title: 'the website, page by page',
+    heading: 'walk the website',
+    finish: 'screens',
     scenes: [
-      ['ullu-home.jpg', 'home', 'collection, dosage ritual, myths and the law', '/', 9],
-      ['ullu-shop.jpg', 'shop', 'filter by need, format and strength', '/shop', 5],
-      ['ullu-product.jpg', 'product', 'sizes, subscriptions and the lab report', '/shop/cbd-relief-oil', 6],
-      ['ullu-learn.jpg', 'hemp 101', 'the plant, explained without the stigma', '/learn/hemp-101', 6],
-      ['ullu-legal.jpg', 'is it legal?', 'the law, in four plain answers', '/is-it-legal', 5],
-      ['ullu-about.jpg', 'our story', 'who’s behind it, and why', '/our-story', 5],
-    ],
-  },
-  'better-place': {
-    kind: 'coded',
-    title: 'the app, start to finish',
-    scenes: [
-      ['welcome', 'welcome', 'find causes, go with friends, level up'],
-      ['interests', 'your causes', 'pick three — the feed starts here'],
-      ['home', 'home', 'recommendations sorted by level'],
-      ['ngo', 'the ngo', 'a video, reviews and friends going'],
-      ['confirm', 're-confirm', 'one last look before you sign up'],
-      ['done', 'you’re in', 'in your calendar, with a reminder'],
-      ['eventChat', 'event chat', 'every volunteer on the drive, together'],
-      ['eventDay', 'on the way', 'two-wheeler directions with voice'],
-      ['thanks', 'a thank-you', 'what your saturday did'],
-      ['rewards', 'your impact', 'level, goal and badges'],
+      ['ullu-home.jpg', 'home', 'go to the shop', 'collection, dosage ritual, myths and the law', '/'],
+      ['ullu-shop.jpg', 'shop', 'open the relief oil', 'filter by need, format and strength', '/shop'],
+      ['ullu-product.jpg', 'product', 'read hemp 101', 'sizes, subscriptions and the lab report', '/shop/cbd-relief-oil'],
+      ['ullu-learn.jpg', 'hemp 101', 'check if it’s legal', 'the plant, explained without the stigma', '/learn/hemp-101'],
+      ['ullu-legal.jpg', 'is it legal?', 'read our story', 'the law, in four plain answers', '/is-it-legal'],
+      ['ullu-about.jpg', 'our story', 'finish the tour', 'who’s behind it, and why', '/our-story'],
     ],
   },
 }
 
-const PHONE_MS = 3200
+const LOOK_MS = 1500 // how long the demo lingers on a screen before reaching for the next tap
+const MOVE_MS = 800
+const PRESS_MS = 380
+const START = { x: 78, y: 108 }
 
-const mmss = (ms) => {
-  const s = Math.max(0, Math.round(ms / 1000))
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
-}
+/* ---------- small pieces ---------- */
 
-/* ---------- one screen in a phone ---------- */
-
-function Phone({ reel, scene, className }) {
-  if (reel.kind === 'coded') return <BpPhone screen={scene[0]} label={`better place — ${scene[1]}`} className={className} />
+function Ripple({ at, tint }) {
   return (
-    <div className={clsx('rounded-[13%/6.2%] bg-[#111] p-[3.2%] shadow-[0_40px_70px_-20px_rgba(0,0,0,0.8)] ring-1 ring-white/15', className)}>
-      <div className="relative aspect-[9/19.4] overflow-hidden rounded-[10%/4.8%] bg-white">
-        <img src={img(scene[0])} alt={scene[1]} loading="lazy" decoding="async" draggable={false} className="absolute inset-x-0 top-0 w-full" />
-      </div>
-    </div>
+    <AnimatePresence>
+      {at && (
+        <motion.span
+          key={at.k}
+          className="pointer-events-none absolute z-30 size-16 rounded-full"
+          style={{ left: `${at.x}%`, top: `${at.y}%`, x: '-50%', y: '-50%', background: `${tint}66` }}
+          initial={{ scale: 0.2, opacity: 0.9 }}
+          animate={{ scale: 1.6, opacity: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+        />
+      )}
+    </AnimatePresence>
   )
 }
 
-/* ---------- the phone stage: previous, current and next ---------- */
-
-function PhoneStage({ reel, index }) {
-  const n = reel.scenes.length
-  const slots = [-2, -1, 0, 1, 2]
+function Hotspot({ x, y, tint, label, onTap, loud, show }) {
   return (
-    <div className="relative h-full w-full [perspective:1400px]">
-      {slots.map((d) => {
-        const i = (index + d + n) % n
-        const abs = Math.abs(d)
-        return (
-          <motion.div
-            key={i}
-            className="absolute left-1/2 top-1/2 w-[min(44%,38cqh)] max-w-[240px] sm:w-[min(27%,38cqh)]"
-            initial={false}
-            animate={{
-              x: `calc(-50% + ${d * 78}%)`,
-              y: '-50%',
-              scale: abs === 0 ? 1 : abs === 1 ? 0.78 : 0.6,
-              rotateY: d * -16,
-              opacity: abs === 0 ? 1 : abs === 1 ? 0.5 : 0,
-              filter: abs === 0 ? 'blur(0px) brightness(1)' : 'blur(1.5px) brightness(0.55)',
-              zIndex: 10 - abs,
-            }}
-            transition={{ duration: 0.9, ease: EASE }}
-          >
-            <Phone reel={reel} scene={reel.scenes[i]} />
-          </motion.div>
-        )
-      })}
-    </div>
+    <AnimatePresence>
+      {show && (
+        <motion.button
+          key={`${x}-${y}`}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onTap()
+          }}
+          aria-label={label}
+          className="absolute z-20 grid size-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white"
+          style={{ left: `${x}%`, top: `${y}%`, x: '-50%', y: '-50%' }}
+          initial={{ opacity: 0, scale: 0.4 }}
+          animate={{ opacity: 1, scale: loud ? 1.35 : 1 }}
+          exit={{ opacity: 0, scale: 0.4 }}
+          transition={{ duration: 0.35, ease: EASE, delay: loud ? 0 : 0.35 }}
+        >
+          <span className="absolute inset-0 animate-ping rounded-full" style={{ background: `${tint}55` }} />
+          <span className="absolute inset-[9px] rounded-full border-2 border-white shadow-[0_0_0_4px_rgba(0,0,0,0.25)]" style={{ background: `${tint}cc` }} />
+        </motion.button>
+      )}
+    </AnimatePresence>
   )
 }
 
-/* ---------- the web stage: one browser, panning down each page ---------- */
+/* ---------- the phone ---------- */
 
-function WebStage({ reel, index, domain, playing, sceneMs, reduce }) {
+function PhoneScreen({ reel, scene }) {
+  if (reel.coded) return <BpScreen screen={scene[0]} />
+  return <img src={img(scene[0])} alt="" draggable={false} className="absolute inset-0 size-full select-none object-cover object-top" />
+}
+
+function PhoneDevice({ reel, index, dir, children, onMiss, reduce }) {
   const scene = reel.scenes[index]
-  const frame = useRef(null)
-  const [pan, setPan] = useState(0)
-  const measure = (el) => {
-    const f = frame.current
-    if (!f || !el) return
-    setPan(Math.max(0, el.offsetHeight - f.clientHeight))
+  const fade = reel.framed || reduce
+  const inner = (
+    <div className="absolute inset-0" onClick={onMiss}>
+      <AnimatePresence initial={false} custom={dir}>
+        <motion.div
+          key={index}
+          custom={dir}
+          className="absolute inset-0"
+          variants={
+            fade
+              ? { in: { opacity: 0, scale: 1.015 }, on: { opacity: 1, scale: 1 }, out: { opacity: 0 } }
+              : {
+                  in: (d) => ({ x: d > 0 ? '100%' : '-30%', opacity: d > 0 ? 1 : 0.6 }),
+                  on: { x: 0, opacity: 1 },
+                  out: (d) => ({ x: d > 0 ? '-30%' : '100%', opacity: d > 0 ? 0.4 : 1 }),
+                }
+          }
+          initial="in"
+          animate="on"
+          exit="out"
+          transition={{ duration: fade ? 0.45 : 0.55, ease: EASE }}
+        >
+          <PhoneScreen reel={reel} scene={scene} />
+        </motion.div>
+      </AnimatePresence>
+      {children}
+    </div>
+  )
+  if (reel.framed) {
+    return (
+      <div className="relative h-full drop-shadow-[0_40px_50px_rgba(0,0,0,0.55)]" style={{ aspectRatio: reel.ratio }}>
+        {inner}
+      </div>
+    )
   }
   return (
-    <div className="absolute inset-[5%] flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#141414] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] sm:inset-x-[9%]">
-      <div className="flex h-8 shrink-0 items-center gap-1.5 border-b border-white/10 px-3 sm:h-9 sm:px-4">
+    <div className="h-full rounded-[2.6rem] bg-[#0e0e0e] p-[3.2%] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.85)] ring-1 ring-white/15" style={{ aspectRatio: reel.ratio * 1.035 }}>
+      <div className="relative size-full overflow-hidden rounded-[2.1rem] bg-white">{inner}</div>
+    </div>
+  )
+}
+
+/* ---------- the browser ---------- */
+
+function WebDevice({ reel, index, domain, scroller, tabRefs, onPick, nextIndex, tint, children }) {
+  const scene = reel.scenes[index]
+  return (
+    <div className="relative flex size-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#141414] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
+      <div className="flex h-9 shrink-0 items-center gap-1.5 px-3.5">
         {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
-          <span key={c} className="size-2 rounded-full sm:size-2.5" style={{ background: c }} />
+          <span key={c} className="size-2.5 rounded-full" style={{ background: c }} />
         ))}
-        <span className="ml-3 h-5 flex-1 truncate rounded-md bg-white/5 px-3 text-[11px] leading-5 text-white/45">
+        <span className="ml-3 h-5 flex-1 truncate rounded-md bg-white/5 px-3 text-[11px] leading-5 text-white/50">
           {domain}
-          {scene[3] !== '/' ? scene[3] : ''}
+          {scene[4] !== '/' ? scene[4] : ''}
         </span>
       </div>
-      <div ref={frame} className="relative flex-1 overflow-hidden bg-white">
-        <AnimatePresence initial={false}>
-          <motion.img
-            key={scene[0]}
-            src={img(scene[0])}
-            alt={`${scene[1]} page`}
-            draggable={false}
-            onLoad={(e) => measure(e.currentTarget)}
-            className="absolute inset-x-0 top-0 w-full"
-            initial={{ opacity: 0, y: 0 }}
-            animate={{ opacity: 1, y: playing && !reduce ? -pan : 0 }}
-            exit={{ opacity: 0 }}
-            transition={{
-              opacity: { duration: 0.6 },
-              y: { duration: playing ? (sceneMs - 900) / 1000 : 0.6, ease: [0.45, 0, 0.35, 1], delay: playing ? 0.5 : 0 },
-            }}
-          />
-        </AnimatePresence>
+      <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/10 px-2.5 pb-2 [scrollbar-width:none]">
+        {reel.scenes.map((s, i) => (
+          <button
+            key={s[0]}
+            ref={(el) => (tabRefs.current[i] = el)}
+            type="button"
+            onClick={() => onPick(i)}
+            className={clsx('relative shrink-0 rounded-md px-2.5 py-1 text-[11.5px] transition', i === index ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white/80')}
+          >
+            {i === nextIndex && <span className="absolute inset-0 animate-pulse rounded-md border" style={{ borderColor: tint, background: `${tint}22` }} />}
+            <span className="relative">{s[1]}</span>
+          </button>
+        ))}
       </div>
+      <div ref={scroller} className="relative flex-1 overflow-y-auto overscroll-contain bg-white [scrollbar-width:thin]">
+        <motion.img
+          key={scene[0]}
+          src={img(scene[0])}
+          alt={`${scene[1]} page`}
+          draggable={false}
+          className="block w-full select-none"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.4 }}
+        />
+      </div>
+      {children}
     </div>
   )
 }
@@ -175,245 +236,435 @@ export function ShowReel({ study }) {
   const reel = REELS[study.slug]
   const reduce = useReducedMotion()
   const root = useRef(null)
-  const stage = useRef(null)
-  const inView = useInView(root, { amount: 0.45 })
+  const inView = useInView(root, { amount: 0.4 })
   const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const [ended, setEnded] = useState(false)
-  const [full, setFull] = useState(false)
-  const bars = useRef([])
-  const clock = useRef(null)
-  const elapsed = useRef(0)
+  const [dir, setDir] = useState(1)
+  const [auto, setAuto] = useState(!reduce)
+  const [done, setDone] = useState(false)
+  const [visited, setVisited] = useState(() => new Set([0]))
+  const [phase, setPhase] = useState('look') // look → move → press
+  const [finger, setFinger] = useState(START)
+  const [ripple, setRipple] = useState(null)
+  const [loud, setLoud] = useState(false)
+  const [toast, setToast] = useState(null)
+  const [skip, setSkip] = useState(null)
+  const [webSpot, setWebSpot] = useState(null)
+  const scroller = useRef(null)
+  const tabRefs = useRef([])
+  const device = useRef(null)
+  const toastTimer = useRef(null)
+
+  // the device tilts a little toward the pointer
+  const mx = useMotionValue(0)
+  const my = useMotionValue(0)
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [5, -5]), { stiffness: 120, damping: 18 })
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-7, 7]), { stiffness: 120, damping: 18 })
 
   const scenes = reel?.scenes ?? []
-  const msOf = (s) => (reel?.kind === 'web' ? (s[4] ?? 6) * 1000 : PHONE_MS)
-  const total = scenes.reduce((t, s) => t + msOf(s), 0)
-  const before = scenes.slice(0, index).reduce((t, s) => t + msOf(s), 0)
-  const sceneMs = scenes[index] ? msOf(scenes[index]) : PHONE_MS
-  const playing = inView && !paused && !ended && !reduce
+  const last = scenes.length - 1
+  const web = reel?.kind === 'web'
+  const scene = scenes[index]
+
+  // on the website, the next tap is the next page's tab
+  const measureWeb = useCallback(() => {
+    if (!web) return
+    const t = tabRefs.current[Math.min(index + 1, last)]
+    const d = device.current
+    if (!t || !d) return
+    const a = t.getBoundingClientRect()
+    const b = d.getBoundingClientRect()
+    const x = Math.round(((a.left + a.width / 2 - b.left) / b.width) * 1000) / 10
+    const y = Math.round(((a.top + a.height / 2 - b.top) / b.height) * 1000) / 10
+    setWebSpot((o) => (o && o.x === x && o.y === y ? o : { x, y }))
+  }, [web, index, last])
+  useLayoutEffect(() => {
+    measureWeb()
+    window.addEventListener('resize', measureWeb)
+    return () => window.removeEventListener('resize', measureWeb)
+  }, [measureWeb])
+  const sx = web ? webSpot?.x : scene?.[4][0]
+  const sy = web ? webSpot?.y : scene?.[4][1]
+  const spot = useMemo(() => (sx == null ? null : { x: sx, y: sy }), [sx, sy])
+
+  const yourTurn = useCallback(() => {
+    setAuto(false)
+    setToast('your turn — tap the glowing spot')
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(null), 2600)
+  }, [])
 
   const go = useCallback(
-    (i) => {
-      elapsed.current = 0
-      setEnded(false)
-      setIndex(((i % scenes.length) + scenes.length) % scenes.length)
+    (i, by = 'user') => {
+      if (i < 0 || i > last || i === index) return
+      setDir(i > index ? 1 : -1)
+      const gap = i === index + 1 ? scenes[index][5] : null
+      if (gap) {
+        setSkip(gap)
+        setTimeout(() => setSkip(null), 1400)
+      }
+      setIndex(i)
+      setPhase('look')
+      setVisited((v) => new Set(v).add(i))
+      if (by === 'user' && auto) yourTurn()
+      if (web && scroller.current) scroller.current.scrollTop = 0
     },
-    [scenes.length],
+    [index, last, scenes, auto, web, yourTurn],
   )
 
-  // paint the progress bars and the clock without re-rendering every frame
-  const paint = useCallback(() => {
-    bars.current.forEach((b, i) => {
-      if (!b) return
-      b.style.transform = `scaleX(${i < index ? 1 : i > index ? 0 : Math.min(1, elapsed.current / sceneMs)})`
-    })
-    if (clock.current) clock.current.textContent = `${mmss(before + elapsed.current)} / ${mmss(total)}`
-  }, [index, sceneMs, before, total])
-
-  useEffect(() => {
-    paint()
-    if (!playing) return
-    let raf
-    let last = performance.now()
-    const tick = (now) => {
-      elapsed.current += now - last
-      last = now
-      if (elapsed.current >= sceneMs) {
-        if (index === scenes.length - 1) {
-          elapsed.current = sceneMs
-          paint()
-          setEnded(true)
-          return
-        }
-        go(index + 1)
+  const tap = useCallback(
+    (by = 'user') => {
+      if (!spot) return
+      setRipple({ x: spot.x, y: spot.y, k: Date.now() })
+      if (index === last) {
+        if (by === 'user' && auto) setAuto(false)
+        setTimeout(() => setDone(true), 380)
         return
       }
-      paint()
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [playing, index, sceneMs, scenes.length, go, paint])
+      setTimeout(() => go(index + 1, by), 260)
+    },
+    [spot, index, last, go, auto],
+  )
 
+  // the demo: look around, reach for the next tap, press it
   useEffect(() => {
-    const on = () => setFull(document.fullscreenElement === stage.current)
-    document.addEventListener('fullscreenchange', on)
-    return () => document.removeEventListener('fullscreenchange', on)
-  }, [])
+    if (!auto || !inView || done || reduce || !spot) return
+    let t
+    let raf
+    if (phase === 'look') {
+      if (web && scroller.current) {
+        const el = scroller.current
+        const end = Math.max(0, (el.scrollHeight - el.clientHeight) * 0.5)
+        const start = performance.now()
+        const dur = 2400
+        const step = (now) => {
+          const k = Math.min(1, (now - start) / dur)
+          el.scrollTop = end * (1 - Math.cos(k * Math.PI)) * 0.5
+          if (k < 1) raf = requestAnimationFrame(step)
+        }
+        raf = requestAnimationFrame(step)
+        t = setTimeout(() => setPhase('move'), dur + 300)
+      } else t = setTimeout(() => setPhase('move'), LOOK_MS)
+    } else if (phase === 'move') {
+      setFinger({ x: spot.x, y: spot.y })
+      t = setTimeout(() => setPhase('press'), MOVE_MS + 120)
+    } else if (phase === 'press') {
+      t = setTimeout(() => tap('demo'), PRESS_MS)
+    }
+    return () => {
+      clearTimeout(t)
+      cancelAnimationFrame(raf)
+    }
+  }, [auto, inView, done, reduce, phase, spot, web, tap])
 
   if (!reel) return null
 
-  const scene = scenes[index]
-  const toggle = () => {
-    if (ended) {
-      go(0)
-      setPaused(false)
-    } else setPaused((p) => !p)
+  const miss = () => {
+    setLoud(true)
+    setTimeout(() => setLoud(false), 450)
+    if (auto) yourTurn()
+  }
+  const replay = () => {
+    setDone(false)
+    setVisited(new Set([0]))
+    setDir(-1)
+    setIndex(0)
+    setPhase('look')
+    setFinger(START)
+    setAuto(!reduce)
+    if (scroller.current) scroller.current.scrollTop = 0
   }
   const onKey = (e) => {
     if (e.key === 'ArrowRight') go(index + 1)
     else if (e.key === 'ArrowLeft') go(index - 1)
-    else if (e.key === ' ' || e.key === 'k') {
-      e.preventDefault()
-      toggle()
-    } else return
+    else if (e.key === 'Enter') tap()
+    else return
     e.preventDefault()
   }
-  const fullscreen = () => {
-    if (document.fullscreenElement) document.exitFullscreen?.()
-    else stage.current?.requestFullscreen?.()
+  const finish = () => {
+    const el = document.getElementById(`cs-${reel.finish}`)
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' })
   }
+  const demoOn = auto && !done && !reduce && inView
+
+  const overlay = (
+    <>
+      <Hotspot x={spot?.x} y={spot?.y} tint={study.tint} label={scene[2]} onTap={() => tap()} loud={loud} show={!!spot && !done && !web && !(demoOn && phase !== 'look')} />
+      <Ripple at={ripple} tint={study.tint} />
+      <AnimatePresence>
+        {demoOn && (
+          <motion.span
+            className="pointer-events-none absolute z-40"
+            initial={{ opacity: 0, left: `${finger.x}%`, top: `${finger.y}%` }}
+            animate={{ opacity: 1, left: `${finger.x}%`, top: `${finger.y}%`, scale: phase === 'press' ? 0.8 : 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ left: { duration: MOVE_MS / 1000, ease: EASE }, top: { duration: MOVE_MS / 1000, ease: EASE }, scale: { duration: 0.15 }, opacity: { duration: 0.3 } }}
+          >
+            {web ? (
+              <MousePointer2 className="size-6 -translate-x-[3px] -translate-y-[2px] text-black drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]" fill="#fff" strokeWidth={1.5} />
+            ) : (
+              <span className="block size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/90 bg-white/35 shadow-[0_6px_20px_rgba(0,0,0,0.35)] backdrop-blur-[2px]" />
+            )}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {skip && (
+          <motion.span
+            className="pointer-events-none absolute left-1/2 top-[42%] z-40 whitespace-nowrap rounded-full bg-black/80 px-4 py-2 font-mono text-[12px] text-white shadow-xl backdrop-blur"
+            initial={{ opacity: 0, y: 10, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, y: -8, x: '-50%' }}
+            transition={{ duration: 0.35 }}
+          >
+            {skip}…
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </>
+  )
 
   return (
-    <section ref={root} id="cs-reel" className="px-5 py-20 md:px-8 md:py-28" aria-label={`${study.title} show reel`}>
-      <div className="mx-auto max-w-6xl">
-        <FadeUp>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="flex items-center gap-2.5 font-mono text-[12.5px] text-white/55">
-                <Clapperboard className="size-4" style={{ color: study.tint }} />
-                show reel · {mmss(total)}
-              </p>
-              <h2 className="mt-4 font-display text-[clamp(2rem,4.4vw,3.6rem)] leading-[1]">{reel.title}</h2>
-            </div>
-            <p className="max-w-sm text-white/65 md:text-right">
-              {scenes.length} {reel.kind === 'web' ? 'pages' : 'screens'}, played in order. use ← → to step through, or click a scene below.
+    <section ref={root} id="cs-reel" className="overflow-hidden px-5 py-20 md:px-8 md:py-28" aria-label={`${study.title}: try the flow`}>
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-12 lg:gap-14">
+        {/* the story */}
+        <div className="min-w-0 lg:col-span-5 lg:py-4">
+          <FadeUp>
+            <p className="flex items-center gap-2.5 font-mono text-[12.5px] text-white/55">
+              <Sparkles className="size-4" style={{ color: study.tint }} />
+              interactive demo · {scenes.length} {web ? 'pages' : 'screens'}
             </p>
+            <h2 className="mt-4 font-display text-[clamp(2.2rem,4.4vw,3.8rem)] leading-[1]">{reel.heading}</h2>
+            <p className="mt-5 max-w-md text-white/65">
+              {web ? 'scroll the page, then click the glowing tab' : 'tap the glowing spot on the screen'} to move through the real flow — or let the demo drive.
+            </p>
+          </FadeUp>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => (done ? replay() : auto ? yourTurn() : setAuto(true))}
+              className={clsx('flex items-center gap-2 rounded-full px-4 py-2 text-sm transition', auto && !done ? 'bg-white text-black' : 'border border-white/20 text-white hover:bg-white/10')}
+            >
+              {done ? <RotateCcw className="size-4" /> : auto ? <Hand className="size-4" /> : <Play className="size-4" />}
+              {done ? 'play again' : auto ? 'let me try' : 'watch the demo'}
+            </button>
+            <span className="font-mono text-[12px] text-white/50">
+              {String(visited.size).padStart(2, '0')} / {String(scenes.length).padStart(2, '0')} seen
+            </span>
           </div>
-        </FadeUp>
 
-        <FadeUp delay={0.1} amount={0.2}>
-          <div
-            ref={stage}
-            tabIndex={0}
-            onKeyDown={onKey}
-            className={clsx(
-              'group relative mt-10 overflow-hidden rounded-2xl border border-white/10 bg-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-white/50',
-              full ? 'flex h-screen flex-col rounded-none' : '',
-            )}
-          >
-            {/* the stage */}
-            <div className={clsx('relative w-full [container-type:size]', full ? 'flex-1' : reel.kind === 'web' ? 'aspect-[4/3] sm:aspect-[16/9]' : 'aspect-[4/5] sm:aspect-[16/9]')}>
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0"
-                style={{ background: `radial-gradient(60% 70% at 50% 45%, ${study.tint}30, transparent 70%)` }}
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-[0.08]"
-                style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '22px 22px' }}
-              />
-              {reel.kind === 'web' ? (
-                <WebStage reel={reel} index={index} domain={study.domain} playing={playing} sceneMs={sceneMs} reduce={reduce} />
-              ) : (
-                <PhoneStage reel={reel} index={index} />
-              )}
-
-              {/* step buttons */}
-              {[
-                [-1, ChevronLeft, 'left-3', 'previous scene'],
-                [1, ChevronRight, 'right-3', 'next scene'],
-              ].map(([d, I, pos, label]) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => go(index + d)}
-                  aria-label={label}
-                  className={clsx(
-                    'absolute top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur transition hover:bg-black/75 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100',
-                    pos,
-                  )}
-                >
-                  <I className="size-5" />
-                </button>
-              ))}
-
-              {/* replay card */}
-              <AnimatePresence>
-                {ended && (
-                  <motion.button
-                    type="button"
-                    onClick={toggle}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="absolute left-1/2 top-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-black shadow-xl"
-                  >
-                    <RotateCcw className="size-4" /> watch again
-                  </motion.button>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* the caption */}
-            <div className="pointer-events-none relative z-20 min-h-[104px] border-t border-white/10 px-4 py-3 sm:absolute sm:bottom-[84px] sm:left-6 sm:min-h-0 sm:max-w-[320px] sm:border-0 sm:p-0">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.45, ease: EASE }}
-                  className="sm:rounded-xl sm:border sm:border-white/10 sm:bg-black/55 sm:px-4 sm:py-3 sm:backdrop-blur-md"
-                >
-                  <p className="font-mono text-[11.5px]" style={{ color: study.tint }}>
-                    scene {String(index + 1).padStart(2, '0')} / {String(scenes.length).padStart(2, '0')}
-                  </p>
-                  <p className="mt-1 font-display text-xl leading-tight sm:text-2xl">{scene[1]}</p>
-                  <p className="mt-1 text-[13px] leading-snug text-white/70">{scene[2]}</p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* the controls */}
-            <div className="relative z-20 flex items-center gap-3 border-t border-white/10 bg-black/30 px-3 py-3 sm:gap-4 sm:px-5">
-              <button
-                type="button"
-                onClick={toggle}
-                aria-label={ended ? 'replay' : playing || (!paused && !reduce) ? 'pause' : 'play'}
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-black transition hover:scale-105"
-              >
-                {ended ? <RotateCcw className="size-4" /> : paused || reduce ? <Play className="ml-0.5 size-4" fill="currentColor" /> : <Pause className="size-4" fill="currentColor" />}
-              </button>
-              <div className="flex flex-1 gap-1">
-                {scenes.map((s, i) => (
+          <ol className="mt-8 hidden space-y-1 lg:block">
+            {scenes.map((s, i) => {
+              const on = i === index
+              const seen = visited.has(i) && !on
+              return (
+                <li key={s[0]}>
                   <button
-                    key={s[0]}
                     type="button"
                     onClick={() => go(i)}
-                    aria-label={`scene ${i + 1}: ${s[1]}`}
-                    aria-current={i === index ? 'step' : undefined}
-                    className="group/seg relative h-6 flex-1"
-                    style={{ flexGrow: msOf(s) }}
+                    className={clsx('group flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left transition', on ? 'bg-white/[0.07]' : 'hover:bg-white/[0.04]')}
                   >
-                    <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-white/15 transition-[height] group-hover/seg:h-[5px]">
-                      <span
-                        ref={(el) => (bars.current[i] = el)}
-                        className="absolute inset-0 origin-left rounded-full"
-                        style={{ background: study.tint, transform: 'scaleX(0)' }}
-                      />
+                    <span
+                      className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border font-mono text-[10.5px] transition"
+                      style={
+                        on
+                          ? { background: study.tint, borderColor: study.tint, color: '#111' }
+                          : seen
+                            ? { borderColor: study.tint, color: study.tint }
+                            : { borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.5)' }
+                      }
+                    >
+                      {seen ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
                     </span>
-                    <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-2 py-0.5 text-[11px] text-white group-hover/seg:block">
-                      {s[1]}
+                    <span className="min-w-0">
+                      <span className={clsx('block text-[15px] leading-snug transition', on ? 'text-white' : 'text-white/55 group-hover:text-white/80')}>{s[1]}</span>
+                      <AnimatePresence initial={false}>
+                        {on && (
+                          <motion.span
+                            className="block overflow-hidden text-[13px] leading-snug text-white/60"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.35, ease: EASE }}
+                          >
+                            <span className="block pt-1">{s[3]}</span>
+                            <span className="mt-1.5 flex items-center gap-1.5 pb-1 font-mono text-[11.5px]" style={{ color: study.tint }}>
+                              <ArrowRight className="size-3" /> {s[2]}
+                            </span>
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     </span>
                   </button>
-                ))}
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+
+        {/* the device */}
+        <div className="min-w-0 lg:col-span-7">
+          <div
+            tabIndex={0}
+            onKeyDown={onKey}
+            onPointerMove={(e) => {
+              if (reduce || e.pointerType !== 'mouse') return
+              const r = e.currentTarget.getBoundingClientRect()
+              mx.set((e.clientX - r.left) / r.width - 0.5)
+              my.set((e.clientY - r.top) / r.height - 0.5)
+            }}
+            onPointerLeave={() => {
+              mx.set(0)
+              my.set(0)
+            }}
+            className={clsx(
+              'relative flex items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-ink-2 outline-none [perspective:1600px] focus-visible:ring-2 focus-visible:ring-white/50',
+              web ? 'h-[min(62vh,480px)] sm:h-[min(70vh,600px)]' : 'h-[min(72vh,580px)] sm:h-[min(78vh,660px)]',
+            )}
+          >
+            <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(55% 60% at 50% 50%, ${study.tint}38, transparent 72%)` }} />
+            <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
+
+            <motion.div
+              className={clsx('relative', web ? 'mt-10 h-[76%] w-[92%]' : 'h-[80%]')}
+              style={{ rotateX: rx, rotateY: ry }}
+              drag={web || reduce ? false : 'x'}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.18}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -60) go(index + 1)
+                else if (info.offset.x > 60) go(index - 1)
+              }}
+            >
+              <div ref={device} className="relative h-full">
+                {web ? (
+                  <WebDevice
+                    reel={reel}
+                    index={index}
+                    domain={study.domain}
+                    scroller={scroller}
+                    tabRefs={tabRefs}
+                    onPick={(i) => (i === index + 1 ? tap() : go(i))}
+                    nextIndex={done || index === last ? -1 : index + 1}
+                    tint={study.tint}
+                  >
+                    {overlay}
+                  </WebDevice>
+                ) : (
+                  <PhoneDevice reel={reel} index={index} dir={dir} onMiss={miss} reduce={reduce}>
+                    {overlay}
+                  </PhoneDevice>
+                )}
               </div>
-              <span ref={clock} className="hidden shrink-0 font-mono text-[12px] tabular-nums text-white/60 sm:block">
-                00:00 / {mmss(total)}
-              </span>
+            </motion.div>
+
+            {/* what to do on this screen */}
+            <AnimatePresence mode="wait">
+              {!done && (
+                <motion.div
+                  key={index}
+                  className="pointer-events-none absolute left-4 top-4 z-30 max-w-[62%] rounded-2xl border border-white/10 bg-black/60 px-3.5 py-2.5 backdrop-blur-md md:left-5 md:top-5"
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                >
+                  <p className="font-mono text-[11px]" style={{ color: study.tint }}>
+                    {String(index + 1).padStart(2, '0')} · {scene[1]}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[13.5px] text-white">
+                    {web ? <MousePointer2 className="size-3.5 shrink-0" /> : <Hand className="size-3.5 shrink-0" />} {scene[2]}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {[
+              [-1, ChevronLeft, 'left-3', 'previous screen'],
+              [1, ChevronRight, 'right-3', 'next screen'],
+            ].map(([d, I, pos, label]) => (
               <button
+                key={d}
                 type="button"
-                onClick={fullscreen}
-                aria-label={full ? 'exit full screen' : 'full screen'}
-                className="grid size-9 shrink-0 place-items-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+                onClick={() => go(index + d)}
+                disabled={index + d < 0 || index + d > last}
+                aria-label={label}
+                className={clsx('absolute bottom-3 z-30 grid size-10 place-items-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur transition hover:bg-black/75 disabled:opacity-30', pos)}
               >
-                {full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+                <I className="size-5" />
               </button>
+            ))}
+
+            <div className="absolute bottom-[27px] left-1/2 z-30 flex -translate-x-1/2 gap-1.5">
+              {scenes.map((s, i) => (
+                <button
+                  key={s[0]}
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-label={`go to ${s[1]}`}
+                  className="h-1.5 rounded-full transition-all"
+                  style={{ width: i === index ? 20 : 6, background: i === index ? study.tint : visited.has(i) ? `${study.tint}88` : 'rgba(255,255,255,0.25)' }}
+                />
+              ))}
             </div>
+
+            <AnimatePresence>
+              {toast && (
+                <motion.p
+                  className="absolute right-4 top-4 z-30 hidden items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] text-black shadow-xl sm:flex md:right-5 md:top-5"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                >
+                  <Hand className="size-4" /> {toast}
+                </motion.p>
+              )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {done && (
+                <motion.div className="absolute inset-0 z-40 grid place-items-center bg-black/55 p-6 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <motion.div
+                    className="w-full max-w-xs rounded-3xl border border-white/10 bg-ink-2 p-6 text-center shadow-2xl"
+                    initial={{ y: 24, scale: 0.95 }}
+                    animate={{ y: 0, scale: 1 }}
+                    transition={{ duration: 0.5, ease: EASE }}
+                  >
+                    <span className="mx-auto grid size-14 place-items-center rounded-full" style={{ background: study.tint }}>
+                      <Check className="size-7 text-black" strokeWidth={3} />
+                    </span>
+                    <p className="mt-4 font-display text-3xl">flow complete</p>
+                    <p className="mt-2 text-sm text-white/60">
+                      {scenes.length} {web ? 'pages' : 'screens'}, start to finish.
+                    </p>
+                    <div className="mt-5 flex flex-col gap-2">
+                      <button type="button" onClick={finish} className="flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm text-black">
+                        see every screen <ArrowRight className="size-4" />
+                      </button>
+                      <button type="button" onClick={replay} className="flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm text-white hover:bg-white/10">
+                        <RotateCcw className="size-4" /> play again
+                      </button>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </FadeUp>
+
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden">
+            {scenes.map((s, i) => (
+              <button
+                key={s[0]}
+                type="button"
+                onClick={() => go(i)}
+                className="shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] transition"
+                style={i === index ? { background: study.tint, borderColor: study.tint, color: '#111' } : { borderColor: 'rgba(255,255,255,0.15)', color: visited.has(i) ? '#fff' : 'rgba(255,255,255,0.55)' }}
+              >
+                {i + 1}. {s[1]}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )
