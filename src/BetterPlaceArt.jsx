@@ -114,7 +114,7 @@ export function BpPhone({ screen, className, label }) {
     <div
       role="img"
       aria-label={label ?? `better place — ${screen} screen`}
-      className={clsx('rounded-[13%/6.2%] bg-[#151313] p-[3.4%] shadow-[0_30px_50px_rgba(0,0,0,0.55)] ring-1 ring-white/15', className)}
+      className={clsx('keep-dark rounded-[13%/6.2%] bg-[#151313] p-[3.4%] shadow-[0_30px_50px_rgba(0,0,0,0.55)] ring-1 ring-white/15', className)}
     >
       <div className="relative overflow-hidden rounded-[10%/4.8%]">
         <Scaled>

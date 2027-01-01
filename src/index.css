@@ -162,3 +162,30 @@ html.has-custom-cursor * {
 
 /* case studies share the home page's type: medium-weight grotesk, set tight */
 .study-theme .font-display { font-weight: 500; letter-spacing: -0.045em; }
+
+/* case study body on paper: the palette is swapped, so every "white" reads as ink */
+.paper-body {
+  color: #141414;
+  background: var(--color-sand);
+}
+/* sheets that stay in the project's night palette: screens, the demo, chapter breaks */
+.keep-dark {
+  --color-ink: var(--dark-ink, #0d0d0d);
+  --color-ink-2: var(--dark-ink2, #121212);
+  --color-ink-3: var(--dark-ink3, #171717);
+  --color-lamp: var(--dark-lamp, #f6a53a);
+  --color-white: #fff;
+  --color-black: #000;
+  --color-frost: #fff;
+  --pattern: var(--dark-pattern);
+  color: #fff;
+}
+
+/* phone logo strip: drifts left forever, edges fade into the paper */
+@keyframes logo-drift { to { transform: translateX(-50%); } }
+.logo-drift {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-drift > div { animation: none !important; }
+}

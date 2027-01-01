@@ -315,9 +315,9 @@ function CaseHero({ study, index, total }) {
         </div>
       </section>
 
-      {/* then the project's own world, its screens on a sheet that rises over the paper */}
-      <div className="bg-sand">
-        <section ref={ref} className="relative overflow-hidden rounded-t-[22px] bg-ink px-5 pb-20 pt-14 md:rounded-t-[28px] md:px-10 md:pb-28 md:pt-20">
+      {/* then the project's own world, its screens on a dark sheet laid on the paper */}
+      <div className="bg-sand px-2 md:px-4">
+        <section ref={ref} className="keep-dark relative overflow-hidden rounded-[22px] bg-ink px-5 pb-20 pt-14 md:rounded-[28px] md:px-10 md:pb-28 md:pt-20">
           <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
           <motion.div
             aria-hidden
@@ -607,19 +607,20 @@ function ChapterBreak({ chapter, n, total, items, study, onJump }) {
   const facts = chapter.facts(study).filter(Boolean)
   const Icon = chapter.icon
   return (
-    <section ref={ref} className="on-paper relative mx-2 overflow-hidden rounded-[22px] bg-sand px-5 py-20 text-char md:mx-4 md:rounded-[28px] md:px-10 md:py-28">
+    <section ref={ref} className="keep-dark relative mx-2 my-2 overflow-hidden rounded-[22px] px-5 py-20 text-white md:mx-4 md:my-4 md:rounded-[28px] md:px-10 md:py-28"
+      style={{ background: deepTone(study.tint) }}>
       <motion.span
         aria-hidden
         className="pointer-events-none absolute -bottom-[0.2em] right-[-0.04em] select-none font-display text-[clamp(11rem,34vw,30rem)] leading-none text-transparent"
-        style={{ x, WebkitTextStroke: `1.5px ${study.tint}`, opacity: 0.55 }}
+        style={{ x, WebkitTextStroke: `1.5px ${study.tint}`, opacity: 0.45 }}
       >
         {n}
       </motion.span>
       <div className="relative mx-auto max-w-6xl">
-        <div className="flex items-center justify-between border-b border-char/20 pb-4 font-mono text-[12.5px] text-char/60">
+        <div className="flex items-center justify-between border-b border-white/15 pb-4 font-mono text-[12.5px] text-white/60">
           <span className="flex items-center gap-2">
             {Icon && <Icon aria-hidden className="size-3.5" strokeWidth={1.75} />}
-            chapter {n} <span className="text-char/35">/ {total}</span>
+            chapter {n} <span className="text-white/35">/ {total}</span>
           </span>
           <span className="flex items-center gap-2">
             <span className="size-2 rounded-full" style={{ background: study.tint }} />
@@ -628,18 +629,18 @@ function ChapterBreak({ chapter, n, total, items, study, onJump }) {
         </div>
         <RevealWords text={chapter.title} stagger={0.06} className="mt-10 font-display text-[clamp(3rem,9vw,7.5rem)] leading-[0.92]" />
         <FadeUp delay={0.15}>
-          <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-[1.75] text-char/70">{study.chapters?.[chapter.key] ?? chapter.teaser}</p>
+          <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-[1.75] text-white/75">{study.chapters?.[chapter.key] ?? chapter.teaser}</p>
         </FadeUp>
         {facts.length > 0 && (
           <FadeUp delay={0.2}>
             <dl className="mt-12 flex flex-wrap gap-x-12 gap-y-6">
               {facts.map((f) => (
-                <div key={f.label} className="border-t border-char pt-3">
+                <div key={f.label} className="border-t border-white/40 pt-3">
                   <dt className="sr-only">{f.label}</dt>
-                  <dd className="font-display text-5xl leading-none text-char md:text-6xl">
+                  <dd className="font-display text-5xl leading-none text-white md:text-6xl">
                     {typeof f.value === 'number' ? <CountUp value={f.value} /> : f.value}
                   </dd>
-                  <p className="mt-2 font-mono text-[12.5px] text-char/55">{f.label}</p>
+                  <p className="mt-2 font-mono text-[12.5px] text-white/55">{f.label}</p>
                 </div>
               ))}
             </dl>
@@ -652,7 +653,7 @@ function ChapterBreak({ chapter, n, total, items, study, onJump }) {
                 <button
                   type="button"
                   onClick={() => onJump(it.key)}
-                  className="inline-flex items-center gap-2 rounded-full border border-char/25 px-4 py-2 font-mono text-[12.5px] text-char/80 transition-colors hover:border-char hover:bg-char hover:text-sand"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 font-mono text-[12.5px] text-white/85 transition-colors hover:border-white hover:bg-white hover:text-black"
                 >
                   <span className="tabular-nums opacity-50">{it.n}</span>
                   {it.label}
@@ -775,12 +776,12 @@ function Method({ study, n }) {
             ))}
           </ol>
         </div>
-        <div className="grid gap-3 self-start md:grid-cols-3 md:gap-4">
+        <div className="grid grid-cols-3 gap-2 self-start md:gap-4">
           {m.stats.map((s, i) => (
             <FadeUp key={s.label} delay={i * 0.12}>
-              <div className="flex items-center gap-5 rounded-xl border border-white/10 bg-ink-3 px-5 py-4 md:aspect-[3/4] md:flex-col md:items-start md:justify-between md:p-6">
-                <CountUp value={s.value} className="w-16 shrink-0 font-display text-5xl leading-none md:w-auto md:text-[clamp(2.6rem,6vw,5rem)]" />
-                <span className="text-sm text-white/65">{s.label}</span>
+              <div className="flex aspect-[3/4] flex-col items-start justify-between rounded-xl border border-white/10 bg-ink-3 p-3.5 md:p-6">
+                <CountUp value={s.value} className="font-display text-[2.6rem] leading-none md:text-[clamp(2.6rem,6vw,5rem)]" />
+                <span className="text-[12.5px] leading-snug text-white/65 md:text-sm">{s.label}</span>
               </div>
             </FadeUp>
           ))}
@@ -2165,7 +2166,7 @@ function Outro({ study }) {
         </div>
       </section>
       {next && next.slug !== study.slug && (
-        <div className="bg-ink">
+        <div className="keep-dark px-2 md:px-4">
           <a
             href={`#/work/${next.slug}`}
             className="group relative block overflow-hidden rounded-t-[22px] px-5 pb-16 pt-6 text-white md:rounded-t-[28px] md:px-10 md:pb-24"
@@ -2474,19 +2475,36 @@ export default function CaseStudy({ study, index, total }) {
     [study],
   )
   const jump = (key) => scrollToTarget(document.getElementById(`cs-${key}`), HEADER_OFFSET)
-  const t = study.theme
-  const themeVars = t
-    ? { '--color-ink': t.ink, '--color-ink-2': t.ink2, '--color-ink-3': t.ink3, '--color-lamp': study.tint, '--pattern': patternFor(study.slug, t.line) }
-    : undefined
+  const t = study.theme ?? { ink: '#0d0d0d', ink2: '#121212', ink3: '#171717', line: study.tint }
+  const accent = deepTone(study.tint, 0.36)
+  // the dark sheets (screens, the demo, chapter breaks) keep the project's own night palette;
+  // everything else sits on the home page's paper, with the project colour deepened for contrast
+  const themeVars = {
+    '--dark-ink': t.ink,
+    '--dark-ink2': t.ink2,
+    '--dark-ink3': t.ink3,
+    '--dark-lamp': study.tint,
+    '--dark-pattern': patternFor(study.slug, t.line),
+    '--color-ink': '#eeece6',
+    '--color-ink-2': '#e8e5dd',
+    '--color-ink-3': '#e1ddd3',
+    '--color-white': '#141414',
+    '--color-black': '#eeece6',
+    '--color-frost': '#141414',
+    '--color-lamp': accent,
+    '--pattern': patternFor(study.slug, `${accent}`),
+  }
   return (
-    <div className="study-theme bg-ink" style={themeVars}>
+    <div className="study-theme paper-body" style={themeVars}>
       <CaseHero study={study} index={index} total={total} />
       {study.glance && (
         <div id="cs-glance">
           <Glance study={study} onJump={jump} firstKey={sections[0][0]} />
         </div>
       )}
-      <ShowReel study={study} />
+      <div className="keep-dark mx-2 overflow-hidden rounded-[22px] bg-ink md:mx-4 md:rounded-[28px]">
+        <ShowReel study={study} />
+      </div>
       {study.process && (
         <div id="cs-process">
           <Process study={study} onJump={jump} labelOf={labelOf} />
@@ -2514,7 +2532,9 @@ export default function CaseStudy({ study, index, total }) {
         )
       })}
       <Outro study={study} />
-      <CaseIndex items={indexItems} tint={study.tint} />
+      <div className="keep-dark">
+        <CaseIndex items={indexItems} tint={study.tint} />
+      </div>
     </div>
   )
 }

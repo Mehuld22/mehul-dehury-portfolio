@@ -314,7 +314,22 @@ export function Clients() {
           </h2>
           <p className={label}>clients · {String(C.clients.logos.length).padStart(2, '0')}</p>
         </div>
-        <div className="mt-12 grid grid-cols-2 border-t border-char/20 sm:grid-cols-3 lg:grid-cols-6">
+        {/* phones: the logos drift past on a strip instead of a tall grid */}
+        <div className="logo-drift relative -mx-5 mt-10 overflow-hidden border-y border-char/15 py-7 md:hidden" aria-hidden>
+          <div className="flex w-max animate-[logo-drift_26s_linear_infinite] items-center gap-12 pl-12">
+            {[...C.clients.logos, ...C.clients.logos].map((logo, i) => (
+              <span key={i} className="flex h-10 w-24 shrink-0 items-center justify-center opacity-75 brightness-0">
+                <Logo logo={logo} />
+              </span>
+            ))}
+          </div>
+        </div>
+        <ul className="sr-only md:hidden">
+          {C.clients.logos.map((logo) => (
+            <li key={logo.name}>{logo.name}</li>
+          ))}
+        </ul>
+        <div className="mt-12 hidden grid-cols-2 border-t border-char/20 sm:grid-cols-3 md:grid lg:grid-cols-6">
           {C.clients.logos.map((logo, i) => (
             <FadeUp key={logo.name} delay={i * 0.06} className="group flex h-36 flex-col justify-between border-b border-char/15 px-4 py-4 md:h-40 lg:border-r lg:last:border-r-0">
               <span className="font-mono text-[11.5px] text-char/40">{String(i + 1).padStart(2, '0')}</span>
