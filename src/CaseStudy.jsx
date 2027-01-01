@@ -36,6 +36,7 @@ import {
 } from 'lucide-react'
 import clsx from 'clsx'
 import * as R from './Research.jsx'
+import { ShowReel } from './ShowReel.jsx'
 import { BpPhone, FinalScreens, FlowScreens, JourneyBoards, ResearchBoards, UserFlow } from './BetterPlaceArt.jsx'
 import {
   EASE_IN_OUT,
@@ -2437,6 +2438,7 @@ export default function CaseStudy({ study, index, total }) {
   const indexItems = useMemo(
     () => [
       ...(study.glance ? [{ id: 'cs-glance', label: 'at a glance' }] : []),
+      { id: 'cs-reel', label: 'show reel' },
       ...(study.process ? [{ id: 'cs-process', label: 'design process' }] : []),
       ...sections.map(([key], i) => ({ id: `cs-${key}`, n: num(i), label: labelOf(key), chapter: chapterOf(key).title })),
     ],
@@ -2456,6 +2458,7 @@ export default function CaseStudy({ study, index, total }) {
           <Glance study={study} onJump={jump} firstKey={sections[0][0]} />
         </div>
       )}
+      <ShowReel study={study} />
       {study.process && (
         <div id="cs-process">
           <Process study={study} onJump={jump} labelOf={labelOf} />
