@@ -37,7 +37,7 @@ const REELS = {
     heading: 'find a hearing in seven taps',
     finish: 'compare',
     scenes: [
-      ['ecourts-v2-language.jpg', 'her language first', 'continue in hindi', 'six languages, each in its own script', [49.5, 87.7]],
+      ['ecourts-v2-language.jpg', 'language first', 'continue in english', 'six languages, each in its own script', [49.5, 87.7]],
       ['ecourts-v2-home.jpg', 'home', 'search the case', 'one clear place to start', [82, 36.7]],
       ['ecourts-v2-find.jpg', 'find a case', 'find my case', 'by number, or by name and fir', [49.6, 88.4]],
       ['ecourts-v2-case.jpg', 'read the case', 'save it to my cases', 'what happened, and what’s next, in plain words', [41.6, 91.9]],
@@ -98,7 +98,10 @@ const ACTS = {
     [],
   ],
   'nyay-setu': [
-    [{ k: 'press', label: 'hear each language read aloud', r: [6.2, 63.9, 87, 7.5], radius: '2.5cqw', toast: '🔊  हिंदी · Hindi', ty: 76 }],
+    [
+      { k: 'press', label: 'hear each language read aloud', r: [6.2, 63.9, 87, 7.5], radius: '2.5cqw', toast: '🔊  Reading each language aloud', ty: 76 },
+      { k: 'lang', label: 'choose english', c: [72.7, 34.2] },
+    ],
     [{ k: 'type', label: 'type the case number', r: [13.4, 34.9, 57.6, 4], text: 'DLST01 012345 2023', bg: '#ffffff', fs: 3.3, pad: 0.6, color: '#1d2433', mono: true }],
     [],
     [{ k: 'press', label: 'remind me', r: [50.2, 39.9, 39.4, 5.4], radius: '2cqw', toast: 'Reminder set · 13 Jan, 7 pm', ty: 47.6 }],
@@ -205,6 +208,32 @@ function Effects({ acts, step, live, pressed, toast, tint }) {
               <svg viewBox="0 0 24 24" style={{ width: `${a.size}cqw`, height: `${a.size}cqw` }}>
                 <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.5.7-1.3 2.2-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21Z" fill="#e0475e" />
               </svg>
+            </motion.span>
+          )
+        if (a.k === 'lang')
+          return (
+            <motion.span key={i} className="absolute inset-0 normal-case" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+              {/* hindi, no longer chosen (a white patch first hides the old blue border) */}
+              <span className="absolute bg-white" style={{ left: '5.6%', top: '29%', width: '43.5%', height: '10.4%', borderRadius: '3.8cqw' }} />
+              <span className="absolute border border-[#e6e8ee] bg-white" style={{ left: '6.24%', top: '29.4%', width: '42.2%', height: '9.64%', borderRadius: '3.4cqw' }}>
+                <span className="absolute font-bold leading-none text-[#1c2642]" style={{ left: '10.5%', top: '20%', fontSize: '5cqw', fontFamily: "'Kohinoor Devanagari', 'Noto Sans Devanagari', sans-serif" }}>हिंदी</span>
+                <span className="absolute leading-none text-[#a9afbf]" style={{ left: '10.5%', top: '60%', fontSize: '3.3cqw', fontFamily: 'Satoshi, Inter, sans-serif' }}>Hindi</span>
+              </span>
+              {/* english, chosen */}
+              <span className="absolute" style={{ left: '51.7%', top: '29.4%', width: '42%', height: '9.64%', borderRadius: '3.4cqw', background: 'rgba(29,78,215,0.09)', boxShadow: 'inset 0 0 0 2px #2146b5', mixBlendMode: 'multiply' }} />
+              <motion.span
+                className="absolute grid place-items-center rounded-full bg-[#1c4ed2]"
+                style={{ left: `${51.7 + 42 * 0.829}%`, top: `${29.4 + 9.64 * 0.346}%`, width: `${42 * 0.148}%`, aspectRatio: 1, x: '-50%', y: '-50%' }}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+              >
+                <Check className="size-[60%] text-white" strokeWidth={3} />
+              </motion.span>
+              {/* the button follows the language */}
+              <span className="absolute grid place-items-center bg-[#1d4ed7] font-medium text-white" style={{ left: '6.24%', top: '84.75%', width: '87.5%', height: '6.3%', borderRadius: '3cqw', fontSize: '3.9cqw', fontFamily: 'Satoshi, Inter, sans-serif' }}>
+                Continue
+              </span>
             </motion.span>
           )
         if (a.k === 'bubble')
