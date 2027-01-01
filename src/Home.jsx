@@ -372,73 +372,53 @@ export function Approach() {
 
 /* ============================== case studies ============================== */
 
-const TAB = 46 // how much of each earlier folder stays visible as the next one stacks on top
-
-/** One project as a folder in a stack: its tab stays in view while the next project slides over it. */
-function ProjectPanel({ project, index, total, projects }) {
-  const study = caseStudies[project.slug]
+function ProjectPanel({ project, index, total }) {
   const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start start'] })
-  const lift = useTransform(scrollYProgress, [0, 1], [60, 0])
-  const tilt = useTransform(scrollYProgress, [0, 1], [4, 0])
+  const study = caseStudies[project.slug]
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const x = useTransform(scrollYProgress, [0, 1], ['18%', '-62%'])
+  const scale = useTransform(scrollYProgress, [0.15, 0.45], [0.84, 1])
+  const rotate = useTransform(scrollYProgress, [0.15, 0.45], [-2.5, 0])
   const bg = deep(project.tint)
   const year = study?.meta.find((m) => m.label === 'year')?.value.split(' ')[0]
-  const top = index * TAB
+  const words = `${project.title} · `.repeat(3)
   return (
-    <div ref={ref} className="sticky" style={{ top, height: `calc(100svh - ${top}px)`, zIndex: index + 1 }}>
-      <article
-        className="relative flex h-[calc(100svh-var(--t))] flex-col overflow-hidden rounded-t-[22px] text-white shadow-[0_-24px_60px_-30px_rgba(0,0,0,0.55)] md:rounded-t-[28px]"
-        style={{ background: bg, '--t': `${top}px` }}
-      >
-        {/* the folder's tab row: every project's name, this one lit */}
-        <div className="flex h-[46px] shrink-0 items-center justify-between gap-4 border-b border-white/10 px-5 font-mono text-[12.5px] md:px-10">
-          <span className="flex items-center gap-3 text-white/90">
-            <span className="size-2 rounded-full" style={{ background: project.tint }} />
-            ({String(index + 1).padStart(2, '0')}) {project.title}
-          </span>
-          <span className="hidden gap-5 text-white/35 md:flex">
-            {projects.map((p, i) => (
-              <span key={p.slug} className={i === index ? 'text-white/90' : ''}>
-                {String(i + 1).padStart(2, '0')}
-              </span>
-            ))}
-          </span>
-          <span className="text-white/45">{year}</span>
-        </div>
-
-        <div className="mx-auto grid min-h-0 w-full max-w-[1400px] flex-1 gap-6 px-5 py-6 md:grid-cols-[minmax(0,25rem)_1fr] md:items-center md:gap-12 md:px-10 md:py-8">
-          <div className="order-2 flex flex-col md:order-1">
-            <p className="font-mono text-[12.5px] text-white/50">
-              case study {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+    <div ref={ref} className="relative h-[190vh]" style={{ background: bg }}>
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden">
+        <p className="relative z-10 mx-auto w-full max-w-[1400px] px-5 pt-24 font-mono text-[12.5px] text-white/55 md:px-10 md:pt-28">
+          selected work · {index + 1} / {total}
+        </p>
+        <motion.p
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-1/2 -translate-y-[62%] whitespace-nowrap font-display text-[clamp(8rem,24vw,24rem)] font-medium leading-none tracking-[-0.06em] text-sand/90"
+          style={{ x }}
+        >
+          {words}
+        </motion.p>
+        <motion.a
+          href={`#/work/${project.slug}`}
+          data-cursor="view"
+          data-cursor-label="view"
+          aria-label={`${project.title} — read the case study`}
+          className="group relative z-10 mx-auto mt-6 block w-[min(90vw,calc((100svh-340px)*0.8))] overflow-hidden sm:w-[min(880px,90vw,calc((100svh-330px)*1.6))] rounded-2xl shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
+          style={{ scale, rotate, background: deep(project.tint, 0.11) }}
+        >
+          <DeviceStage project={project} theme={study?.theme} className="aspect-[4/5] sm:aspect-[16/10]" />
+        </motion.a>
+        <div className="relative z-10 mx-auto mt-auto flex w-full max-w-[1400px] flex-col gap-5 px-5 pb-8 md:flex-row md:items-end md:justify-between md:px-10 md:pb-10">
+          <div className="max-w-2xl">
+            <h3 className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-medium leading-none tracking-[-0.04em] text-white">{project.title}</h3>
+            <p className="mt-3 font-mono text-[12.5px] text-white/60">
+              {project.tags.join(' · ')}
+              {year && ` · ${year}`}
             </p>
-            <h3 className="mt-3 font-display text-[clamp(2.2rem,4.6vw,4.4rem)] font-medium leading-[0.92] tracking-[-0.05em] text-white">{project.title}</h3>
-            <p className="mt-4 font-mono text-[12.5px] text-white/60">{project.tags.join(' · ')}</p>
-            <p className="mt-4 hidden font-mono text-[13px] leading-[1.7] text-white/75 md:block">{project.description}</p>
-            {/* the project's colour, set out like a swatch chip */}
-            <div className="mt-6 hidden w-fit items-stretch overflow-hidden rounded-md border border-white/15 md:flex">
-              <span className="w-12" style={{ background: project.tint }} />
-              <span className="bg-black/20 px-3 py-2 font-mono text-[11.5px] leading-tight text-white/70">
-                project colour
-                <br />
-                <span className="text-white">{project.tint}</span>
-              </span>
-            </div>
-            <a href={`#/work/${project.slug}`} className={clsx(pillLine(true), 'mt-6 w-fit md:mt-8')}>
-              <RollText text="read case study" /> <ArrowRight className="size-3.5" />
-            </a>
+            <p className="mt-2 hidden font-mono text-[12.5px] leading-relaxed text-white/75 md:block">{project.description}</p>
           </div>
-          <motion.a
-            href={`#/work/${project.slug}`}
-            data-cursor="view"
-            data-cursor-label="view"
-            aria-label={`${project.title} — read the case study`}
-            className="relative order-1 block min-h-0 overflow-hidden rounded-xl ring-1 ring-white/10 md:order-2"
-            style={{ y: lift, rotate: tilt, background: deep(project.tint, 0.11) }}
-          >
-            <DeviceStage project={project} theme={study?.theme} className="aspect-[4/3.4] max-h-[38svh] w-full md:aspect-[16/10.5] md:max-h-[64svh]" />
-          </motion.a>
+          <a href={`#/work/${project.slug}`} className={clsx(pillLine(true), 'w-fit shrink-0')}>
+            <RollText text="read case study" /> <ArrowRight className="size-3.5" />
+          </a>
         </div>
-      </article>
+      </div>
     </div>
   )
 }
@@ -446,22 +426,16 @@ function ProjectPanel({ project, index, total, projects }) {
 export function CaseStudies() {
   const group = C.work.caseStudies
   return (
-    <section id="work" className="scroll-mt-0 bg-sand">
-      <div className="on-paper px-5 pb-14 pt-4 text-char md:px-10 md:pb-16">
+    <section id="work" className="scroll-mt-0">
+      <div className="on-paper bg-sand px-5 pb-16 pt-4 text-char md:px-10 md:pb-20">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-6 border-t border-char/20 pt-8 md:flex-row md:items-end md:justify-between">
           <h2 className="font-display text-[clamp(3rem,8vw,8rem)] font-medium leading-[0.9] tracking-[-0.055em] text-char">selected work</h2>
-          <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">
-            {group.sub} <span className="text-char/40">scroll — they stack like folders.</span>
-          </p>
+          <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
       </div>
-      <div className="relative">
-        {group.projects.map((p, i) => (
-          <ProjectPanel key={p.slug} project={p} index={i} total={group.projects.length} projects={group.projects} />
-        ))}
-        {/* room for the last folder to settle before the stack scrolls away */}
-        <div aria-hidden className="h-[30svh]" />
-      </div>
+      {group.projects.map((p, i) => (
+        <ProjectPanel key={p.slug} project={p} index={i} total={group.projects.length} />
+      ))}
     </section>
   )
 }
