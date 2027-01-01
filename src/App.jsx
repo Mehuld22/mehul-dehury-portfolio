@@ -47,6 +47,8 @@ export const thumb = (src) => img(THUMBS.has(src) ? `thumbs/${src}` : src)
 function Header({ onCase }) {
   const ready = useReady()
   const { scrollY } = useScroll()
+  const [menu, setMenu] = useState(false)
+  const closeMenu = useCallback(() => setMenu(false), [])
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -66,7 +68,7 @@ function Header({ onCase }) {
     <motion.header
       className="fixed inset-x-0 top-0 z-50"
       initial={{ y: -120, opacity: 0 }}
-      animate={ready ? { y: hidden ? -120 : 0, opacity: 1 } : { y: -120, opacity: 0 }}
+      animate={ready ? { y: hidden && !menu ? -120 : 0, opacity: 1 } : { y: -120, opacity: 0 }}
       transition={{ duration: 0.8, ease: EASE_OUT, delay: ready && !scrolled ? 0.9 : 0 }}
     >
       <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 pt-4 md:px-8 md:pt-5">
@@ -95,12 +97,26 @@ function Header({ onCase }) {
             href={C.links.getInTouch}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex h-11 items-center gap-2 rounded-full bg-char px-5 font-mono text-[13px] text-sand ring-1 ring-white/10 transition-colors hover:bg-ember"
+            className="group relative z-[90] inline-flex h-11 items-center gap-2 rounded-full bg-char px-5 font-mono text-[13px] text-sand ring-1 ring-white/10 transition-colors hover:bg-ember"
           >
             <RollText text="get in touch" /> <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </a>
+          <button
+            type="button"
+            aria-label={menu ? 'Close menu' : 'Open menu'}
+            aria-expanded={menu}
+            onClick={() => setMenu((m) => !m)}
+            className="relative z-[90] grid size-11 place-items-center rounded-full bg-sand text-char ring-1 ring-black/10 active:scale-95 md:hidden"
+          >
+            <span className="relative block h-3 w-4">
+              <motion.span className="absolute left-0 top-0 h-[1.5px] w-4 rounded bg-current" animate={menu ? { y: 5.25, rotate: 45 } : { y: 0, rotate: 0 }} />
+              <motion.span className="absolute left-0 top-[5.25px] h-[1.5px] w-4 rounded bg-current" animate={{ opacity: menu ? 0 : 1 }} />
+              <motion.span className="absolute left-0 top-[10.5px] h-[1.5px] w-4 rounded bg-current" animate={menu ? { y: -5.25, rotate: -45 } : { y: 0, rotate: 0 }} />
+            </span>
+          </button>
         </div>
       </div>
+      <H.MobileMenu open={menu} onClose={closeMenu} onCase={onCase} />
     </motion.header>
   )
 }
@@ -1874,10 +1890,10 @@ function Footer({ onCase }) {
             {cols.map((c) => (
               <div key={c.title}>
                 <p className="font-mono text-[12.5px] text-white/40">{c.title}</p>
-                <ul className="mt-3 space-y-2 text-[15px] text-white/75">
+                <ul className="mt-2 text-[15px] text-white/75 md:mt-3 md:space-y-2">
                   {c.links.map((l) => (
                     <li key={l.label}>
-                      <a href={l.href} onClick={l.onClick} {...(l.external ? ext : {})} className="transition-colors hover:text-ember">
+                      <a href={l.href} onClick={l.onClick} {...(l.external ? ext : {})} className="inline-block py-1.5 transition-colors hover:text-ember md:py-0">
                         {l.label}
                       </a>
                     </li>
@@ -1908,7 +1924,7 @@ function Footer({ onCase }) {
       <div className={clsx('mx-auto mt-20 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[12.5px] text-white/45 md:flex-row md:items-center md:justify-between', !onCase && 'md:mt-28')}>
         <span>© {new Date().getFullYear()} mehuldehurygithub · india</span>
         <span>set in satoshi &amp; geist mono</span>
-        <button type="button" onClick={() => scrollToTarget(0)} aria-label="Back to top" className="group inline-flex items-center gap-2 hover:text-white">
+        <button type="button" onClick={() => scrollToTarget(0)} aria-label="Back to top" className="group inline-flex items-center gap-2 py-3 hover:text-white md:py-0">
           back to top <ArrowUp className="size-3.5 transition-transform duration-500 group-hover:-translate-y-1" />
         </button>
       </div>

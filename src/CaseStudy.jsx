@@ -102,7 +102,7 @@ const iconFor = (label) => LABEL_ICON[label] ?? Compass
 function Section({ id, index, label, heading, sub, children, className }) {
   const Icon = label ? iconFor(label) : null
   return (
-    <section id={id} className={clsx('px-5 py-24 md:px-10 md:py-32', className)}>
+    <section id={id} className={clsx('px-5 py-16 md:px-10 md:py-32', className)}>
       <div className="mx-auto max-w-6xl">
         {(label || heading) && (
           <div className="grid gap-5 border-t border-white/15 pt-6 md:grid-cols-[13rem_1fr] md:gap-10">

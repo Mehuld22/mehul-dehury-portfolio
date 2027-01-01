@@ -219,6 +219,9 @@ function DotIndia({ className }) {
       mouse.on = mouse.y > 0 && mouse.y < b.height
     }
     window.addEventListener('pointermove', move)
+    window.addEventListener('pointerdown', move)
+    const lift = (e) => e.pointerType !== 'mouse' && setTimeout(() => (mouse.on = false), 500)
+    window.addEventListener('pointerup', lift)
     raf = requestAnimationFrame(draw)
     // reduced motion still shows the clock ticking
     const tick = reduce ? setInterval(() => draw(performance.now()), 1000) : 0
@@ -228,6 +231,8 @@ function DotIndia({ className }) {
       ro.disconnect()
       io.disconnect()
       window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerdown', move)
+      window.removeEventListener('pointerup', lift)
     }
   }, [reduce])
   return <canvas ref={ref} aria-hidden className={className} />
@@ -425,6 +430,7 @@ function ProjectPanel({ project, index, total }) {
 
 export function CaseStudies() {
   const group = C.work.caseStudies
+  const wide = useWide()
   return (
     <section id="work" className="scroll-mt-0">
       <div className="on-paper bg-sand px-5 pb-16 pt-4 text-char md:px-10 md:pb-20">
@@ -433,9 +439,11 @@ export function CaseStudies() {
           <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
       </div>
-      {group.projects.map((p, i) => (
-        <ProjectPanel key={p.slug} project={p} index={i} total={group.projects.length} />
-      ))}
+      {wide ? (
+        group.projects.map((p, i) => <ProjectPanel key={p.slug} project={p} index={i} total={group.projects.length} />)
+      ) : (
+        <SwipeProjects projects={group.projects} />
+      )}
     </section>
   )
 }
@@ -477,6 +485,13 @@ export function ClientWork() {
                 </span>
               </span>
               <span className="flex items-center gap-4 font-mono text-[12.5px] text-char/55">
+                <img
+                  src={img(`thumbs/${p.images[0]}`)}
+                  onError={(e) => (e.currentTarget.src = img(p.images[0]))}
+                  alt=""
+                  loading="lazy"
+                  className="h-12 w-[72px] rounded-md object-cover object-top ring-1 ring-char/10 md:hidden"
+                />
                 <span className="hidden sm:inline">{p.tags.join(' · ')}</span>
                 <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
               </span>
@@ -659,6 +674,7 @@ function PosterWall({ items, onOpen }) {
 
 export function Campaign() {
   const E = C.experience
+  const wide = useWide()
   const flat = E.phases.flatMap((p) => p.items.map((it) => ({ ...it, phase: p.label })))
   const items = flat.map((it, i) => ({ ...it, i }))
   const [open, setOpen] = useState(-1)
@@ -743,9 +759,9 @@ export function Campaign() {
         </div>
 
         <div className="mt-12">
-          <PosterWall items={items} onOpen={setOpen} />
+          {wide ? <PosterWall items={items} onOpen={setOpen} /> : <PosterSwipe items={items} onOpen={setOpen} />}
         </div>
-        <p className="mt-6 font-mono text-[12px] text-white/55">tap any poster to see it full size.</p>
+        <p className="mt-6 hidden font-mono text-[12px] text-white/55 md:block">tap any poster to see it full size.</p>
       </div>
 
       <AnimatePresence>
@@ -820,6 +836,7 @@ export function Education() {
                 onPointerEnter={() => setHover(i)}
                 className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-b border-char/15 py-6 md:grid-cols-[8rem_1fr_15rem] md:items-baseline"
               >
+                <img src={img(e.image)} alt={e.school} loading="lazy" className="col-span-2 mb-3 aspect-[16/9] w-full rounded-lg object-cover md:hidden" />
                 <span className="font-mono text-[12.5px] text-char/50">{e.years}</span>
                 <span className="col-span-2 font-display text-[clamp(1.4rem,2.2vw,1.9rem)] font-medium leading-tight tracking-[-0.03em] md:col-span-1">
                   {e.degree} {e.field}
@@ -868,7 +885,7 @@ export function Contact() {
       <div ref={ref} className="mx-auto grid max-w-[1400px] gap-12 md:grid-cols-[1.4fr_1fr] md:items-end">
         <h2 className="font-display text-[clamp(3rem,7.6vw,7.6rem)] font-medium leading-[0.9] tracking-[-0.055em] text-sand">
           {['let’s build better,', 'together.'].map((line, i) => (
-            <span key={line} className="block overflow-hidden pb-[0.06em]">
+            <span key={line} className="-mb-[0.1em] block overflow-hidden pb-[0.16em]">
               <motion.span
                 className="block"
                 initial={{ y: '105%' }}
@@ -882,16 +899,254 @@ export function Contact() {
         </h2>
         <div>
           <p className="font-mono text-[13.5px] leading-[1.75] text-sand/70">{C.contact.body}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a href={C.links.getInTouch} target="_blank" rel="noreferrer" className="group inline-flex h-11 items-center gap-2 rounded-full bg-sand px-5 font-mono text-[13px] text-char transition-colors hover:bg-ember hover:text-white">
+          <div className="mt-8 grid grid-cols-2 gap-3 md:flex md:flex-wrap md:items-center">
+            <a href={C.links.getInTouch} target="_blank" rel="noreferrer" className="group inline-flex h-12 justify-center md:h-11 md:justify-start items-center gap-2 rounded-full bg-sand px-5 font-mono text-[13px] text-char transition-colors hover:bg-ember hover:text-white">
               <RollText text="get in touch" /> <ArrowRight className="size-3.5" />
             </a>
-            <a href={C.links.linkedin} target="_blank" rel="noreferrer" className="group inline-flex h-11 items-center gap-2 rounded-full border border-sand/30 px-5 font-mono text-[13px] text-sand transition-colors hover:border-sand">
+            <a href={C.links.linkedin} target="_blank" rel="noreferrer" className="group inline-flex h-12 justify-center md:h-11 md:justify-start items-center gap-2 rounded-full border border-sand/30 px-5 font-mono text-[13px] text-sand transition-colors hover:border-sand">
               <RollText text="linkedin" /> <ArrowUpRight className="size-3.5" />
             </a>
           </div>
         </div>
       </div>
     </section>
+  )
+}
+
+/* ============================== phones ============================== */
+
+/** True on screens at least `min` wide; read straight away so only one layout ever mounts. */
+export function useWide(min = 768) {
+  const q = `(min-width: ${min}px)`
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q)
+    const on = () => setWide(m.matches)
+    on()
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [q])
+  return wide
+}
+
+/** The phone menu: a full sheet of paper with the sections in big type, each a thumb-sized target. */
+export function MobileMenu({ open, onClose, onCase }) {
+  useEffect(() => {
+    if (!open) return
+    setScrollLocked(true)
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      setScrollLocked(false)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open, onClose])
+  const go = (href) => (e) => {
+    onClose()
+    if (onCase) return
+    e.preventDefault()
+    setTimeout(() => scrollToTarget(href), 380)
+  }
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          data-lenis-prevent
+          className="on-paper fixed inset-0 z-[80] flex flex-col bg-sand px-5 pb-8 pt-24 text-char md:hidden"
+          initial={{ clipPath: 'inset(0 0 100% 0 round 0 0 28px 28px)' }}
+          animate={{ clipPath: 'inset(0 0 0% 0 round 0 0 0px 0px)' }}
+          exit={{ clipPath: 'inset(0 0 100% 0 round 0 0 28px 28px)' }}
+          transition={{ duration: 0.55, ease: EASE_OUT }}
+        >
+          <nav aria-label="Sections" className="flex flex-1 flex-col border-t border-char/20">
+            {[{ label: 'home', href: '#top' }, ...C.nav].map((item, i) => (
+              <motion.a
+                key={item.href}
+                href={item.href}
+                onClick={go(item.href === '#top' ? 0 : item.href)}
+                className="flex items-center justify-between border-b border-char/15 py-4 active:bg-char/5"
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.15 + i * 0.05 }}
+              >
+                <span className="flex items-baseline gap-4">
+                  <span className="font-mono text-[12px] text-char/40">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="font-display text-[2.6rem] font-medium leading-none tracking-[-0.05em] text-char">{item.label}</span>
+                </span>
+                <ArrowRight className="size-5 text-char/50" />
+              </motion.a>
+            ))}
+          </nav>
+          <motion.div
+            className="mt-8 grid grid-cols-2 gap-3"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.45 }}
+          >
+            <a href={C.links.getInTouch} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-full bg-char font-mono text-[13px] text-sand active:scale-[0.97]">
+              get in touch <ArrowUpRight className="size-3.5" />
+            </a>
+            <a href={C.links.linkedin} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-full border border-char/25 font-mono text-[13px] text-char active:scale-[0.97]">
+              linkedin <ArrowUpRight className="size-3.5" />
+            </a>
+          </motion.div>
+          <p className="mt-6 flex items-center justify-between font-mono text-[12px] text-char/50">
+            <span className="flex items-center gap-2">
+              <span className="size-1.5 rounded-full bg-ember" /> available for work
+            </span>
+            <span>new delhi, india</span>
+          </p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/** Case studies on a phone: a deck you swipe through, the page taking on each project's colour. */
+function SwipeProjects({ projects }) {
+  const track = useRef(null)
+  const [at, setAt] = useState(0)
+  const [swiped, setSwiped] = useState(false)
+  const onScroll = () => {
+    const el = track.current
+    const card = el.firstElementChild
+    if (!card) return
+    const i = Math.round(el.scrollLeft / (card.offsetWidth + 12))
+    if (i !== at) setAt(Math.max(0, Math.min(projects.length - 1, i)))
+    if (el.scrollLeft > 20) setSwiped(true)
+  }
+  const goTo = (i) => {
+    const el = track.current
+    const card = el.children[i]
+    if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 20, behavior: 'smooth' })
+  }
+  return (
+    <motion.div className="relative overflow-hidden pb-10 pt-8 text-white" animate={{ backgroundColor: deep(projects[at].tint) }} transition={{ duration: 0.6 }}>
+      <div className="flex items-center justify-between px-5 font-mono text-[12.5px] text-white/60">
+        <span>
+          selected work · {String(at + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+        </span>
+        <motion.span animate={{ opacity: swiped ? 0 : 1, x: swiped ? 10 : [0, 6, 0] }} transition={swiped ? { duration: 0.3 } : { duration: 1.4, repeat: Infinity }}>
+          swipe →
+        </motion.span>
+      </div>
+      <div
+        ref={track}
+        onScroll={onScroll}
+        className="mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {projects.map((p, i) => {
+          const study = caseStudies[p.slug]
+          const year = study?.meta.find((m) => m.label === 'year')?.value.split(' ')[0]
+          return (
+            <motion.article
+              key={p.slug}
+              className="w-[86%] shrink-0 snap-start overflow-hidden rounded-2xl ring-1 ring-white/10"
+              style={{ background: deep(p.tint, 0.11) }}
+              animate={{ scale: i === at ? 1 : 0.94, opacity: i === at ? 1 : 0.6 }}
+              transition={{ duration: 0.4, ease: EASE_OUT }}
+            >
+              <a href={`#/work/${p.slug}`} aria-label={`${p.title} — read the case study`} className="block active:opacity-90">
+                <DeviceStage project={p} theme={study?.theme} className="aspect-[4/3.6]" />
+              </a>
+              <div className="p-5">
+                <p className="font-mono text-[12px] text-white/50">
+                  {String(i + 1).padStart(2, '0')} · {p.tags.join(' · ')}
+                  {year && ` · ${year}`}
+                </p>
+                <h3 className="mt-2 font-display text-[2.2rem] font-medium leading-none tracking-[-0.05em] text-white">{p.title}</h3>
+                <p className="mt-3 line-clamp-3 font-mono text-[12.5px] leading-[1.7] text-white/70">{p.description}</p>
+                <a
+                  href={`#/work/${p.slug}`}
+                  className="mt-5 flex h-12 items-center justify-between rounded-full bg-white px-5 font-mono text-[13px] text-black active:scale-[0.98]"
+                >
+                  read case study <ArrowRight className="size-4" />
+                </a>
+              </div>
+            </motion.article>
+          )
+        })}
+      </div>
+      {/* where you are in the deck: tap a dash to jump */}
+      <div className="mt-5 flex items-center gap-3 px-5">
+        <div className="flex flex-1 gap-1.5">
+          {projects.map((p, i) => (
+            <button
+              key={p.slug}
+              type="button"
+              aria-label={`show ${p.title}`}
+              onClick={() => goTo(i)}
+              className="flex h-8 flex-1 items-center"
+            >
+              <span className={clsx('h-1 w-full rounded-full transition-colors duration-500', i === at ? 'bg-white' : 'bg-white/25')} />
+            </button>
+          ))}
+        </div>
+        {[-1, 1].map((d) => (
+          <button
+            key={d}
+            type="button"
+            aria-label={d < 0 ? 'previous project' : 'next project'}
+            disabled={d < 0 ? at === 0 : at === projects.length - 1}
+            onClick={() => goTo(at + d)}
+            className="grid size-11 place-items-center rounded-full border border-white/25 font-mono text-white transition-opacity active:bg-white active:text-black disabled:opacity-30"
+          >
+            {d < 0 ? '←' : '→'}
+          </button>
+        ))}
+      </div>
+    </motion.div>
+  )
+}
+
+/** Campaign posters on a phone: one row you swipe, with a counter. */
+function PosterSwipe({ items, onOpen }) {
+  const track = useRef(null)
+  const [at, setAt] = useState(0)
+  const onScroll = () => {
+    const el = track.current
+    const kids = [...el.children]
+    const mid = el.scrollLeft + el.clientWidth / 3
+    const i = kids.findIndex((k) => k.offsetLeft + k.offsetWidth > mid)
+    if (i >= 0 && i !== at) setAt(i)
+  }
+  return (
+    <div>
+      <div className="flex items-center justify-between font-mono text-[12px] text-white/60">
+        <span>swipe the posters · tap to enlarge</span>
+        <span className="tabular-nums">
+          {String(at + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+        </span>
+      </div>
+      <ul
+        ref={track}
+        onScroll={onScroll}
+        className="-mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {items.map((it) => (
+          <li key={it.src} className="shrink-0 snap-start">
+            <button type="button" onClick={() => onOpen(it.i)} aria-label={`${it.title} — ${it.kind}, open larger`} className="block text-left active:scale-[0.98]">
+              <span className="relative block h-[300px] overflow-hidden rounded-lg bg-black/30 ring-1 ring-white/10" style={{ aspectRatio: `${it.w} / ${it.h}`, maxWidth: '78vw' }}>
+                <img src={thumb(it.src)} alt={`${it.title} — ${it.kind}`} loading="lazy" decoding="async" className="size-full object-cover object-top" />
+                {it.motion && (
+                  <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[11px] text-white">
+                    <span className="size-1.5 animate-pulse rounded-full bg-ember" /> animated
+                  </span>
+                )}
+              </span>
+              <span className="mt-2.5 block max-w-[200px] font-mono text-[11.5px] leading-snug text-white/60">
+                {it.phase} · {it.kind}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 h-0.5 overflow-hidden rounded-full bg-white/20">
+        <motion.div className="h-full bg-white" animate={{ width: `${((at + 1) / items.length) * 100}%` }} transition={{ duration: 0.4 }} />
+      </div>
+    </div>
   )
 }
