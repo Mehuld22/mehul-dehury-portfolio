@@ -88,7 +88,7 @@ const WP_INK = '#2b1d17'
 const ACTS = {
   woodpickers: [
     [],
-    [{ k: 'type', label: 'search for beech', r: [19.5, 27.3, 52, 4.1], text: 'Beech', bg: '#ffffff', fs: 3.6, color: WP_INK }],
+    [{ k: 'type', label: 'search for beech', r: [20.6, 27.7, 54.6, 3.7], text: 'Beech', bg: '#ffffff', fs: 4.2, pad: 1, color: WP_INK, font: 'Satoshi, Inter, sans-serif' }],
     [{ k: 'press', label: 'pick american beech', r: [10, 49.6, 80, 9.7], radius: '3cqw' }],
     [{ k: 'heart', label: 'save it to your wishlist', c: [84.4, 10.7], size: 5.2, toast: 'Added to your wishlist' }],
     [{ k: 'ring', label: 'make it kiln-dried', r: [35.8, 51.6, 22, 3.8], radius: '999px', color: '#5a2a1d' }],
@@ -98,10 +98,10 @@ const ACTS = {
     [],
   ],
   'nyay-setu': [
-    [{ k: 'press', label: 'hear each language read aloud', r: [6, 63.8, 87.5, 7.7], radius: '2.5cqw', toast: '🔊  हिंदी · Hindi' }],
-    [{ k: 'type', label: 'type the case number', r: [17.5, 34.8, 54, 4.2], text: 'DLST01 012345 2023', bg: '#ffffff', fs: 3.1, color: '#1d2433', mono: true }],
+    [{ k: 'press', label: 'hear each language read aloud', r: [6.2, 63.9, 87, 7.5], radius: '2.5cqw', toast: '🔊  हिंदी · Hindi', ty: 76 }],
+    [{ k: 'type', label: 'type the case number', r: [13.4, 34.9, 57.6, 4], text: 'DLST01 012345 2023', bg: '#ffffff', fs: 3.3, pad: 0.6, color: '#1d2433', mono: true }],
     [],
-    [{ k: 'press', label: 'remind me', r: [50.2, 39.9, 39.4, 5.4], radius: '2cqw', toast: 'Reminder set · 13 Jan, 7 pm' }],
+    [{ k: 'press', label: 'remind me', r: [50.2, 39.9, 39.4, 5.4], radius: '2cqw', toast: 'Reminder set · 13 Jan, 7 pm', ty: 47.6 }],
     [],
     [],
     [],
@@ -116,7 +116,7 @@ const ACTS = {
     [],
     [
       { k: 'type', label: 'write to the group', r: [12.8, 91, 68.3, 5.5], text: 'See you all there! 👋', bg: '#f5f4fb', fs: 3.75, color: '#1d1b33', pad: 3.9, radius: '999px' },
-      { k: 'bubble', label: 'send it', c: [89.7, 93.8], top: 56.5, text: 'See you all there! 👋', clears: 0 },
+      { k: 'bubble', label: 'send it', c: [89.7, 93.8], top: 62.6, text: 'See you all there! 👋', clears: 0 },
     ],
     [],
     [{ k: 'press', label: 'play the thank-you', r: [41.1, 27.9, 17.8, 8.4], radius: '999px' }],
@@ -156,7 +156,7 @@ function Typed({ a, live }) {
         fontSize: `${a.fs}cqw`,
         paddingLeft: a.pad ? `${a.pad}cqw` : 0,
         borderRadius: a.radius,
-        fontFamily: a.mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : 'Inter, system-ui, sans-serif',
+        fontFamily: a.font || (a.mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : 'Inter, system-ui, sans-serif'),
         fontWeight: 500,
         letterSpacing: a.mono ? '0.04em' : 0,
       }}
@@ -241,8 +241,8 @@ function Effects({ acts, step, live, pressed, toast, tint }) {
         {toast && (
           <motion.span
             key={toast.k}
-            className="absolute top-[7.5%] left-1/2 whitespace-nowrap rounded-full bg-[#1b1b1f]/90 normal-case text-white shadow-lg"
-            style={{ fontSize: '3.3cqw', padding: '2.2cqw 4.4cqw', fontFamily: 'Inter, system-ui, sans-serif', x: '-50%' }}
+            className="absolute left-1/2 whitespace-nowrap rounded-full bg-[#1b1b1f]/90 normal-case text-white shadow-lg"
+            style={{ top: `${toast.y}%`, fontSize: '3.3cqw', padding: '2.2cqw 4.4cqw', fontFamily: 'Inter, system-ui, sans-serif', x: '-50%' }}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
@@ -508,7 +508,7 @@ export function ShowReel({ study }) {
           setTimeout(() => setPressed(null), 260)
         }
         if (act.toast) {
-          setTimeout(() => setSaid({ text: act.toast, k }), 250)
+          setTimeout(() => setSaid({ text: act.toast, k, y: act.ty ?? 7.5 }), 250)
           setTimeout(() => setSaid((t) => (t?.k === k ? null : t)), 2000)
         }
         const wait = act.k === 'type' ? typeMs(act) : 450
