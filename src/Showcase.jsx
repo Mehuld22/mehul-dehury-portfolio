@@ -432,7 +432,7 @@ function Outro({ sc }) {
 export default function Showcase({ sc }) {
   useEffect(() => {
     const prev = document.title
-    document.title = `${sc.title} — screens · mehuldehurygithub`
+    document.title = `${sc.title} — screens · Mehul Dehury`
     return () => {
       document.title = prev
     }

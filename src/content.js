@@ -4,7 +4,7 @@ export const links = {
 }
 
 export const hero = {
-  eyebrow: 'mehuldehurygithub — designer',
+  eyebrow: 'mehul dehury — designer',
   // *word* = set in the serif italic
   title: 'designing *products* and *campaigns*, starting with the people who use them.',
   headline: 'passionate about crafting meaningful digital interactions and elevating user experiences.',

@@ -75,7 +75,7 @@ function Header({ onCase }) {
       <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 pt-4 md:px-8 md:pt-5">
         <a
           href="#top"
-          aria-label="mehuldehurygithub — back to top"
+          aria-label="Mehul Dehury — back to top"
           className="grid size-11 place-items-center rounded-full bg-char font-logo text-[17px] leading-none text-sand ring-1 ring-white/10"
           onClick={go(0)}
         >
