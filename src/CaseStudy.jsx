@@ -35,6 +35,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import clsx from 'clsx'
+import * as R from './Research.jsx'
 import {
   EASE_IN_OUT,
   EASE_OUT,
@@ -77,6 +78,13 @@ const LABEL_ICON = {
   'before & after': ArrowLeftRight,
   'cognitive walkthrough': Footprints,
   reflection: MessageSquareQuote,
+  'what we learned': Search,
+  'journey map': Route,
+  'the core tension': ArrowLeftRight,
+  'pain points': TriangleAlert,
+  'why these principles': Compass,
+  'the check': ListChecks,
+  'the impact': Sparkles,
 }
 const iconFor = (label) => LABEL_ICON[label] ?? Compass
 
@@ -518,7 +526,7 @@ const CHAPTERS = [
     icon: Search,
     title: 'the research',
     teaser: 'what we asked, who we heard and what it told us.',
-    keys: ['method', 'stakeholders', 'landscape', 'survey', 'insights', 'archetypes', 'canvas', 'audit'],
+    keys: ['method', 'stakeholders', 'landscape', 'survey', 'answers', 'insights', 'archetypes', 'journeyMap', 'tension', 'canvas', 'audit', 'pains', 'principles'],
     facts: (s) => s.method?.stats ?? [],
   },
   {
@@ -553,8 +561,8 @@ const CHAPTERS = [
     key: 'takeaway',
     icon: MessageSquareQuote,
     title: 'the takeaway',
-    teaser: 'what I learned, and what I’d do next.',
-    keys: ['reflection'],
+    teaser: 'what the design answers, what I learned, and what I’d do next.',
+    keys: ['coverage', 'impact', 'reflection'],
     facts: (s) => [s.reflection && { value: s.reflection.next.length, label: 'next steps' }],
   },
 ]
@@ -2161,6 +2169,13 @@ const INDEX_LABEL = {
   compare: 'before & after',
   walkthrough: 'cognitive walkthrough',
   reflection: 'reflection',
+  answers: 'what we learned',
+  journeyMap: 'journey map',
+  tension: 'the core tension',
+  pains: 'pain points',
+  principles: 'why these principles',
+  coverage: 'the check',
+  impact: 'the impact',
 }
 
 const HEADER_OFFSET = -96
@@ -2323,6 +2338,17 @@ function CaseIndex({ items, tint }) {
   )
 }
 
+/** Wraps a research-thread body (Research.jsx) in the standard section heading. */
+const thread = (key, Body, alt) =>
+  function ThreadSection({ study, n, onJump, labelOf }) {
+    const d = study[key]
+    return (
+      <Section index={n} label={INDEX_LABEL[key]} heading={d.heading} sub={d.sub} className={alt && 'bg-ink-2'}>
+        <Body study={study} onJump={onJump} labelOf={labelOf} />
+      </Section>
+    )
+  }
+
 const SECTIONS = [
   ['overview', Overview],
   ['problem', Problem],
@@ -2331,18 +2357,25 @@ const SECTIONS = [
   ['stakeholders', Stakeholders],
   ['landscape', Landscape],
   ['survey', Survey],
+  ['answers', thread('answers', R.Answers)],
   ['insights', Insights],
   ['archetypes', Archetypes],
+  ['journeyMap', thread('journeyMap', R.JourneyMap)],
+  ['tension', thread('tension', R.Tension, true)],
   ['canvas', Canvas],
   ['ia', InfoArch],
   ['userFlows', UserFlows],
   ['audit', Audit],
+  ['pains', thread('pains', R.Pains)],
+  ['principles', thread('principles', R.Principles, true)],
   ['whyApp', WhyApp],
   ['flow', Flow],
   ['system', System],
   ['screens', Screens],
   ['compare', Compare],
   ['walkthrough', Walkthrough],
+  ['coverage', thread('coverage', R.Coverage)],
+  ['impact', thread('impact', R.Impact, true)],
   ['reflection', Reflection],
 ]
 
@@ -2405,7 +2438,7 @@ export default function CaseStudy({ study, index, total }) {
               />
             )}
             <div id={`cs-${key}`}>
-              <Comp study={study} n={num(i)} />
+              <Comp study={study} n={num(i)} onJump={jump} labelOf={labelOf} />
             </div>
           </div>
         )

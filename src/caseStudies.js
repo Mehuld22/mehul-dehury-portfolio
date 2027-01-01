@@ -1,3 +1,5 @@
+import { research } from './research.js'
+
 // Long-form case study content. Every number is traceable:
 // - Woodpicker's survey: the original case study on Behance (2023), checked chart by chart.
 // - Premium Ullu research: the 2022 presentation in its Figma file; the legal timeline is cited secondary research.
@@ -39,11 +41,11 @@ export const woodpickers = {
   },
 
   process: [
-    { stage: 'discover', title: 'survey', core: true, icon: 'search', did: 'surveyed 30 stakeholders across six user groups, from diy homeowners to architects.', keys: ['method', 'stakeholders', 'survey'] },
-    { stage: 'define', title: 'findings', icon: 'target', did: 'turned seven findings into design decisions and three archetypes.', keys: ['insights', 'archetypes'] },
+    { stage: 'discover', title: 'survey', core: true, icon: 'search', did: 'surveyed 30 stakeholders across six user groups, from diy homeowners to architects.', keys: ['method', 'stakeholders', 'survey', 'answers'] },
+    { stage: 'define', title: 'findings', icon: 'target', did: 'turned seven findings into design decisions and three archetypes.', keys: ['insights', 'archetypes', 'journeyMap', 'tension', 'pains', 'principles'] },
     { stage: 'ideate', title: 'six-step flow', icon: 'lightbulb', did: 'made the case for an app and mapped a six-step purchase flow.', keys: ['whyApp', 'flow'] },
     { stage: 'design', title: 'system & screens', icon: 'pen', did: 'built a token-based design system and 32 screens.', keys: ['system', 'screens'] },
-    { stage: 'reflect', title: 'reflect', icon: 'quote', did: 'looked back at what worked and what comes next.', keys: ['reflection'] },
+    { stage: 'reflect', title: 'reflect', icon: 'quote', did: 'looked back at what worked and what comes next.', keys: ['coverage', 'impact', 'reflection'] },
   ],
   overview: {
     heading: 'buying wood shouldn’t need a middleman',
@@ -373,11 +375,11 @@ export const premiumUllu = {
   },
 
   process: [
-    { stage: 'discover', title: 'research & the law', icon: 'search', did: 'ran surveys and interviews, and read what the law actually allows.', keys: ['method', 'stakeholders', 'landscape'] },
-    { stage: 'define', title: 'segments & business model', core: true, icon: 'target', did: 'named four customer segments and three archetypes, and mapped the business model.', keys: ['insights', 'archetypes', 'canvas'] },
+    { stage: 'discover', title: 'research & the law', icon: 'search', did: 'ran surveys and interviews, and read what the law actually allows.', keys: ['method', 'stakeholders', 'landscape', 'answers'] },
+    { stage: 'define', title: 'segments & business model', core: true, icon: 'target', did: 'named four customer segments and three archetypes, and mapped the business model.', keys: ['insights', 'archetypes', 'canvas', 'journeyMap', 'tension', 'pains', 'principles'] },
     { stage: 'ideate', title: 'journeys', icon: 'lightbulb', did: 'planned six pages with one trust layer and four journeys, from first visit to refill.', keys: ['ia', 'userFlows', 'whyApp'] },
     { stage: 'design', title: 'brand & screens', icon: 'pen', did: 'designed a learn-first buying flow, the brand and 13 screens.', keys: ['flow', 'system', 'screens'] },
-    { stage: 'reflect', title: 'reflect', icon: 'quote', did: 'looked back at what worked and what comes next.', keys: ['reflection'] },
+    { stage: 'reflect', title: 'reflect', icon: 'quote', did: 'looked back at what worked and what comes next.', keys: ['coverage', 'impact', 'reflection'] },
   ],
   overview: {
     heading: 'the plant india misunderstood',
@@ -755,12 +757,12 @@ export const nyaySetu = {
   },
 
   process: [
-    { stage: 'discover', title: 'fieldwork', core: true, icon: 'search', did: 'interviewed five families and three legal aid lawyers, and visited courts and a prison.', keys: ['method', 'stakeholders', 'landscape'] },
-    { stage: 'define', title: 'insights', icon: 'target', did: 'drew five insights from the fieldwork and two archetypes.', keys: ['insights', 'archetypes'] },
+    { stage: 'discover', title: 'fieldwork', core: true, icon: 'search', did: 'interviewed five families and three legal aid lawyers, and visited courts and a prison.', keys: ['method', 'stakeholders', 'landscape', 'answers'] },
+    { stage: 'define', title: 'insights', icon: 'target', did: 'drew five insights from the fieldwork and two archetypes.', keys: ['insights', 'archetypes', 'journeyMap', 'tension', 'pains', 'principles'] },
     { stage: 'ideate', title: 'review & structure', icon: 'lightbulb', did: 'reviewed the ecourts app against the heuristics, then planned five sections and five key moments.', keys: ['audit', 'ia', 'userFlows'] },
     { stage: 'design', title: 'redesign', icon: 'pen', did: 'redesigned the app in six languages, and set it side by side with the original.', keys: ['whyApp', 'system', 'compare'] },
     { stage: 'test', title: 'walkthrough', icon: 'flask', did: 'walked three tasks through as savitri, old app against new.', keys: ['walkthrough'] },
-    { stage: 'reflect', title: 'reflect', icon: 'quote', did: 'looked back at what worked and what comes next.', keys: ['reflection'] },
+    { stage: 'reflect', title: 'reflect', icon: 'quote', did: 'looked back at what worked and what comes next.', keys: ['coverage', 'impact', 'reflection'] },
   ],
   overview: {
     heading: 'who is the court actually for?',
@@ -1142,4 +1144,8 @@ export const nyaySetu = {
   },
 }
 
-export const caseStudies = { woodpickers, 'premium-ullu': premiumUllu, 'nyay-setu': nyaySetu }
+export const caseStudies = {
+  woodpickers: { ...woodpickers, ...research.woodpickers },
+  'premium-ullu': { ...premiumUllu, ...research['premium-ullu'] },
+  'nyay-setu': { ...nyaySetu, ...research['nyay-setu'] },
+}
