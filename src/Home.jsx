@@ -12,6 +12,7 @@ import { caseStudies } from './caseStudies.js'
 import { showcases } from './showcases.js'
 import { DeviceStage, Logo, thumb } from './App.jsx'
 import { INDIA, INDIA_PATH } from './indiaShape.js'
+import AnchorGame from './Game.jsx'
 
 export const SAND = '#eeece6'
 export const CHAR = '#141414'
@@ -24,6 +25,8 @@ const pillLine = (light) =>
     light ? 'border-white/40 text-white hover:border-white hover:bg-white hover:text-char' : 'border-char/30 text-char hover:border-char hover:bg-char hover:text-sand',
   )
 const label = 'font-mono text-[12.5px] text-char/55'
+/** a tiny haptic tick, only once the visitor has touched the page */
+const buzz = (p) => navigator.userActivation?.hasBeenActive && navigator.vibrate?.(p)
 
 /** A deep, still-saturated version of a project's colour, for its full-screen panel. */
 export function deepTone(hex, l = 0.17) {
@@ -238,12 +241,301 @@ function DotIndia({ className }) {
   return <canvas ref={ref} aria-hidden className={className} />
 }
 
+
+/**
+ * The phone's own hero: the map rains in dot by dot, then answers the hand holding it.
+ * Swipe through it and the dots scatter like sand; tap and a shockwave rolls out;
+ * tap delhi for a hello; tilt the phone and the map moves in depth.
+ */
+function PhoneIndia({ className }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const tilt = useRef({ x: 0, y: 0, sx: 0, sy: 0, base: null })
+  const [tiltState, setTiltState] = useState('idle') // idle | on | none
+  const [hint, setHint] = useState(true)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) setTiltState('none')
+  }, [])
+
+  const onOrient = useRef((e) => {
+    if (e.beta == null || e.gamma == null) return
+    const t = tilt.current
+    if (!t.base) t.base = { b: e.beta, g: e.gamma }
+    t.x = Math.max(-1, Math.min(1, (e.gamma - t.base.g) / 25))
+    t.y = Math.max(-1, Math.min(1, (e.beta - t.base.b) / 25))
+  })
+  const enableTilt = async () => {
+    try {
+      const D = window.DeviceOrientationEvent
+      if (D && typeof D.requestPermission === 'function') {
+        const res = await D.requestPermission()
+        if (res !== 'granted') return setTiltState('none')
+      }
+      window.addEventListener('deviceorientation', onOrient.current)
+      setTiltState('on')
+    } catch {
+      setTiltState('none')
+    }
+  }
+  useEffect(() => () => window.removeEventListener('deviceorientation', onOrient.current), [])
+
+  useEffect(() => {
+    const cv = ref.current
+    if (!cv) return
+    const ctx = cv.getContext('2d')
+    const map = getMapDots()
+    const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
+    const dots = map.map(([mx, my]) => ({
+      mx,
+      my,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      z: 0.35 + Math.random() * 1.1,
+      red: Math.random() < 0.035,
+      delay: reduce ? 0 : 0.15 + Math.random() * 0.9 + (my / INDIA.h) * 0.9,
+      live: reduce,
+    }))
+    const shocks = []
+    const finger = { x: 0, y: 0, vx: 0, vy: 0, on: false, downX: 0, downY: 0, downT: 0, moved: 0 }
+    let hello = 0
+    let w = 0
+    let h = 0
+    let dpr = 1
+    let raf = 0
+    let on = true
+    let geo = { ox: 0, oy: 0, s: 1 }
+    const start = performance.now()
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      w = cv.clientWidth
+      h = cv.clientHeight
+      cv.width = w * dpr
+      cv.height = h * dpr
+      const box = { x: w * 0.08, y: h * 0.075, w: w * 0.84, h: h * 0.3 }
+      const s = Math.min(box.w / INDIA.w, box.h / INDIA.h)
+      geo = { s, ox: box.x + (box.w - INDIA.w * s) / 2, oy: box.y + (box.h - INDIA.h * s) / 2 }
+      // before they fall, every dot waits somewhere above the screen
+      for (const d of dots) if (!d.live) {
+        d.x = (Math.random() - 0.5) * w * 0.6
+        d.y = -h * (0.35 + Math.random() * 0.5)
+      }
+    }
+    const delhi = () => [geo.ox + INDIA.delhi[0] * geo.s, geo.oy + INDIA.delhi[1] * geo.s]
+
+    const draw = (now) => {
+      const t = (now - start) / 1000
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, w, h)
+      const tl = tilt.current
+      tl.sx += (tl.x - tl.sx) * 0.08
+      tl.sy += (tl.y - tl.sy) * 0.08
+      const dot = Math.max(1.6, geo.s * 5.4)
+      const [px, py] = delhi()
+      for (const d of dots) {
+        if (!d.live && t > d.delay) d.live = true
+        const hx = geo.ox + d.mx * geo.s + tl.sx * d.z * 16
+        const hy = geo.oy + d.my * geo.s + tl.sy * d.z * 12
+        if (d.live) {
+          const sx = hx + d.x
+          const sy = hy + d.y
+          // the finger ploughs through, dragging dots along its path
+          if (finger.on) {
+            const dx = sx - finger.x
+            const dy = sy - finger.y
+            const d2 = dx * dx + dy * dy
+            if (d2 < 3600) {
+              const k = 1 - d2 / 3600
+              const dl = Math.sqrt(d2) || 1
+              d.vx += (dx / dl) * k * 1.1 + finger.vx * k * 0.12
+              d.vy += (dy / dl) * k * 1.1 + finger.vy * k * 0.12
+            }
+          }
+          for (const sh of shocks) {
+            const age = (now - sh.t0) / 1000
+            const r = age * sh.speed
+            const dx = sx - sh.x
+            const dy = sy - sh.y
+            const dl = Math.sqrt(dx * dx + dy * dy) || 1
+            const band = Math.abs(dl - r)
+            if (band < 22) {
+              const f = (1 - band / 22) * sh.power * Math.max(0, 1 - age / 1.4)
+              d.vx += (dx / dl) * f
+              d.vy += (dy / dl) * f
+            }
+          }
+          d.vx += -d.x * 0.05
+          d.vy += -d.y * 0.05
+          d.vx *= 0.84
+          d.vy *= 0.84
+          d.x += d.vx
+          d.y += d.vy
+        }
+        const sx = hx + d.x
+        const sy = hy + d.y
+        const lift = Math.min(1, Math.hypot(d.x, d.y) / 40)
+        const sz = dot * (0.85 + d.z * 0.25) * (1 + lift * 0.4)
+        const a = d.live ? 0.5 + d.z * 0.3 : 0
+        ctx.fillStyle = d.red || lift > 0.9 ? `rgba(224,60,36,${Math.min(1, a + 0.15)})` : `rgba(20,20,20,${a})`
+        ctx.fillRect(sx - sz / 2, sy - sz / 2, sz, sz)
+      }
+      for (let i = shocks.length - 1; i >= 0; i--) {
+        const sh = shocks[i]
+        const age = (now - sh.t0) / 1000
+        if (age > 1.4) {
+          shocks.splice(i, 1)
+          continue
+        }
+        ctx.strokeStyle = `rgba(224,60,36,${0.35 * (1 - age / 1.4)})`
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.arc(sh.x, sh.y, age * sh.speed, 0, Math.PI * 2)
+        ctx.stroke()
+      }
+      // delhi
+      const arrive = reduce ? 1 : Math.min(1, Math.max(0, (t - 2.2) / 0.6))
+      if (arrive > 0) {
+        const pulse = (t * 0.6) % 1
+        ctx.globalAlpha = arrive
+        ctx.strokeStyle = `rgba(224,60,36,${0.6 * (1 - pulse)})`
+        ctx.beginPath()
+        ctx.arc(px, py, 6 + pulse * 22, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.fillStyle = '#e03c24'
+        ctx.beginPath()
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2)
+        ctx.fill()
+        const lx = px + 40
+        ctx.strokeStyle = 'rgba(20,20,20,0.5)'
+        ctx.beginPath()
+        ctx.moveTo(px + 9, py)
+        ctx.lineTo(lx, py)
+        ctx.stroke()
+        ctx.font = '500 11px "Geist Mono", ui-monospace, monospace'
+        ctx.textAlign = 'left'
+        const greet = now - hello < 2600
+        const top = greet ? 'namaste from' : 'new delhi'
+        const bottom = greet ? 'new delhi 👋' : `${clock.format(new Date())} ist`
+        const tw = Math.max(ctx.measureText(top).width, ctx.measureText(bottom).width)
+        ctx.fillStyle = greet ? 'rgba(224,60,36,0.96)' : 'rgba(238,236,230,0.94)'
+        ctx.fillRect(lx + 2, py - 17, tw + 16, 36)
+        ctx.strokeStyle = 'rgba(20,20,20,0.18)'
+        ctx.strokeRect(lx + 2.5, py - 16.5, tw + 15, 35)
+        ctx.fillStyle = greet ? '#fff' : 'rgba(20,20,20,0.9)'
+        ctx.fillText(top, lx + 10, py - 3)
+        ctx.fillStyle = greet ? 'rgba(255,255,255,0.8)' : 'rgba(20,20,20,0.5)'
+        ctx.fillText(bottom, lx + 10, py + 12)
+        ctx.globalAlpha = 1
+      }
+      finger.vx *= 0.6
+      finger.vy *= 0.6
+      if (on) raf = requestAnimationFrame(draw)
+    }
+
+    const pos = (e) => {
+      const b = cv.getBoundingClientRect()
+      return [e.clientX - b.left, e.clientY - b.top]
+    }
+    const down = (e) => {
+      const [x, y] = pos(e)
+      Object.assign(finger, { x, y, vx: 0, vy: 0, on: true, downX: x, downY: y, downT: performance.now(), moved: 0 })
+      setHint(false)
+    }
+    const move = (e) => {
+      if (!finger.on) return
+      const [x, y] = pos(e)
+      finger.vx = x - finger.x
+      finger.vy = y - finger.y
+      finger.moved += Math.hypot(finger.vx, finger.vy)
+      finger.x = x
+      finger.y = y
+    }
+    const up = () => {
+      if (!finger.on) return
+      finger.on = false
+      // a tap, not a swipe: roll out a shockwave, a bigger one (and a hello) on delhi
+      if (finger.moved < 10 && performance.now() - finger.downT < 350) {
+        const [px, py] = delhi()
+        const onDelhi = Math.hypot(finger.x - px, finger.y - py) < 34
+        shocks.push({ x: onDelhi ? px : finger.x, y: onDelhi ? py : finger.y, t0: performance.now(), speed: onDelhi ? 380 : 280, power: onDelhi ? 1.1 : 0.7 })
+        if (onDelhi) hello = performance.now()
+        buzz(onDelhi ? [10, 40, 10] : 8)
+      }
+    }
+    const cancel = () => (finger.on = false)
+    resize()
+    const ro = new ResizeObserver(resize)
+    ro.observe(cv)
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting
+      cancelAnimationFrame(raf)
+      if (on) raf = requestAnimationFrame(draw)
+    })
+    io.observe(cv)
+    cv.addEventListener('pointerdown', down)
+    cv.addEventListener('pointermove', move)
+    cv.addEventListener('pointerup', up)
+    cv.addEventListener('pointercancel', cancel)
+    raf = requestAnimationFrame(draw)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      io.disconnect()
+      cv.removeEventListener('pointerdown', down)
+      cv.removeEventListener('pointermove', move)
+      cv.removeEventListener('pointerup', up)
+      cv.removeEventListener('pointercancel', cancel)
+    }
+  }, [reduce])
+
+  return (
+    <>
+      <canvas ref={ref} aria-hidden className={clsx(className, 'touch-pan-y')} />
+      <div className="absolute inset-x-5 top-[39.5svh] z-10 flex items-center justify-between gap-3">
+        <AnimatePresence>
+          {hint && (
+            <motion.p
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ delay: 2.6 }}
+              className="pointer-events-none flex items-center gap-2 font-mono text-[11.5px] text-char/55">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ember/60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-ember" />
+              </span>
+              swipe the map · tap delhi
+            </motion.p>
+          )}
+        </AnimatePresence>
+        {tiltState !== 'none' && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 2.8 }}
+            onClick={() => (tiltState === 'on' ? ((tilt.current.base = null), setTiltState('on')) : enableTilt())}
+            className={clsx(
+              'ml-auto inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 font-mono text-[11.5px] transition-colors',
+              tiltState === 'on' ? 'border-char bg-char text-sand' : 'border-char/25 text-char/75',
+            )}>
+            <span aria-hidden>↻</span> {tiltState === 'on' ? 'tilting · recentre' : 'tilt to play'}
+          </motion.button>
+        )}
+      </div>
+    </>
+  )
+}
+
 export function Hero() {
+  const wide = useWide()
   const title = C.hero.title.replaceAll('*', '')
   const words = title.split(' ')
   return (
     <section id="top" className="on-paper relative min-h-[100svh] overflow-hidden bg-sand text-char">
-      <DotIndia className="absolute inset-0 size-full" />
+      {wide ? <DotIndia className="absolute inset-0 size-full" /> : <PhoneIndia className="absolute inset-0 size-full" />}
       <div className="pointer-events-none relative mx-auto flex min-h-[100svh] max-w-[1400px] flex-col justify-end px-5 pb-10 pt-[46svh] md:px-10 md:pb-14 md:pt-32">
         <motion.p className={clsx(label, 'pointer-events-auto')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
           (mehul dehury) — product &amp; communication designer
@@ -403,7 +695,7 @@ function ProjectPanel({ project, index, total }) {
   const year = study?.meta.find((m) => m.label === 'year')?.value.split(' ')[0]
   const words = `${project.title} · `.repeat(3)
   return (
-    <div ref={ref} className="relative h-[190vh]" style={{ background: bg }}>
+    <div ref={ref} className="relative h-[165vh] md:h-[190vh]" style={{ background: bg }}>
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden">
         <p className="relative z-10 mx-auto w-full max-w-[1400px] px-5 pt-24 font-mono text-[12.5px] text-white/55 md:px-10 md:pt-28">
           selected work · {index + 1} / {total}
@@ -432,9 +724,9 @@ function ProjectPanel({ project, index, total }) {
               {project.tags.join(' · ')}
               {year && ` · ${year}`}
             </p>
-            <p className="mt-2 hidden font-mono text-[12.5px] leading-relaxed text-white/75 md:block">{project.description}</p>
+            <p className="mt-2 line-clamp-2 font-mono text-[12.5px] leading-relaxed text-white/75 md:line-clamp-none">{project.description}</p>
           </div>
-          <a href={`#/work/${project.slug}`} className={clsx(pillLine(true), 'w-fit shrink-0')}>
+          <a href={`#/work/${project.slug}`} className={clsx(pillLine(true), 'w-full shrink-0 justify-center md:w-fit md:justify-start')}>
             <RollText text="read case study" /> <ArrowRight className="size-3.5" />
           </a>
         </div>
@@ -445,7 +737,6 @@ function ProjectPanel({ project, index, total }) {
 
 export function CaseStudies() {
   const group = C.work.caseStudies
-  const wide = useWide()
   return (
     <section id="work" className="scroll-mt-0">
       <div className="on-paper bg-sand px-5 pb-16 pt-4 text-char md:px-10 md:pb-20">
@@ -454,11 +745,9 @@ export function CaseStudies() {
           <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
       </div>
-      {wide ? (
-        group.projects.map((p, i) => <ProjectPanel key={p.slug} project={p} index={i} total={group.projects.length} />)
-      ) : (
-        <SwipeProjects projects={group.projects} />
-      )}
+      {group.projects.map((p, i) => (
+        <ProjectPanel key={p.slug} project={p} index={i} total={group.projects.length} />
+      ))}
     </section>
   )
 }
@@ -1506,6 +1795,36 @@ export function Career() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ============================== a break ============================== */
+
+export function Playground() {
+  return (
+    <section id="play" aria-label="A small game" className="on-paper bg-sand px-5 py-20 text-char md:px-10 md:py-28">
+      <div className="mx-auto max-w-[1400px]">
+        <div className="grid gap-6 border-t border-char/20 pt-6 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <p className={label}>(take a break)</p>
+            <h2 className="mt-5 font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium leading-[0.95] tracking-[-0.05em] text-char">
+              anchor point
+            </h2>
+            <p className="mt-5 max-w-[46ch] font-mono text-[13px] leading-relaxed text-char/60">
+              a tiny game. you’re the pen tool’s anchor — tap, click or press space to keep it flying between the frames.
+            </p>
+          </div>
+          <ul className="flex gap-6 font-mono text-[12px] text-char/55 md:flex-col md:gap-1.5 md:text-right">
+            <li>tap · fly</li>
+            <li>frames · points</li>
+            <li>edges · game over</li>
+          </ul>
+        </div>
+        <div className="mt-10 md:mt-14">
+          <AnchorGame />
         </div>
       </div>
     </section>

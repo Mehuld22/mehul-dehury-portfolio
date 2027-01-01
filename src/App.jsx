@@ -2055,6 +2055,7 @@ export default function App() {
               <H.Campaign />
               <H.Services />
               <H.Education />
+              <H.Playground />
               <H.Contact />
             </>
           )}
