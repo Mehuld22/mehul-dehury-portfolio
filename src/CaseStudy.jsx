@@ -85,6 +85,13 @@ const LABEL_ICON = {
   'why these principles': Compass,
   'the check': ListChecks,
   'the impact': Sparkles,
+  'research boards': LayoutGrid,
+  'existing solutions': BookOpen,
+  storyboard: PenTool,
+  'app journey': Route,
+  'user flow': Workflow,
+  wireframes: Smartphone,
+  accessibility: Eye,
 }
 const iconFor = (label) => LABEL_ICON[label] ?? Compass
 
@@ -526,7 +533,7 @@ const CHAPTERS = [
     icon: Search,
     title: 'the research',
     teaser: 'what we asked, who we heard and what it told us.',
-    keys: ['method', 'stakeholders', 'landscape', 'survey', 'answers', 'insights', 'archetypes', 'journeyMap', 'tension', 'canvas', 'audit', 'pains', 'principles'],
+    keys: ['method', 'stakeholders', 'landscape', 'survey', 'boards', 'existing', 'answers', 'insights', 'archetypes', 'journeyMap', 'tension', 'canvas', 'audit', 'pains', 'principles'],
     facts: (s) => s.method?.stats ?? [],
   },
   {
@@ -534,7 +541,7 @@ const CHAPTERS = [
     icon: PenTool,
     title: 'the design',
     teaser: 'how the findings became structure, flows and screens.',
-    keys: ['ia', 'userFlows', 'whyApp', 'flow', 'system', 'screens'],
+    keys: ['ia', 'userFlows', 'whyApp', 'storyboard', 'flow', 'appJourney', 'flowMap', 'wireframes', 'a11y', 'system', 'screens'],
     facts: (s) => [
       s.userFlows && { value: s.userFlows.items.length, label: 'user flows' },
       s.flow && { value: s.flow.steps.length, label: 'steps in the flow' },
@@ -2176,6 +2183,13 @@ const INDEX_LABEL = {
   principles: 'why these principles',
   coverage: 'the check',
   impact: 'the impact',
+  boards: 'research boards',
+  existing: 'existing solutions',
+  storyboard: 'storyboard',
+  appJourney: 'app journey',
+  flowMap: 'user flow',
+  wireframes: 'wireframes',
+  a11y: 'accessibility',
 }
 
 const HEADER_OFFSET = -96
@@ -2357,6 +2371,8 @@ const SECTIONS = [
   ['stakeholders', Stakeholders],
   ['landscape', Landscape],
   ['survey', Survey],
+  ['boards', thread('boards', (p) => <R.Boards {...p} boardKey="boards" />)],
+  ['existing', thread('existing', R.Existing, true)],
   ['answers', thread('answers', R.Answers)],
   ['insights', Insights],
   ['archetypes', Archetypes],
@@ -2369,7 +2385,12 @@ const SECTIONS = [
   ['pains', thread('pains', R.Pains)],
   ['principles', thread('principles', R.Principles, true)],
   ['whyApp', WhyApp],
+  ['storyboard', thread('storyboard', (p) => <R.Boards {...p} boardKey="storyboard" />)],
   ['flow', Flow],
+  ['appJourney', thread('appJourney', (p) => <R.Boards {...p} boardKey="appJourney" />)],
+  ['flowMap', thread('flowMap', (p) => <R.Boards {...p} boardKey="flowMap" />, true)],
+  ['wireframes', thread('wireframes', (p) => <R.Boards {...p} boardKey="wireframes" />)],
+  ['a11y', thread('a11y', (p) => <R.Notes {...p} noteKey="a11y" />, true)],
   ['system', System],
   ['screens', Screens],
   ['compare', Compare],

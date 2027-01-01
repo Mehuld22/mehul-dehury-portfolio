@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { ArrowDown, ArrowRight, CircleCheck, CircleDashed, TriangleAlert } from 'lucide-react'
 import clsx from 'clsx'
-import { EASE_OUT, FadeUp } from './motion.jsx'
+import { EASE_OUT, FadeUp, img, phoneClip } from './motion.jsx'
 
 /* The research thread: content lives in research.js, section chrome comes from CaseStudy.jsx. */
 
@@ -346,5 +346,127 @@ export function Impact({ study }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Working boards and sketches from the project, each opening full size in a new tab. */
+export function Boards({ study, boardKey }) {
+  const b = study[boardKey]
+  const cols = { 1: '', 2: 'md:grid-cols-2', 4: 'grid-cols-2 md:grid-cols-4' }[b.cols ?? 2]
+  return (
+    <ul className={clsx('mt-14 grid gap-4 md:gap-5', cols)}>
+      {b.items.map((it, i) => (
+        <li key={it.image} className={clsx(it.wide && 'md:col-span-2')}>
+          <FadeUp delay={(i % 4) * 0.06} className="h-full">
+            <figure className="flex h-full flex-col">
+              <a
+                href={img(it.image)}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="view"
+                data-cursor-label="open"
+                className={clsx(
+                  'group block overflow-hidden rounded-xl border border-white/10',
+                  b.phone ? 'bg-ink-3 px-4 py-6 md:px-6 md:py-8' : 'bg-white',
+                )}
+              >
+                <img
+                  src={img(it.image)}
+                  alt={it.caption}
+                  loading="lazy"
+                  decoding="async"
+                  style={b.phone ? phoneClip(it.image) : undefined}
+                  className={clsx(
+                    'w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]',
+                    b.phone && 'mx-auto max-w-[220px] drop-shadow-[0_24px_30px_rgba(0,0,0,0.5)]',
+                  )}
+                />
+              </a>
+              <figcaption className="mt-4 flex gap-3 text-sm leading-relaxed text-white/70">
+                <Mono className="pt-0.5" style={{ color: study.tint }}>
+                  {two(i)}
+                </Mono>
+                <span>{it.caption}</span>
+              </figcaption>
+            </figure>
+          </FadeUp>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Existing products reviewed: what each does well and what gets in the way. */
+export function Existing({ study }) {
+  return (
+    <ol className="mt-14 space-y-16 md:space-y-20">
+      {study.existing.items.map((it, i) => (
+        <li key={it.name} className="grid gap-8 border-t border-white/10 pt-8 md:grid-cols-[1fr_1.5fr] md:gap-12">
+          <FadeUp>
+            <Mono style={{ color: study.tint }}>
+              {two(i)} · {it.kind}
+            </Mono>
+            <h3 className="mt-3 font-display text-3xl md:text-4xl">{it.name}</h3>
+            <dl className="mt-6 space-y-5 text-sm leading-relaxed">
+              {[
+                ['works', it.good, CircleCheck],
+                ['gets in the way', it.bad, TriangleAlert],
+              ].map(
+                ([k, list, I]) =>
+                  list.length > 0 && (
+                    <div key={k}>
+                      <dt className="flex items-center gap-1.5 text-white/55">
+                        <I aria-hidden className="size-3.5" strokeWidth={1.75} style={{ color: study.tint }} />
+                        {k}
+                      </dt>
+                      {list.map((x) => (
+                        <dd key={x} className="mt-1.5 text-white/80">
+                          {x}
+                        </dd>
+                      ))}
+                    </div>
+                  ),
+              )}
+            </dl>
+          </FadeUp>
+          {it.images.length > 0 ? (
+            <div className={clsx('grid gap-3', it.images.length > 1 && 'sm:grid-cols-2')}>
+              {it.images.map((src) => (
+                <FadeUp key={src} delay={0.1}>
+                  <a href={img(src)} target="_blank" rel="noreferrer" data-cursor="view" data-cursor-label="open" className="block overflow-hidden rounded-xl border border-white/10 bg-white">
+                    <img src={img(src)} alt={`${it.name} — screenshot`} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover object-top" />
+                  </a>
+                </FadeUp>
+              ))}
+            </div>
+          ) : (
+            <FadeUp delay={0.1}>
+              <p className="grid min-h-[8rem] place-items-center rounded-xl border border-dashed border-white/20 p-6 text-center text-sm text-white/55">{it.empty}</p>
+            </FadeUp>
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** A short numbered list of considerations. */
+export function Notes({ study, noteKey }) {
+  return (
+    <ol className="mt-14 grid gap-4 md:grid-cols-3">
+      {study[noteKey].items.map((it, i) => (
+        <li key={it.title}>
+          <FadeUp delay={i * 0.1} className="h-full">
+            <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
+              <span className="font-display text-5xl leading-none" style={{ color: study.tint }}>
+                {two(i)}
+              </span>
+              <h3 className="mt-8 font-display text-2xl">{it.title}</h3>
+              <p className="mt-2 leading-relaxed text-white/70">{it.body}</p>
+            </div>
+          </FadeUp>
+        </li>
+      ))}
+    </ol>
   )
 }

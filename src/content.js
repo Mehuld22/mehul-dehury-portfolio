@@ -92,7 +92,7 @@ export const work = {
     id: 'work',
     label: 'case studies',
     heading: 'pixels with purpose',
-    sub: 'three projects taken end to end — the research, the strategy and the screens that came out of it.',
+    sub: 'four projects taken end to end — the research, the strategy and the screens that came out of it.',
     projects: [
       {
         slug: 'premium-ullu',
@@ -125,6 +125,16 @@ export const work = {
         images: ['ecourts-v2-case.jpg', 'ecourts-v2-home.jpg', 'ecourts-v2-today.jpg'],
         tint: '#8fb0ff',
         tags: ['ux research', 'app redesign'],
+      },
+      {
+        slug: 'better-place',
+        title: 'better place',
+        description: 'Better Place is UX research for an app that helps people find NGOs to volunteer with, and uses rewards and friends to keep them coming back.',
+        href: '#/work/better-place',
+        kind: 'phones',
+        images: ['bp-wire-2.jpg', 'bp-wire-3.jpg', 'bp-wire-5.jpg'],
+        tint: '#f29bb9',
+        tags: ['ux research', 'mobile app'],
       },
     ],
   },

@@ -969,7 +969,8 @@ function Work({ group, index }) {
           onScroll={onRail}
           className={clsx(
             '-mx-5 mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] md:mx-0 md:mt-16 md:grid md:snap-none md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden',
-            total >= 3 && 'lg:grid-cols-3',
+            total === 3 && 'lg:grid-cols-3',
+            total >= 5 && 'lg:grid-cols-3',
           )}
           data-lenis-prevent-horizontal
           initial="hidden"

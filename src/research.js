@@ -260,4 +260,85 @@ export const research = {
       ],
     },
   },
+  'better-place': {
+    answers: {
+      heading: 'four questions, answered',
+      sub: 'what the survey, the interviews and the ngo research said back.',
+      items: [
+        { q: 'how did volunteers find their opportunity, and through what medium?', a: 'often through people: 1 in 4 found theirs through friends — yet 10 of 11 would look online.', source: 'survey' },
+        { q: 'what problems did they face while searching?', a: '8 of 10 had trouble with search engines, 5 with volunteer websites and 4 with social media.', source: 'survey' },
+        { q: 'why do people volunteer?', a: 'values, understanding, satisfaction and social recognition — and career, time and rewards.', source: 'interviews' },
+        { q: 'what stops the rest from volunteering?', a: 'lack of time, cost and needing experience; unclear roles, paperwork, no feedback and no trust.', source: 'interviews' },
+      ],
+      sources: [
+        { title: 'survey', body: '11 people: 4 who have volunteered, 7 who left or never started.' },
+        { title: 'interviews & task analysis', body: 'with the people who agreed to share their experience.' },
+        { title: 'ngo research', body: 'how ngos work, and what ngo darpan, goonj and donate my time offer.' },
+      ],
+      limits: 'eleven people over three days — enough to find the pain points, not to size them. nothing has been tested with users yet.',
+    },
+    journeyMap: {
+      heading: 'one weekend, six hurdles',
+      sub: 'a first-time volunteer trying to help today.',
+      persona: 'the first-time volunteer',
+      scenario: 'wants to give time to a cause, has never volunteered, and doesn’t know where to start.',
+      phases: [
+        { mood: 2, doing: 'hears about a drive from a friend.', opening: 'recommendations based on your likes.' },
+        { mood: 1, doing: 'searches and gets lost in the results.', opening: 'ngos listed by level, near you or anywhere.' },
+        { mood: 2, doing: 'scrolls long pages full of links.', opening: 'the same page layout for every ngo.' },
+        { mood: 1, doing: 'fills in a long form, again.', opening: 'one-time registration, minimum steps.' },
+        { mood: 3, doing: 'shows up, unsure who else is coming.', opening: 'see the ngo, other volunteers and how many signed up.' },
+        { mood: 1, doing: 'hears nothing afterwards.', opening: 'a thank-you, a reward and a monthly goal.' },
+      ],
+      takeaway: 'the lowest points are searching, registering and the silence afterwards — all three are things an app can fix.',
+    },
+    tension: {
+      heading: 'everything the ngo wants to say, nothing the volunteer has to dig for',
+      body: 'an ngo wants reach, commitment and room to explain its cause. a volunteer wants precise information and the fewest steps. give the ngo free rein and pages turn into walls of text; strip it back and people can’t tell what they’re signing up for.',
+      left: { title: 'the ngo’s story', body: 'its cause, its work and the people it needs.', who: 'ngos · abhinav' },
+      right: { title: 'the volunteer’s time', body: 'what, where, when, and one registration.', who: 'group a · group b' },
+      answer: 'one uniform ngo page',
+      resolve: 'every ngo fills the same structure — highlights, roles, location, dates, schedule, accommodation and fees — and a personalised message carries the rest.',
+    },
+    pains: {
+      heading: 'three problems worth solving',
+      sub: 'from the five pain points the research turned up.',
+      items: [
+        { title: 'unaware', body: 'people are confused and unaware about opportunities around them.' },
+        { title: 'information overload', body: 'long descriptions, poor interfaces and many steps to register on every website.' },
+        { title: 'lack of motivation', body: 'people don’t get the driving force to sign up for a volunteer role.' },
+      ],
+    },
+    principles: {
+      heading: 'four principles, each with a reason',
+      sub: 'the design direction, traced back to the pain points and findings.',
+      insights: [{ title: '8 of 10 had trouble with search engine results' }, { title: '1 in 4 found their opportunity through friends' }],
+      items: [
+        { title: 'listed by level', from: ['p1', 'i1'], body: 'ngos by level, with updates on availability, type and how many volunteers are needed.' },
+        { title: 'one page, one structure', from: ['p2'], body: 'the same information architecture for every ngo, precise information and one-time registration.' },
+        { title: 'a reason to return', from: ['p3'], body: 'rewards, monthly goals and a personalised message from the ngo.' },
+        { title: 'volunteer together', from: ['i2'], body: 'connect with friends, see their progress and share on social media.' },
+      ],
+    },
+    coverage: {
+      heading: 'every goal, checked',
+      sub: 'the four goals from the brief, and where the design answers them.',
+      ask: 'the goal',
+      items: [
+        { ask: 'discover causes', answer: 'recommendations sorted by level, and location on every ngo page.', key: 'flowMap' },
+        { ask: 'understand the opportunity', answer: 'one ngo page layout: highlights, roles, location, dates, schedule, accommodation and fees.', key: 'flowMap' },
+        { ask: 'register easily', answer: 'one-time registration; saved ngos become permanent enrolments, with dates in a calendar.', key: 'wireframes' },
+        { ask: 'encourage participation', answer: 'rewards, monthly goals and friends are designed in. whether they raise participation is untested.', key: 'storyboard', open: true },
+      ],
+    },
+    impact: {
+      heading: 'what changes for each person',
+      sub: 'what the design sets out to change. it hasn’t been measured.',
+      items: [
+        { who: 'the first-time volunteer', from: 'doesn’t know where to start, and gives up at the form.', to: 'finds a cause through recommendations and signs up once.' },
+        { who: 'the regular volunteer', from: 'finds the next opportunity through friends or a search engine.', to: 'gets recommendations, and volunteers alongside friends.' },
+        { who: 'the ngo', from: 'slow reach, and hard to convince people.', to: 'a clear page, and a personalised message to every volunteer.' },
+      ],
+    },
+  },
 }

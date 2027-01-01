@@ -1,4 +1,5 @@
 import { research } from './research.js'
+import { betterPlace } from './betterPlace.js'
 
 // Long-form case study content. Every number is traceable:
 // - Woodpicker's survey: the original case study on Behance (2023), checked chart by chart.
@@ -1148,4 +1149,5 @@ export const caseStudies = {
   woodpickers: { ...woodpickers, ...research.woodpickers },
   'premium-ullu': { ...premiumUllu, ...research['premium-ullu'] },
   'nyay-setu': { ...nyaySetu, ...research['nyay-setu'] },
+  'better-place': { ...betterPlace, ...research['better-place'] },
 }
