@@ -1168,11 +1168,12 @@ function PosterSwipe({ items, onOpen }) {
 
 /* ============================== experience ============================== */
 
-const SPAN = 60 // months on the timeline: jan 2022 → dec 2026
+const SPAN = 62 // months on the timeline: jan 2022 → feb 2027
 
 function yearsOf(r) {
   const a = 2022 + Math.floor(r.start / 12)
   const b = 2022 + Math.floor(r.end / 12)
+  if (r.now) return `${a}–now`
   return a === b ? String(a) : `${a}–${String(b).slice(2)}`
 }
 
@@ -1182,6 +1183,15 @@ function months(r) {
 
 /** A company's mark: its real logo where the site has one, otherwise a lettermark in its colour. */
 function CoMark({ r, className }) {
+  if (r.wordmark)
+    return (
+      <span className={clsx('grid shrink-0 place-items-center rounded-xl bg-white ring-1 ring-char/10', className)}>
+        <span className="font-display text-[0.8rem] font-medium tracking-[0.28em]" style={{ color: r.tone, textTransform: 'uppercase' }}>
+          {r.wordmark}
+        </span>
+      </span>
+    )
+  if (r.full) return <img src={img(r.logo)} alt="" className={clsx('shrink-0 rounded-xl object-cover', className)} />
   if (r.mark)
     return (
       <span
@@ -1251,9 +1261,9 @@ function CareerTrack({ roles, active, onPick }) {
         }}
         className="relative h-20 cursor-grab touch-none rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-char/40 active:cursor-grabbing">
         {/* years */}
-        {[0, 1, 2, 3, 4].map((y) => (
+        {[0, 1, 2, 3, 4, 5].map((y) => (
           <span key={y} className="absolute inset-y-0 border-l border-char/15" style={{ left: `${(y * 12 * 100) / SPAN}%` }}>
-            <span className="absolute bottom-0 left-2 font-mono text-[11.5px] text-char/45">{2022 + y}</span>
+            <span className={clsx('absolute bottom-0 font-mono text-[11.5px] text-char/45', y === 5 ? 'right-1.5' : 'left-2')}>{2022 + y}</span>
           </span>
         ))}
         {/* roles */}
@@ -1299,10 +1309,13 @@ function CareerCard({ r, front }) {
         style={{ background: r.tone }}
       />
       <div className="relative flex items-start justify-between gap-4">
-        <CoMark r={r} className={clsx(r.mark ? 'h-14 w-14 text-xl md:h-16 md:w-16 md:text-2xl' : 'h-14 w-28 md:h-16 md:w-32')} />
+        <CoMark r={r} className={clsx(r.mark || r.full ? 'h-14 w-14 text-xl md:h-16 md:w-16 md:text-2xl' : 'h-14 w-28 md:h-16 md:w-32')} />
         <div className="text-right font-mono text-[12.5px] leading-relaxed text-char/55">
-          <p className="text-char">{r.dates}</p>
-          <p>{r.start === r.end && r.kind === 'event campaign' ? r.kind : `${months(r)} months · ${r.kind}`}</p>
+          <p className="flex items-center justify-end gap-2 text-char">
+            {r.now && <span className="h-2 w-2 animate-pulse rounded-full" style={{ background: r.tone }} />}
+            {r.dates}
+          </p>
+          <p>{`${months(r)} month${months(r) > 1 ? 's' : ''} · ${r.kind}`}</p>
           <p>{r.place}</p>
         </div>
       </div>
@@ -1361,14 +1374,16 @@ function CareerDeck({ roles, active, onPick }) {
   const n = roles.length
   const reduce = useReducedMotion()
   return (
-    <div className="relative grid pt-10">
+    <div className="relative pt-10">
       {roles.map((r, k) => {
         const d = (k - active + n) % n
         const front = d === 0
         return (
           <motion.div
             key={r.company}
-            className={clsx('[grid-area:1/1]', !front && 'cursor-pointer')}
+            className={clsx(
+              front ? 'relative' : 'absolute inset-x-0 bottom-0 top-10 cursor-pointer overflow-hidden rounded-[22px] md:rounded-[28px]',
+            )}
             style={{ zIndex: n - d, transformOrigin: '50% 0%' }}
             initial={false}
             animate={{
@@ -1450,7 +1465,7 @@ export function Career() {
                       style={{ background: x.tone }}
                     />
                     <span className="w-7 font-mono text-[12px] text-char/40">{String(k + 1).padStart(2, '0')}</span>
-                    <CoMark r={x} className={clsx(x.mark ? 'h-10 w-10 text-sm' : 'h-10 w-20', 'transition-transform duration-300 group-hover:scale-105')} />
+                    <CoMark r={x} className={clsx(x.mark || x.full ? 'h-10 w-10 text-sm' : 'h-10 w-20', 'transition-transform duration-300 group-hover:scale-105')} />
                     <span className="min-w-0 flex-1">
                       <span
                         className={clsx('block font-display text-[1.6rem] font-medium leading-none tracking-[-0.04em] transition-colors', on ? 'text-char' : 'text-char/40 group-hover:text-char/70')}>
