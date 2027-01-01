@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import { FlaskConical, Leaf, Minus, Plus, Truck } from 'lucide-react'
 import clsx from 'clsx'
+import { img } from './motion.jsx'
 
 /**
  * The premium ullu product page, live: a bottle you can drag to tilt, the product's name set huge behind it,
@@ -80,68 +81,18 @@ const LADDER = [
 
 const rupees = (n) => `₹${n.toLocaleString('en-IN')}`
 
-function Bottle({ p, size, drops }) {
-  const tall = size.ml === 10 ? 0.82 : 1
+function Bottle({ size }) {
+  // the real product mockup: bottle and box, a transparent cut-out. The smallest size sits a little smaller.
+  const tall = size.ml === 10 ? 0.86 : 1
   return (
-    <svg viewBox="0 0 200 440" className="h-full w-auto overflow-visible" aria-hidden>
-      <g transform={`translate(100 440) scale(${tall}) translate(-100 -440)`}>
-        {/* dropper bulb and collar */}
-        <motion.rect x="76" y="6" width="48" height="74" rx="24" animate={{ fill: p.cap }} />
-        <rect x="84" y="14" width="8" height="54" rx="4" fill="#fff" opacity=".18" />
-        <motion.rect x="66" y="72" width="68" height="40" rx="8" animate={{ fill: p.cap }} />
-        <rect x="66" y="86" width="68" height="3" fill="#000" opacity=".18" />
-        <rect x="66" y="96" width="68" height="3" fill="#000" opacity=".18" />
-        <rect x="80" y="110" width="40" height="14" fill="#0f0f0f" />
-        {/* glass */}
-        <motion.path
-          d="M60 130 Q60 122 70 122 H130 Q140 122 140 130 V138 Q178 150 178 196 V404 Q178 428 154 428 H46 Q22 428 22 404 V196 Q22 150 60 138 Z"
-          animate={{ fill: p.glass }}
-        />
-        <path d="M34 196 Q34 160 62 150 V416 Q34 416 34 396 Z" fill="#fff" opacity=".07" />
-        {/* label */}
-        <rect x="30" y="206" width="140" height="188" rx="6" fill="#f4f1ea" />
-        <clipPath id={`lbl-${p.key}`}>
-          <rect x="30" y="206" width="140" height="188" rx="6" />
-        </clipPath>
-        <g clipPath={`url(#lbl-${p.key})`}>
-          {[0, 1, 2, 3].map((i) => (
-            <motion.path
-              key={i}
-              d={`M${112 + i * 17} 206 C ${100 + i * 17} 260, ${132 + i * 17} 300, ${116 + i * 17} 394 L ${126 + i * 17} 394 C ${142 + i * 17} 300, ${110 + i * 17} 260, ${122 + i * 17} 206 Z`}
-              animate={{ fill: p.stripe }}
-            />
-          ))}
-        </g>
-        <text x="40" y="232" fontFamily={sans} fontSize="8" letterSpacing="2" fill="#141414">
-          PREMIUM
-        </text>
-        <text x="40" y="256" fontFamily={serif} fontSize="20" fill="#141414">
-          {p.key === 'relief' ? 'Relief' : 'Everyday'}
-        </text>
-        <text x="40" y="276" fontFamily={serif} fontSize="20" fill="#141414">
-          oil
-        </text>
-        <text x="40" y="362" fontFamily={sans} fontSize="7.5" letterSpacing="1" fill="#141414">
-          {p.spectrum.toUpperCase()}
-        </text>
-        <text x="40" y="376" fontFamily={sans} fontSize="7.5" letterSpacing="1" fill="#141414" opacity=".7">
-          {size.label.toUpperCase()}
-        </text>
-        {/* today's dose, as drops on the glass */}
-        <g>
-          {Array.from({ length: 12 }, (_, i) => (
-            <motion.circle
-              key={i}
-              cx={44 + (i % 6) * 9}
-              cy={i < 6 ? 304 : 316}
-              r="3"
-              animate={{ fill: i < drops ? p.ink : '#d8d2c4', scale: i < drops ? 1 : 0.7 }}
-              transition={{ delay: i * 0.03 }}
-            />
-          ))}
-        </g>
-      </g>
-    </svg>
+    <motion.img
+      src={img('ullu-oil.png')}
+      alt="Premium Ullu CBD oil bottle and box"
+      draggable={false}
+      animate={{ scale: tall }}
+      transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+      className="h-full w-auto select-none object-contain drop-shadow-[0_34px_36px_rgba(0,0,0,0.25)]"
+    />
   )
 }
 
@@ -242,7 +193,7 @@ export default function UlluProduct() {
             initial={hop ? { y: 0 } : { y: 24, opacity: 0 }}
             animate={hop ? { y: [0, -26, 0] } : { y: 0, opacity: 1 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
-            <Bottle p={p} size={size} drops={step.drops} />
+            <Bottle size={size} />
           </motion.div>
           <motion.span aria-hidden className="absolute bottom-[10%] h-5 w-44 rounded-[50%] bg-black/25 blur-md" style={{ scaleX: shadow }} />
           {p.badge && (
