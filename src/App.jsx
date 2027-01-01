@@ -36,6 +36,7 @@ import { Mark, Motif, patternFor } from './Motifs.jsx'
 import { CodeLaptop } from './Screens.jsx'
 import { caseStudies } from './caseStudies.js'
 import { DELHI_PATH, INDIA, INDIA_PATH, STATES_PATH } from './indiaShape.js'
+import * as H from './Home.jsx'
 
 // smaller copies of the images the home page shows at card size; the full ones still open in the viewer
 const THUMBS = new Set(['binge.png', 'coke/app-download.jpg', 'coke/emcee.jpg', 'coke/face-off-results.jpg', 'coke/kakkar-teaser.jpg', 'coke/know-before.jpg', 'coke/lineup.jpg', 'coke/manganiyar.jpg', 'coke/speakers-day1.jpg', 'coke/speakers-day2.jpg', 'ullu-home.jpg', 'verdis.png', 'wp-home.png', 'wp-product.png', 'wp-welcome.png'])
@@ -64,58 +65,40 @@ function Header({ onCase }) {
   return (
     <motion.header
       className="fixed inset-x-0 top-0 z-50"
-      initial={{ y: -140, opacity: 0 }}
-      animate={ready ? { y: hidden ? -140 : 0, opacity: 1 } : { y: -140, opacity: 0 }}
+      initial={{ y: -120, opacity: 0 }}
+      animate={ready ? { y: hidden ? -120 : 0, opacity: 1 } : { y: -120, opacity: 0 }}
       transition={{ duration: 0.8, ease: EASE_OUT, delay: ready && !scrolled ? 0.9 : 0 }}
     >
-      {/* announcement strip */}
-      <a
-        href="#experience"
-        onClick={(e) => (e.preventDefault(), scrollToTarget('#experience'))}
-        className="group flex h-9 items-center justify-center gap-3 bg-ember px-4 text-center text-[12px] text-white md:text-[13px]"
-      >
-        <span className="truncate">
-          <span className="hidden sm:inline">now: </span>
-          {C.experience.role.split('(')[0].replace(/\s*[–-]\s*/, ' of ').trim()} · coca-cola all hands 2026
-        </span>
-        <span className="hidden h-3 w-px bg-white/40 sm:block" />
-        <span className="hidden shrink-0 font-mono sm:inline">
-          see the campaign <span className="inline-block transition-transform group-hover:translate-y-0.5">↓</span>
-        </span>
-      </a>
-
-      <div className="px-3 pt-3 md:px-6">
-        <div
-          className={clsx(
-            'mx-auto flex h-14 max-w-7xl items-center justify-between rounded-lg border pl-4 pr-2 transition-[background-color,border-color] duration-500',
-            scrolled ? 'border-white/10 bg-ink/95' : 'border-white/10 bg-ink/70',
-          )}
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 pt-4 md:px-8 md:pt-5">
+        <a
+          href="#top"
+          aria-label="mehuldehurygithub — back to top"
+          className="grid size-11 place-items-center rounded-full bg-char font-logo text-[17px] leading-none text-sand ring-1 ring-white/10"
+          onClick={go(0)}
         >
-          <a href="#top" aria-label="mehuldehurygithub — back to top" className="font-logo text-2xl leading-none text-frost" onClick={go(0)}>
-            <LogoMark />
-          </a>
-          <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
+          <LogoMark />
+        </a>
+        <div className="flex items-center gap-2">
+          <nav aria-label="Sections" className="hidden items-center gap-0.5 rounded-full bg-sand/75 p-1 ring-1 ring-black/5 backdrop-blur-md md:flex">
             {C.nav.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="group rounded-md px-3.5 py-2 font-mono text-[14px] text-white/75 transition-colors hover:bg-white/5 hover:text-white"
+                className="group rounded-full px-3.5 py-1.5 font-mono text-[13px] text-char/75 transition-colors hover:bg-char/5 hover:text-char"
                 onClick={go(item.href)}
               >
                 <RollText text={item.label} />
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <a
-              href={C.links.getInTouch}
-              target="_blank"
-              rel="noreferrer"
-              className="group inline-flex h-10 items-center rounded-md bg-white px-4 font-mono text-[14px] text-black transition-colors hover:bg-frost"
-            >
-              <RollText text="get in touch" />
-            </a>
-          </div>
+          <a
+            href={C.links.getInTouch}
+            target="_blank"
+            rel="noreferrer"
+            className="group inline-flex h-11 items-center gap-2 rounded-full bg-char px-5 font-mono text-[13px] text-sand ring-1 ring-white/10 transition-colors hover:bg-ember"
+          >
+            <RollText text="get in touch" /> <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+          </a>
         </div>
       </div>
     </motion.header>
@@ -450,7 +433,7 @@ function logoSize({ aspect = 1, density = 0.4 }) {
   return { w: Math.round(h * aspect), h: Math.round(h) }
 }
 
-function Logo({ logo }) {
+export function Logo({ logo }) {
   const { w, h } = logoSize(logo)
   const [x0, y0, x1, y1] = logo.crop ?? [0, 0, 1, 1]
   const iw = w / (x1 - x0)
@@ -600,10 +583,10 @@ function Approach() {
 
 function Experience() {
   return (
-    <section id="experience" aria-label="Recent experience" className="scroll-mt-24 pb-24 md:pb-32">
-      <div className="mx-auto mb-10 flex max-w-6xl flex-col gap-6 px-5 md:mb-12 md:box-content md:px-8">
-        <Eyebrow index="02">experience</Eyebrow>
-        <RevealWords text={C.experience.heading} className="font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-none" />
+    <section id="experience" aria-label="Recent experience" className="scroll-mt-0 bg-char pb-24 pt-24 md:pb-32 md:pt-32">
+      <div className="mx-auto mb-10 flex max-w-6xl flex-col gap-5 px-5 md:mb-14 md:box-content md:px-8">
+        <p className="font-mono text-[12.5px] text-white/50">experience · coca-cola all hands 2026</p>
+        <h2 className="font-display text-[clamp(3rem,7vw,7rem)] font-medium leading-[0.9] tracking-[-0.055em] text-sand">{C.experience.heading}</h2>
       </div>
       <FadeUp>
         {/* a full-width band, edge to edge, so the coca-cola work reads as its own thing */}
@@ -617,17 +600,17 @@ function Experience() {
               <div className="flex flex-col">
                 <span className="inline-flex w-fit items-center gap-2 rounded-[4px] border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[12.5px] text-white/75">
                   <span className="relative flex size-2">
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-lamp opacity-75" />
-                    <span className="relative inline-flex size-2 rounded-full bg-lamp" />
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-ember opacity-75" />
+                    <span className="relative inline-flex size-2 rounded-full bg-ember" />
                   </span>
                   now playing · 2026
                 </span>
                 <p className="mt-8 font-mono text-[12.5px] text-white/50">{C.experience.lead}</p>
-                <h3 className="mt-2 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] leading-[1.04]">{C.experience.role}</h3>
+                <h3 className="mt-2 font-display font-medium tracking-[-0.04em] text-[clamp(1.8rem,3.4vw,2.8rem)] leading-[1.04]">{C.experience.role}</h3>
                 <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/75">{C.experience.body}</p>
                 {/* the headline number, under the story it belongs to */}
                 <div className="mt-auto flex items-end gap-4 pt-10">
-                  <span className="font-display text-[clamp(3.2rem,6vw,4.8rem)] leading-[0.85] text-lamp">{C.experience.designed}</span>
+                  <span className="font-display font-medium tracking-[-0.04em] text-[clamp(3.2rem,6vw,4.8rem)] leading-[0.85] text-ember">{C.experience.designed}</span>
                   <span className="max-w-[22ch] pb-1 font-mono text-[12.5px] leading-relaxed text-white/60">graphics designed — options, iterations &amp; finals</span>
                 </div>
               </div>
@@ -659,7 +642,7 @@ function Experience() {
                 <div key={st.label} className="border-t border-white/15 pt-4">
                   <dt className="sr-only">{st.label}</dt>
                   <dd>
-                    <span className="block font-display text-[clamp(1.7rem,2.6vw,2.2rem)] leading-none text-white">{st.value}</span>
+                    <span className="block font-display font-medium tracking-[-0.04em] text-[clamp(1.7rem,2.6vw,2.2rem)] leading-none text-white">{st.value}</span>
                     <span className="mt-2 block max-w-[24ch] font-mono text-[12.5px] leading-relaxed text-white/55">{st.label}</span>
                   </dd>
                 </div>
@@ -719,14 +702,14 @@ function CampaignGallery() {
     <div className="mt-6" ref={topRef}>
       {/* heading */}
       <div className="mt-12 flex flex-wrap items-end justify-between gap-4 md:mt-14">
-        <h3 className="font-display text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">
+        <h3 className="font-display font-medium tracking-[-0.04em] text-[clamp(1.8rem,3.4vw,2.8rem)] leading-tight">
           {expanded ? (
             <>
-              the campaign, <span className="text-lamp">phase by phase</span>
+              the campaign, <span className="text-ember">phase by phase</span>
             </>
           ) : (
             <>
-              a few <span className="text-lamp">favourites</span>
+              a few <span className="text-ember">favourites</span>
             </>
           )}
         </h3>
@@ -752,7 +735,7 @@ function CampaignGallery() {
                   aria-label={`${it.title} — ${it.kind}, open larger`}
                   className="group block w-full text-left"
                 >
-                  <span className="relative block aspect-[3/4] overflow-hidden rounded-lg border border-white/10 bg-ink-2 transition-colors duration-500 group-hover:border-lamp/60">
+                  <span className="relative block aspect-[3/4] overflow-hidden rounded-lg border border-white/10 bg-ink-2 transition-colors duration-500 group-hover:border-ember/60">
                     <img
                       src={thumb(it.src)}
                       alt={`${it.title} — ${it.kind}`}
@@ -772,7 +755,7 @@ function CampaignGallery() {
                   <span className="mt-2.5 block font-mono text-[11.5px] text-white/45">
                     {it.phase} · {it.kind}
                   </span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-white/85 transition-colors group-hover:text-lamp">{it.title}</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-white/85 transition-colors group-hover:text-ember">{it.title}</span>
                 </button>
               </motion.li>
             ))}
@@ -803,7 +786,7 @@ function CampaignGallery() {
               )}
             >
               {t.label}
-              <span className={clsx('tabular-nums', filter === t.id ? 'text-black/50' : 'text-lamp')}>{String(t.count).padStart(2, '0')}</span>
+              <span className={clsx('tabular-nums', filter === t.id ? 'text-black/50' : 'text-ember')}>{String(t.count).padStart(2, '0')}</span>
             </button>
           ))}
         </div>
@@ -815,8 +798,8 @@ function CampaignGallery() {
           return (
             <section key={p.id} aria-label={p.label} className="grid gap-6 border-t border-white/10 py-10 md:grid-cols-[230px_1fr] md:gap-10 md:py-14">
               <header className="md:sticky md:top-28 md:self-start">
-                <span className="font-mono text-[12.5px] text-lamp">phase {String(pi + 1).padStart(2, '0')}</span>
-                <h4 className="mt-2 font-display text-2xl leading-tight md:text-[1.7rem]">{p.label}</h4>
+                <span className="font-mono text-[12.5px] text-ember">phase {String(pi + 1).padStart(2, '0')}</span>
+                <h4 className="mt-2 font-display font-medium tracking-[-0.04em] text-2xl leading-tight md:text-[1.7rem]">{p.label}</h4>
                 <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/60">{p.note}</p>
                 <span className="mt-4 block font-mono text-[12.5px] text-white/40">{String(p.items.length).padStart(2, '0')} pieces</span>
               </header>
@@ -833,7 +816,7 @@ function CampaignGallery() {
                         aria-label={`${it.title} — ${it.kind}, open larger`}
                         className="group block w-full text-left"
                       >
-                        <span className="relative block overflow-hidden rounded-lg border border-white/10 bg-ink-2 transition-colors duration-500 group-hover:border-lamp/60">
+                        <span className="relative block overflow-hidden rounded-lg border border-white/10 bg-ink-2 transition-colors duration-500 group-hover:border-ember/60">
                           <img
                             src={thumb(it.src)}
                             alt={`${it.title} — ${it.kind}`}
@@ -852,7 +835,7 @@ function CampaignGallery() {
                           </span>
                         </span>
                         <span className="mt-2.5 block font-mono text-[11.5px] text-white/45">{it.kind}</span>
-                        <span className="mt-0.5 block text-[13px] leading-snug text-white/85 transition-colors group-hover:text-lamp">{it.title}</span>
+                        <span className="mt-0.5 block text-[13px] leading-snug text-white/85 transition-colors group-hover:text-ember">{it.title}</span>
                       </button>
                     </FadeUp>
                   )
@@ -888,7 +871,7 @@ function CampaignGallery() {
           >
             <div className="flex items-center justify-between gap-4 px-5 py-4 font-mono text-[12.5px] text-white/60 md:px-8">
               <span>
-                <span className="text-lamp">{String(open + 1).padStart(2, '0')}</span> / {String(flat.length).padStart(2, '0')} · {flat[open].phase} · {flat[open].kind}
+                <span className="text-ember">{String(open + 1).padStart(2, '0')}</span> / {String(flat.length).padStart(2, '0')} · {flat[open].phase} · {flat[open].kind}
               </span>
               <button type="button" onClick={close} className="shrink-0 rounded-md border border-white/20 px-3 py-1.5 text-white hover:bg-white hover:text-black">
                 close · esc
@@ -920,7 +903,7 @@ function CampaignGallery() {
                 </button>
               ))}
             </div>
-            <p className="px-5 pb-6 text-center font-display text-lg text-white md:text-xl">{flat[open].title}</p>
+            <p className="px-5 pb-6 text-center font-display font-medium tracking-[-0.04em] text-lg text-white md:text-xl">{flat[open].title}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -1081,7 +1064,7 @@ function ProjectCard({ project, index, total }) {
 
 
 /** The patterned stage with the project's devices on it, shared by the cards and the carousel. */
-function DeviceStage({ project, theme, className = 'aspect-[5/4] border-b border-white/10 md:aspect-[4/3]' }) {
+export function DeviceStage({ project, theme, className = 'aspect-[5/4] border-b border-white/10 md:aspect-[4/3]' }) {
   return (
     <div className={clsx('@container relative overflow-hidden', className)}>
       {theme ? (
@@ -1777,7 +1760,7 @@ function Contact() {
 
 /* ============================== footer ============================== */
 
-function IstClock() {
+export function IstClock() {
   const [time, setTime] = useState(null)
   useEffect(() => {
     const fmt = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' })
@@ -1874,14 +1857,14 @@ function Footer({ onCase }) {
   const ext = { target: '_blank', rel: 'noreferrer' }
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-ink px-5 pt-20 md:px-10 md:pt-28">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-char px-5 pt-20 md:px-10 md:pt-28">
       <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-12 lg:gap-8">
         {onCase && <WorkIndex onCase className="lg:col-span-7" />}
 
         {/* contact + links */}
         <div className={clsx('flex flex-col gap-12', onCase ? 'lg:col-span-4 lg:col-start-9' : 'lg:col-span-12 lg:grid lg:grid-cols-3 lg:items-start lg:gap-8')}>
           <div>
-            <p className="font-serif text-[clamp(2.4rem,4vw,3.4rem)] italic leading-none tracking-[-0.02em] text-lamp">let’s talk.</p>
+            <p className="font-display text-[clamp(2.4rem,4vw,3.4rem)] font-medium leading-none tracking-[-0.05em] text-sand">let’s talk.</p>
             <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-white/65">open to product and communication design work.</p>
             <a href={C.links.getInTouch} {...ext} className={clsx(linkLine, 'mt-6')}>
               get in touch <span className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
@@ -1894,7 +1877,7 @@ function Footer({ onCase }) {
                 <ul className="mt-3 space-y-2 text-[15px] text-white/75">
                   {c.links.map((l) => (
                     <li key={l.label}>
-                      <a href={l.href} onClick={l.onClick} {...(l.external ? ext : {})} className="transition-colors hover:text-lamp">
+                      <a href={l.href} onClick={l.onClick} {...(l.external ? ext : {})} className="transition-colors hover:text-ember">
                         {l.label}
                       </a>
                     </li>
@@ -1924,7 +1907,7 @@ function Footer({ onCase }) {
 
       <div className={clsx('mx-auto mt-20 flex max-w-7xl flex-col gap-3 border-t border-white/10 py-6 font-mono text-[12.5px] text-white/45 md:flex-row md:items-center md:justify-between', !onCase && 'md:mt-28')}>
         <span>© {new Date().getFullYear()} mehuldehurygithub · india</span>
-        <span>set in satoshi, newsreader &amp; geist mono</span>
+        <span>set in satoshi &amp; geist mono</span>
         <button type="button" onClick={() => scrollToTarget(0)} aria-label="Back to top" className="group inline-flex items-center gap-2 hover:text-white">
           back to top <ArrowUp className="size-3.5 transition-transform duration-500 group-hover:-translate-y-1" />
         </button>
@@ -2024,6 +2007,10 @@ export default function App() {
     }, 2500)
     return () => clearTimeout(t)
   }, [ready])
+  // the page behind overscroll matches the page: paper at home, ink on the project pages
+  useEffect(() => {
+    document.body.style.backgroundColor = caseSlug ? '#0d0d0d' : H.SAND
+  }, [caseSlug])
   return (
     <MotionConfig reducedMotion="user">
       <ReadyContext.Provider value={ready}>
@@ -2032,7 +2019,7 @@ export default function App() {
         <Cursor />
         <ScrollProgress />
         <Header onCase={Boolean(caseSlug)} />
-        <main key={caseSlug ?? 'home'} className="bg-ink text-white">
+        <main key={caseSlug ?? 'home'} className={caseSlug ? 'bg-ink text-white' : 'bg-sand text-char'}>
           {caseSlug && showcases[caseSlug] ? (
             <Suspense fallback={<div className="min-h-screen" />}>
               <Showcase sc={showcases[caseSlug]} />
@@ -2043,15 +2030,15 @@ export default function App() {
             </Suspense>
           ) : (
             <>
-              <Hero />
-              <Clients />
-              <Approach />
+              <H.Hero />
+              <H.Clients />
+              <H.Approach />
+              <H.CaseStudies />
+              <H.ClientWork />
               <Experience />
-              <Work group={C.work.caseStudies} index="03" />
-              <Work group={C.work.realWork} index="04" />
-              <Services />
-              <Education />
-              <Contact />
+              <H.Services />
+              <H.Education />
+              <H.Contact />
             </>
           )}
         </main>

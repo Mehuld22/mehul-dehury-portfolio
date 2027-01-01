@@ -10,6 +10,8 @@
   --color-paper: #f3efe7;
   --color-lamp: #f6a53a;
   --color-ember: #e03024;
+  --color-sand: #eeece6;
+  --color-char: #141414;
   --font-display: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-logo: 'Danfo', 'Satoshi', serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -59,7 +61,7 @@ h3.font-display,
 p.font-display {
   color: var(--color-frost);
 }
-.on-paper .font-display { color: var(--ink); }
+.on-paper .font-display { color: var(--color-char); }
 
 /* every label speaks in lowercase monospace */
 .uppercase {
