@@ -36,6 +36,8 @@ import {
 } from 'lucide-react'
 import clsx from 'clsx'
 import * as R from './Research.jsx'
+import { work } from './content.js'
+import { deepTone } from './Home.jsx'
 import { ShowReel } from './ShowReel.jsx'
 import { BpPhone, FinalScreens, FlowScreens, JourneyBoards, ResearchBoards, UserFlow } from './BetterPlaceArt.jsx'
 import {
@@ -98,22 +100,31 @@ const LABEL_ICON = {
 const iconFor = (label) => LABEL_ICON[label] ?? Compass
 
 function Section({ id, index, label, heading, sub, children, className }) {
+  const Icon = label ? iconFor(label) : null
   return (
-    <section id={id} className={clsx('px-5 py-24 md:px-8 md:py-36', className)}>
+    <section id={id} className={clsx('px-5 py-24 md:px-10 md:py-32', className)}>
       <div className="mx-auto max-w-6xl">
         {(label || heading) && (
-          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
-              {label && <Eyebrow index={index} icon={iconFor(label)}>{label}</Eyebrow>}
-              {heading && (
-                <RevealWords text={heading} stagger={0.05} className="mt-6 font-display text-[clamp(2.4rem,5.4vw,4.8rem)] leading-[1]" />
+          <div className="grid gap-5 border-t border-white/15 pt-6 md:grid-cols-[13rem_1fr] md:gap-10">
+            {label ? (
+              <FadeUp>
+                <p className="flex items-center gap-2 font-mono text-[12.5px] text-white/55">
+                  <Icon aria-hidden className="size-3.5 text-lamp" strokeWidth={1.75} />
+                  {index && <span className="tabular-nums text-lamp">({index})</span>}
+                  {label}
+                </p>
+              </FadeUp>
+            ) : (
+              <span />
+            )}
+            <div className="max-w-4xl">
+              {heading && <RevealWords text={heading} stagger={0.05} className="font-display text-[clamp(2.2rem,4.8vw,4.4rem)] leading-[1]" />}
+              {sub && (
+                <FadeUp delay={0.2}>
+                  <p className="mt-5 max-w-xl font-mono text-[13.5px] leading-[1.75] text-white/70">{sub}</p>
+                </FadeUp>
               )}
             </div>
-            {sub && (
-              <FadeUp delay={0.2} className="max-w-sm">
-                <p className="text-white/75 md:text-right">{sub}</p>
-              </FadeUp>
-            )}
           </div>
         )}
         {children}
@@ -236,77 +247,89 @@ function CoverWindows({ study, play, progress }) {
 function CaseHero({ study, index, total }) {
   const ready = useReady()
   const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const phonesY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
-  const fan = useTransform(scrollYProgress, [0, 1], [1, 1.25])
-  const glow = useTransform(scrollYProgress, [0, 1], [1, 0.4])
-
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const phonesY = useTransform(scrollYProgress, [0, 1], ['6%', '-6%'])
+  const fan = useTransform(scrollYProgress, [0.2, 0.8], [0.92, 1.12])
+  const glow = useTransform(scrollYProgress, [0, 1], [0.5, 1])
+  const words = study.title.split(' ')
   return (
-    <section ref={ref} className="relative overflow-hidden px-5 pb-20 pt-36 md:px-8 md:pb-28 md:pt-48">
-      <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -right-[20%] top-[10%] h-[80vmax] w-[80vmax] rounded-full"
-        style={{ background: `radial-gradient(circle, ${study.tint}55, transparent 60%)`, opacity: glow }}
-      />
-      <Motif
-        slug={study.slug}
-        color={study.theme?.line ?? study.tint}
-        className="pointer-events-none absolute -right-[18%] top-24 w-[86vw] max-w-[760px] opacity-30 md:-right-[4%] md:top-[12%] md:w-[52vw] md:opacity-40"
-      />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[1.05fr_1fr]">
-        <div>
-          <motion.a
-            href="#work"
-            className="group inline-flex items-center gap-2 rounded-md border border-white/15 py-1.5 pl-1.5 pr-3 font-mono text-[13px] text-white/75 transition-colors hover:border-white hover:text-white"
-            initial={{ opacity: 0, y: 20 }}
-            animate={ready ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.2 }}
-          >
-            <span className="grid size-6 place-items-center rounded-[4px] bg-white text-black transition-transform duration-500 group-hover:-translate-x-0.5">
-              <ArrowLeft className="size-3" />
-            </span>
-            all work
-          </motion.a>
-          <motion.p
-            className="mt-10 flex items-center gap-3 text-[13px] uppercase tracking-[0.35em] text-white/70"
+    <>
+      {/* the paper cover: the same page as home, so the case study reads as its next sheet */}
+      <section className="on-paper relative bg-sand px-5 pb-14 pt-28 text-char md:px-10 md:pb-20 md:pt-36">
+        <div className="mx-auto max-w-[1400px]">
+          <motion.div
+            className="flex items-center justify-between gap-4 border-b border-char/20 pb-4 font-mono text-[12.5px] text-char/60"
             initial={{ opacity: 0 }}
             animate={ready ? { opacity: 1 } : {}}
-            transition={{ delay: 0.35 }}
+            transition={{ delay: 0.2 }}
           >
-            <Mark slug={study.slug} color={study.tint} />
-            <span className="tabular-nums" style={{ color: study.tint }}>
-              {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            <a href="#work" className="group inline-flex items-center gap-2 transition-colors hover:text-ember">
+              <ArrowLeft className="size-3.5 transition-transform duration-500 group-hover:-translate-x-0.5" />
+              all work
+            </a>
+            <span className="flex items-center gap-2.5">
+              <span className="size-2 rounded-full" style={{ background: study.tint }} />
+              case study {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>
-            <span className="h-px w-10 bg-white/40" />
-            case study
-          </motion.p>
-          <RevealWords
-            as="h1"
-            text={study.title}
-            play={ready}
-            delay={0.4}
-            className="mt-6 font-display text-[clamp(3.6rem,10vw,8.5rem)] leading-[0.92]"
-          />
-          <motion.p
-            className="mt-3 font-display text-2xl md:text-3xl"
-            style={{ color: study.tint }}
+          </motion.div>
+          <h1 className="mt-10 font-display text-[clamp(3.4rem,11vw,10.5rem)] font-medium leading-[0.9] tracking-[-0.06em] text-char md:mt-14">
+            {words.map((w, i) => (
+              <span key={i} className="-mb-[0.14em] mr-[0.22em] inline-block overflow-hidden pb-[0.14em] align-top last:mr-0">
+                <motion.span
+                  className="inline-block"
+                  initial={{ y: '110%' }}
+                  animate={ready ? { y: 0 } : {}}
+                  transition={{ duration: 1, ease: EASE_OUT, delay: 0.3 + i * 0.06 }}
+                >
+                  {w}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+          <motion.div
+            className="mt-10 grid gap-6 md:mt-12 md:grid-cols-[1fr_1.25fr] md:gap-16"
             initial={{ opacity: 0, y: 20 }}
             animate={ready ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 1, ease: EASE_OUT, delay: 0.75 }}
+            transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.6 }}
           >
-            {study.tagline}
-          </motion.p>
-          <motion.p
-            className="mt-8 max-w-lg leading-relaxed text-white/80 md:text-lg"
-            initial={{ opacity: 0, y: 30 }}
-            animate={ready ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 1, ease: EASE_OUT, delay: 0.9 }}
+            <p className="font-display text-[clamp(1.5rem,2.4vw,2.2rem)] leading-tight">{study.tagline}</p>
+            <p className="font-mono text-[13.5px] leading-[1.75] text-char/75">{study.intro}</p>
+          </motion.div>
+          <motion.dl
+            className="mt-12 grid grid-cols-2 border-t border-char md:mt-16 md:grid-cols-5"
+            initial="hidden"
+            animate={ready ? 'show' : 'hidden'}
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.8 } } }}
           >
-            {study.intro}
-          </motion.p>
+            {study.meta.map((m) => (
+              <motion.div
+                key={m.label}
+                className="border-b border-char/15 py-4 pr-4 last:col-span-2 md:border-b-0 md:last:col-span-1"
+                variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } } }}
+              >
+                <dt className="font-mono text-[12px] text-char/45">{m.label}</dt>
+                <dd className="mt-1.5 text-[15px] leading-snug text-char">{m.value}</dd>
+              </motion.div>
+            ))}
+          </motion.dl>
         </div>
+      </section>
 
+      {/* then the project's own world, its screens on a sheet that rises over the paper */}
+      <div className="bg-sand">
+        <section ref={ref} className="relative overflow-hidden rounded-t-[22px] bg-ink px-5 pb-20 pt-14 md:rounded-t-[28px] md:px-10 md:pb-28 md:pt-20">
+          <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-[30%] h-[70vmax] w-[70vmax] -translate-x-1/2 rounded-full"
+            style={{ background: `radial-gradient(circle, ${study.tint}40, transparent 60%)`, opacity: glow }}
+          />
+          <Motif
+            slug={study.slug}
+            color={study.theme?.line ?? study.tint}
+            className="pointer-events-none absolute left-1/2 top-1/2 w-[120vw] max-w-[980px] -translate-x-1/2 -translate-y-1/2 opacity-25"
+          />
+          <div className="relative mx-auto flex max-w-5xl justify-center">
         {study.cover ? (
           <CoverWindows study={study} play={ready} progress={scrollYProgress} />
         ) : study.codedHero ? (
@@ -340,26 +363,10 @@ function CaseHero({ study, index, total }) {
           ))}
         </motion.div>
         )}
+          </div>
+        </section>
       </div>
-
-      <motion.dl
-        className="relative mx-auto mt-20 grid max-w-6xl grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 md:mt-28 md:grid-cols-5"
-        initial="hidden"
-        animate={ready ? 'show' : 'hidden'}
-        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 1.1 } } }}
-      >
-        {study.meta.map((m) => (
-          <motion.div
-            key={m.label}
-            className="bg-ink p-5 last:col-span-2 md:p-6 md:last:col-span-1"
-            variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE_OUT } } }}
-          >
-            <dt className="text-[12.5px] uppercase tracking-[0.25em] text-white/55">{m.label}</dt>
-            <dd className="mt-2 text-sm text-white md:text-base">{m.value}</dd>
-          </motion.div>
-        ))}
-      </motion.dl>
-    </section>
+    </>
   )
 }
 
@@ -598,37 +605,41 @@ function ChapterBreak({ chapter, n, total, items, study, onJump }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const x = useTransform(scrollYProgress, [0, 1], ['6%', '-6%'])
   const facts = chapter.facts(study).filter(Boolean)
+  const Icon = chapter.icon
   return (
-    <section
-      ref={ref}
-      className="relative overflow-hidden border-y border-white/10 px-5 py-24 md:px-8 md:py-32"
-      style={{ background: `radial-gradient(110% 90% at 90% 0%, ${study.tint}24, transparent 60%)` }}
-    >
+    <section ref={ref} className="on-paper relative mx-2 overflow-hidden rounded-[22px] bg-sand px-5 py-20 text-char md:mx-4 md:rounded-[28px] md:px-10 md:py-28">
       <motion.span
         aria-hidden
         className="pointer-events-none absolute -bottom-[0.2em] right-[-0.04em] select-none font-display text-[clamp(11rem,34vw,30rem)] leading-none text-transparent"
-        style={{ x, WebkitTextStroke: `1.5px ${study.tint}59` }}
+        style={{ x, WebkitTextStroke: `1.5px ${study.tint}`, opacity: 0.55 }}
       >
         {n}
       </motion.span>
       <div className="relative mx-auto max-w-6xl">
-        <Eyebrow icon={chapter.icon}>
-          chapter {n} <span className="text-white/35">/ {total}</span>
-        </Eyebrow>
-        <RevealWords text={chapter.title} stagger={0.06} className="mt-6 font-display text-[clamp(3rem,9vw,7.5rem)] leading-[0.95]" />
+        <div className="flex items-center justify-between border-b border-char/20 pb-4 font-mono text-[12.5px] text-char/60">
+          <span className="flex items-center gap-2">
+            {Icon && <Icon aria-hidden className="size-3.5" strokeWidth={1.75} />}
+            chapter {n} <span className="text-char/35">/ {total}</span>
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="size-2 rounded-full" style={{ background: study.tint }} />
+            {study.title}
+          </span>
+        </div>
+        <RevealWords text={chapter.title} stagger={0.06} className="mt-10 font-display text-[clamp(3rem,9vw,7.5rem)] leading-[0.92]" />
         <FadeUp delay={0.15}>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75 md:text-xl">{study.chapters?.[chapter.key] ?? chapter.teaser}</p>
+          <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-[1.75] text-char/70">{study.chapters?.[chapter.key] ?? chapter.teaser}</p>
         </FadeUp>
         {facts.length > 0 && (
           <FadeUp delay={0.2}>
             <dl className="mt-12 flex flex-wrap gap-x-12 gap-y-6">
               {facts.map((f) => (
-                <div key={f.label}>
+                <div key={f.label} className="border-t border-char pt-3">
                   <dt className="sr-only">{f.label}</dt>
-                  <dd className="font-display text-5xl leading-none md:text-6xl" style={{ color: study.tint }}>
+                  <dd className="font-display text-5xl leading-none text-char md:text-6xl">
                     {typeof f.value === 'number' ? <CountUp value={f.value} /> : f.value}
                   </dd>
-                  <p className="mt-2 text-sm text-white/60">{f.label}</p>
+                  <p className="mt-2 font-mono text-[12.5px] text-char/55">{f.label}</p>
                 </div>
               ))}
             </dl>
@@ -641,11 +652,9 @@ function ChapterBreak({ chapter, n, total, items, study, onJump }) {
                 <button
                   type="button"
                   onClick={() => onJump(it.key)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink/60 px-4 py-2 text-sm text-white/80 backdrop-blur transition-colors hover:border-white/45 hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-full border border-char/25 px-4 py-2 font-mono text-[12.5px] text-char/80 transition-colors hover:border-char hover:bg-char hover:text-sand"
                 >
-                  <span className="font-mono text-[12.5px] tabular-nums" style={{ color: study.tint }}>
-                    {it.n}
-                  </span>
+                  <span className="tabular-nums opacity-50">{it.n}</span>
                   {it.label}
                 </button>
               </li>
@@ -2126,45 +2135,64 @@ function Reflection({ study, n }) {
 }
 
 function Outro({ study }) {
+  const projects = work.caseStudies.projects
+  const at = projects.findIndex((p) => p.slug === study.slug)
+  const next = projects[(at + 1) % projects.length]
   return (
-    <section className="relative overflow-hidden border-t border-white/10 px-5 py-32 text-center md:px-8 md:py-44">
-      <Motif
-        slug={study.slug}
-        color={study.theme?.line ?? study.tint}
-        className="pointer-events-none absolute left-1/2 top-1/2 w-[min(120vw,720px)] -translate-x-1/2 -translate-y-1/2 opacity-[0.16]"
-      />
-      <div className="relative mx-auto max-w-4xl">
-        <Mark slug={study.slug} color={study.tint} className="mx-auto mb-8 size-8" />
-        <FlipLetters text={study.links.figma ? 'see it in full' : 'thanks for reading'} className="font-display text-[clamp(2.8rem,8vw,6.4rem)] leading-[0.98]" />
-        <FadeUp delay={0.3} className="mt-12 flex flex-wrap items-center justify-center gap-3">
-          {[
-            ['figma file', study.links.figma],
-          ]
-            .filter(([, href]) => href)
-            .map(([label, href], i) => (
+    <>
+      <section className="relative overflow-hidden px-5 py-28 text-center md:px-10 md:py-40">
+        <Motif
+          slug={study.slug}
+          color={study.theme?.line ?? study.tint}
+          className="pointer-events-none absolute left-1/2 top-1/2 w-[min(120vw,720px)] -translate-x-1/2 -translate-y-1/2 opacity-[0.16]"
+        />
+        <div className="relative mx-auto max-w-4xl">
+          <Mark slug={study.slug} color={study.tint} className="mx-auto mb-8 size-8" />
+          <FlipLetters text={study.links.figma ? 'see it in full' : 'thanks for reading'} className="font-display text-[clamp(2.8rem,8vw,6.4rem)] leading-[0.98]" />
+          {study.links.figma && (
+            <FadeUp delay={0.3} className="mt-10 flex justify-center">
               <a
-                key={label}
-                href={href}
+                href={study.links.figma}
                 target="_blank"
                 rel="noreferrer"
-                className={clsx(
-                  'group inline-flex h-12 items-center gap-2 rounded-md px-5 font-mono text-sm transition-colors',
-                  i === 0 ? 'bg-white text-black hover:bg-frost' : 'border border-white/20 text-white hover:border-white/60',
-                )}
+                className="group inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 font-mono text-[13px] text-black transition-colors hover:bg-lamp"
               >
-                <RollText text={label} />
+                <RollText text="figma file" />
                 <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
               </a>
-            ))}
-        </FadeUp>
-        <FadeUp delay={0.5} className="mt-16">
-          <a href="#work" className="group inline-flex items-center gap-3 font-mono text-sm text-white/70 transition-colors hover:text-white">
-            <ArrowLeft className="size-4 transition-transform duration-500 group-hover:-translate-x-1" />
-            <RollText text="back to all work" />
+            </FadeUp>
+          )}
+        </div>
+      </section>
+      {next && next.slug !== study.slug && (
+        <div className="bg-ink">
+          <a
+            href={`#/work/${next.slug}`}
+            className="group relative block overflow-hidden rounded-t-[22px] px-5 pb-16 pt-6 text-white md:rounded-t-[28px] md:px-10 md:pb-24"
+            style={{ background: deepTone(next.tint) }}
+          >
+            <div className="mx-auto max-w-[1400px]">
+              <div className="flex items-center justify-between border-b border-white/15 pb-4 font-mono text-[12.5px] text-white/60">
+                <span className="flex items-center gap-2">
+                  <span className="size-2 rounded-full" style={{ background: next.tint }} />
+                  next case study
+                </span>
+                <span>
+                  {String(((at + 1) % projects.length) + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+                </span>
+              </div>
+              <div className="mt-10 flex items-end justify-between gap-6 md:mt-14">
+                <p className="font-display text-[clamp(3.2rem,10vw,9rem)] leading-[0.9] text-white">{next.title}</p>
+                <span className="mb-2 grid size-14 shrink-0 place-items-center rounded-full border border-white/30 transition-all duration-500 group-hover:border-white group-hover:bg-white group-hover:text-black md:size-20">
+                  <ArrowUpRight className="size-5 transition-transform duration-500 group-hover:rotate-45 md:size-7" />
+                </span>
+              </div>
+              <p className="mt-5 font-mono text-[12.5px] text-white/60">{next.tags.join(' · ')}</p>
+            </div>
           </a>
-        </FadeUp>
-      </div>
-    </section>
+        </div>
+      )}
+    </>
   )
 }
 
