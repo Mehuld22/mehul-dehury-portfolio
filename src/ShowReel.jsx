@@ -38,7 +38,7 @@ const REELS = {
     finish: 'compare',
     scenes: [
       ['ecourts-v2-language.jpg', 'her language first', 'continue in hindi', 'six languages, each in its own script', [49.5, 87.7]],
-      ['ecourts-v2-home.jpg', 'home', 'enter the case number', 'one clear place to start', [42, 36.7]],
+      ['ecourts-v2-home.jpg', 'home', 'search the case', 'one clear place to start', [82, 36.7]],
       ['ecourts-v2-find.jpg', 'find a case', 'find my case', 'by number, or by name and fir', [49.6, 88.4]],
       ['ecourts-v2-case.jpg', 'read the case', 'save it to my cases', 'what happened, and what’s next, in plain words', [41.6, 91.9]],
       ['ecourts-v2-cases.jpg', 'my cases', 'check today’s hearings', 'every case she follows, saved', [61.4, 93.6], 'on the morning of the hearing'],
@@ -79,6 +79,181 @@ const REELS = {
       ['ullu-about.jpg', 'our story', 'finish the tour', 'who’s behind it, and why', '/our-story'],
     ],
   },
+}
+
+
+/* What happens inside each screen before you move on: typing, choosing, saving.
+   Rects are [left, top, width, height] in % of the screen; sizes in % of its width (cqw). */
+const WP_INK = '#2b1d17'
+const ACTS = {
+  woodpickers: [
+    [],
+    [{ k: 'type', label: 'search for beech', r: [19.5, 27.3, 52, 4.1], text: 'Beech', bg: '#ffffff', fs: 3.6, color: WP_INK }],
+    [{ k: 'press', label: 'pick american beech', r: [10, 49.6, 80, 9.7], radius: '3cqw' }],
+    [{ k: 'heart', label: 'save it to your wishlist', c: [84.4, 10.7], size: 5.2, toast: 'Added to your wishlist' }],
+    [{ k: 'ring', label: 'make it kiln-dried', r: [35.8, 51.6, 22, 3.8], radius: '999px', color: '#5a2a1d' }],
+    [{ k: 'press', label: 'pay with google pay', r: [10, 35.3, 80, 9.8], radius: '3cqw' }],
+    [],
+    [],
+    [],
+  ],
+  'nyay-setu': [
+    [{ k: 'press', label: 'hear each language read aloud', r: [6, 63.8, 87.5, 7.7], radius: '2.5cqw', toast: '🔊  हिंदी · Hindi' }],
+    [{ k: 'type', label: 'type the case number', r: [17.5, 34.8, 54, 4.2], text: 'DLST01 012345 2023', bg: '#ffffff', fs: 3.1, color: '#1d2433', mono: true }],
+    [],
+    [{ k: 'press', label: 'remind me', r: [50.2, 39.9, 39.4, 5.4], radius: '2cqw', toast: 'Reminder set · 13 Jan, 7 pm' }],
+    [],
+    [],
+    [],
+  ],
+  'better-place': [
+    [],
+    [{ k: 'ring', label: 'add health', r: [66.7, 34.2, 27.8, 12.1], radius: '5cqw', color: '#4049b2', check: true }],
+    [],
+    [{ k: 'press', label: 'save it for later', r: [84.4, 6.6, 10.6, 5], radius: '999px', toast: 'Saved for later' }],
+    [],
+    [],
+    [],
+    [
+      { k: 'type', label: 'write to the group', r: [12.8, 91, 68.3, 5.5], text: 'See you all there! 👋', bg: '#f5f4fb', fs: 3.75, color: '#1d1b33', pad: 3.9, radius: '999px' },
+      { k: 'bubble', label: 'send it', c: [89.7, 93.8], top: 56.5, text: 'See you all there! 👋', clears: 0 },
+    ],
+    [],
+    [{ k: 'press', label: 'play the thank-you', r: [41.1, 27.9, 17.8, 8.4], radius: '999px' }],
+    [],
+  ],
+  'premium-ullu': [],
+}
+const centre = (a) => (a.c ? { x: a.c[0], y: a.c[1] } : { x: a.r[0] + a.r[2] / 2, y: a.r[1] + a.r[3] / 2 })
+const typeMs = (a) => a.text.length * 70 + 350
+
+/* ---------- what the screen does ---------- */
+
+function Typed({ a, live }) {
+  const [n, setN] = useState(live ? 0 : a.text.length)
+  useEffect(() => {
+    if (!live) return
+    const chars = [...a.text]
+    let i = 0
+    const t = setInterval(() => {
+      i += 1
+      setN(i)
+      if (i >= chars.length) clearInterval(t)
+    }, 70)
+    return () => clearInterval(t)
+  }, [live, a.text])
+  const shown = [...a.text].slice(0, n).join('')
+  return (
+    <span
+      className="absolute flex items-center overflow-hidden whitespace-nowrap normal-case"
+      style={{
+        left: `${a.r[0]}%`,
+        top: `${a.r[1]}%`,
+        width: `${a.r[2]}%`,
+        height: `${a.r[3]}%`,
+        background: a.bg,
+        color: a.color,
+        fontSize: `${a.fs}cqw`,
+        paddingLeft: a.pad ? `${a.pad}cqw` : 0,
+        borderRadius: a.radius,
+        fontFamily: a.mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : 'Inter, system-ui, sans-serif',
+        fontWeight: 500,
+        letterSpacing: a.mono ? '0.04em' : 0,
+      }}
+    >
+      {shown}
+      <span className="ml-[1px] inline-block h-[1.1em] w-[1.5px] animate-pulse" style={{ background: a.color, opacity: n < a.text.length ? 1 : 0 }} />
+    </span>
+  )
+}
+
+function Effects({ acts, step, live, pressed, toast, tint }) {
+  const cleared = new Set(acts.filter((a, i) => i < step && a.clears != null).map((a) => a.clears))
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10">
+      {acts.map((a, i) => {
+        const doneIt = i < step || (i === live && a.k === 'type')
+        if (!doneIt || cleared.has(i)) return null
+        if (a.k === 'type') return <Typed key={i} a={a} live={i === live} />
+        if (a.k === 'ring')
+          return (
+            <motion.span
+              key={i}
+              className="absolute"
+              style={{ left: `${a.r[0]}%`, top: `${a.r[1]}%`, width: `${a.r[2]}%`, height: `${a.r[3]}%`, borderRadius: a.radius, boxShadow: `inset 0 0 0 2px ${a.color}`, background: `${a.color}14` }}
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.3, ease: EASE }}
+            >
+              {a.check && (
+                <span className="absolute right-[7%] top-[8%] grid size-[20%] min-h-[14px] min-w-[14px] place-items-center rounded-full" style={{ background: a.color }}>
+                  <Check className="size-[70%] text-white" strokeWidth={3.5} />
+                </span>
+              )}
+            </motion.span>
+          )
+        if (a.k === 'heart')
+          return (
+            <motion.span
+              key={i}
+              className="absolute"
+              style={{ left: `${a.c[0]}%`, top: `${a.c[1]}%`, x: '-50%', y: '-50%' }}
+              initial={{ scale: 0 }}
+              animate={{ scale: [0, 1.35, 1] }}
+              transition={{ duration: 0.45 }}
+            >
+              <svg viewBox="0 0 24 24" style={{ width: `${a.size}cqw`, height: `${a.size}cqw` }}>
+                <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.5.7-1.3 2.2-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21Z" fill="#e0475e" />
+              </svg>
+            </motion.span>
+          )
+        if (a.k === 'bubble')
+          return (
+            <motion.span
+              key={i}
+              className="absolute right-[4.4%] max-w-[64%] rounded-[5cqw] rounded-br-[1.7cqw] normal-case text-white"
+              style={{ top: `${a.top}%`, background: '#4049b2', fontSize: '3.75cqw', padding: '2.5cqw 3.6cqw', fontFamily: 'Satoshi, sans-serif', lineHeight: 1.3 }}
+              initial={{ opacity: 0, y: 14, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.35, ease: EASE }}
+            >
+              {a.text}
+            </motion.span>
+          )
+        return null
+      })}
+      {/* a momentary press */}
+      <AnimatePresence>
+        {pressed && (
+          <motion.span
+            key={pressed.k}
+            className="absolute"
+            style={{ left: `${pressed.a.r[0]}%`, top: `${pressed.a.r[1]}%`, width: `${pressed.a.r[2]}%`, height: `${pressed.a.r[3]}%`, borderRadius: pressed.a.radius, background: 'rgba(0,0,0,0.16)', boxShadow: `0 0 0 2px ${tint}` }}
+            initial={{ opacity: 0, scale: 1 }}
+            animate={{ opacity: 1, scale: 0.97 }}
+            exit={{ opacity: 0, scale: 1 }}
+            transition={{ duration: 0.18 }}
+          />
+        )}
+      </AnimatePresence>
+      {/* what the app says back */}
+      <AnimatePresence>
+        {toast && (
+          <motion.span
+            key={toast.k}
+            className="absolute top-[7.5%] left-1/2 whitespace-nowrap rounded-full bg-[#1b1b1f]/90 normal-case text-white shadow-lg"
+            style={{ fontSize: '3.3cqw', padding: '2.2cqw 4.4cqw', fontFamily: 'Inter, system-ui, sans-serif', x: '-50%' }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.3, ease: EASE }}
+          >
+            {toast.text}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </div>
+  )
 }
 
 const LOOK_MS = 1500 // how long the demo lingers on a screen before reaching for the next tap
@@ -144,7 +319,7 @@ function PhoneDevice({ reel, index, dir, children, onMiss, reduce }) {
   const scene = reel.scenes[index]
   const fade = reel.framed || reduce
   const inner = (
-    <div className="absolute inset-0" onClick={onMiss}>
+    <div className="absolute inset-0 [container-type:inline-size]" onClick={onMiss}>
       <AnimatePresence initial={false} custom={dir}>
         <motion.div
           key={index}
@@ -249,6 +424,10 @@ export function ShowReel({ study }) {
   const [toast, setToast] = useState(null)
   const [skip, setSkip] = useState(null)
   const [webSpot, setWebSpot] = useState(null)
+  const [step, setStep] = useState(0) // actions done on this screen
+  const [live, setLive] = useState(-1) // the action playing out now
+  const [pressed, setPressed] = useState(null)
+  const [said, setSaid] = useState(null)
   const scroller = useRef(null)
   const tabRefs = useRef([])
   const device = useRef(null)
@@ -264,6 +443,9 @@ export function ShowReel({ study }) {
   const last = scenes.length - 1
   const web = reel?.kind === 'web'
   const scene = scenes[index]
+  const acts = ACTS[study.slug]?.[index] ?? []
+  const act = step < acts.length ? acts[step] : null
+  const task = act ? act.label : scene?.[2]
 
   // on the website, the next tap is the next page's tab
   const measureWeb = useCallback(() => {
@@ -282,8 +464,8 @@ export function ShowReel({ study }) {
     window.addEventListener('resize', measureWeb)
     return () => window.removeEventListener('resize', measureWeb)
   }, [measureWeb])
-  const sx = web ? webSpot?.x : scene?.[4][0]
-  const sy = web ? webSpot?.y : scene?.[4][1]
+  const sx = act ? centre(act).x : web ? webSpot?.x : scene?.[4][0]
+  const sy = act ? centre(act).y : web ? webSpot?.y : scene?.[4][1]
   const spot = useMemo(() => (sx == null ? null : { x: sx, y: sy }), [sx, sy])
 
   const yourTurn = useCallback(() => {
@@ -303,6 +485,9 @@ export function ShowReel({ study }) {
         setTimeout(() => setSkip(null), 1400)
       }
       setIndex(i)
+      setStep(0)
+      setLive(-1)
+      setSaid(null)
       setPhase('look')
       setVisited((v) => new Set(v).add(i))
       if (by === 'user' && auto) yourTurn()
@@ -313,8 +498,28 @@ export function ShowReel({ study }) {
 
   const tap = useCallback(
     (by = 'user') => {
-      if (!spot) return
+      if (!spot || live >= 0) return
       setRipple({ x: spot.x, y: spot.y, k: Date.now() })
+      if (act) {
+        if (by === 'user' && auto) yourTurn()
+        const k = Date.now()
+        if (act.k === 'press') {
+          setPressed({ a: act, k })
+          setTimeout(() => setPressed(null), 260)
+        }
+        if (act.toast) {
+          setTimeout(() => setSaid({ text: act.toast, k }), 250)
+          setTimeout(() => setSaid((t) => (t?.k === k ? null : t)), 2000)
+        }
+        const wait = act.k === 'type' ? typeMs(act) : 450
+        setLive(step)
+        setTimeout(() => {
+          setLive(-1)
+          setStep((n) => n + 1)
+          setPhase('look')
+        }, wait)
+        return
+      }
       if (index === last) {
         if (by === 'user' && auto) setAuto(false)
         setTimeout(() => setDone(true), 380)
@@ -322,7 +527,7 @@ export function ShowReel({ study }) {
       }
       setTimeout(() => go(index + 1, by), 260)
     },
-    [spot, index, last, go, auto],
+    [spot, index, last, go, auto, act, step, live, yourTurn],
   )
 
   // the demo: look around, reach for the next tap, press it
@@ -331,7 +536,7 @@ export function ShowReel({ study }) {
     let t
     let raf
     if (phase === 'look') {
-      if (web && scroller.current) {
+      if (web && scroller.current && step === 0) {
         const el = scroller.current
         const end = Math.max(0, (el.scrollHeight - el.clientHeight) * 0.5)
         const start = performance.now()
@@ -343,7 +548,7 @@ export function ShowReel({ study }) {
         }
         raf = requestAnimationFrame(step)
         t = setTimeout(() => setPhase('move'), dur + 300)
-      } else t = setTimeout(() => setPhase('move'), LOOK_MS)
+      } else t = setTimeout(() => setPhase('move'), step === 0 ? LOOK_MS : 650)
     } else if (phase === 'move') {
       setFinger({ x: spot.x, y: spot.y })
       t = setTimeout(() => setPhase('press'), MOVE_MS + 120)
@@ -354,7 +559,7 @@ export function ShowReel({ study }) {
       clearTimeout(t)
       cancelAnimationFrame(raf)
     }
-  }, [auto, inView, done, reduce, phase, spot, web, tap])
+  }, [auto, inView, done, reduce, phase, spot, web, tap, step])
 
   if (!reel) return null
 
@@ -368,6 +573,9 @@ export function ShowReel({ study }) {
     setVisited(new Set([0]))
     setDir(-1)
     setIndex(0)
+    setStep(0)
+    setLive(-1)
+    setSaid(null)
     setPhase('look')
     setFinger(START)
     setAuto(!reduce)
@@ -388,7 +596,14 @@ export function ShowReel({ study }) {
 
   const overlay = (
     <>
-      <Hotspot x={spot?.x} y={spot?.y} tint={study.tint} label={scene[2]} onTap={() => tap()} loud={loud} show={!!spot && !done && !web && !(demoOn && phase !== 'look')} />
+      {!web && (
+        <AnimatePresence>
+          <motion.div key={index} className="pointer-events-none absolute inset-0 z-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+            <Effects acts={acts} step={step} live={live} pressed={pressed} toast={said} tint={study.tint} />
+          </motion.div>
+        </AnimatePresence>
+      )}
+      <Hotspot x={spot?.x} y={spot?.y} tint={study.tint} label={task} onTap={() => tap()} loud={loud} show={!!spot && !done && live < 0 && !(web && !act) && !(demoOn && phase !== 'look')} />
       <Ripple at={ripple} tint={study.tint} />
       <AnimatePresence>
         {demoOn && (
@@ -488,8 +703,12 @@ export function ShowReel({ study }) {
                             transition={{ duration: 0.35, ease: EASE }}
                           >
                             <span className="block pt-1">{s[3]}</span>
-                            <span className="mt-1.5 flex items-center gap-1.5 pb-1 font-mono text-[11.5px]" style={{ color: study.tint }}>
-                              <ArrowRight className="size-3" /> {s[2]}
+                            <span className="mt-1.5 block space-y-0.5 pb-1">
+                              {[...(ACTS[study.slug]?.[i] ?? []).map((x) => x.label), s[2]].map((l, j) => (
+                                <span key={l} className={clsx('flex items-center gap-1.5 font-mono text-[11.5px] transition', j < step ? 'text-white/40 line-through' : '')} style={j < step ? undefined : { color: study.tint, opacity: j === step ? 1 : 0.55 }}>
+                                  {j < step ? <Check className="size-3" /> : <ArrowRight className="size-3" />} {l}
+                                </span>
+                              ))}
                             </span>
                           </motion.span>
                         )}
@@ -562,7 +781,7 @@ export function ShowReel({ study }) {
             <AnimatePresence mode="wait">
               {!done && (
                 <motion.div
-                  key={index}
+                  key={`${index}-${step}`}
                   className="pointer-events-none absolute left-4 top-4 z-30 max-w-[62%] rounded-2xl border border-white/10 bg-black/60 px-3.5 py-2.5 backdrop-blur-md md:left-5 md:top-5"
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -573,7 +792,7 @@ export function ShowReel({ study }) {
                     {String(index + 1).padStart(2, '0')} · {scene[1]}
                   </p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[13.5px] text-white">
-                    {web ? <MousePointer2 className="size-3.5 shrink-0" /> : <Hand className="size-3.5 shrink-0" />} {scene[2]}
+                    {web ? <MousePointer2 className="size-3.5 shrink-0" /> : <Hand className="size-3.5 shrink-0" />} {task}
                   </p>
                 </motion.div>
               )}
