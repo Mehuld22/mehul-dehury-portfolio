@@ -36,7 +36,7 @@ import {
 } from 'lucide-react'
 import clsx from 'clsx'
 import * as R from './Research.jsx'
-import { BpPhone, FinalScreens, JourneyBoards, ResearchBoards, UserFlow } from './BetterPlaceArt.jsx'
+import { BpPhone, FinalScreens, FlowScreens, JourneyBoards, ResearchBoards, UserFlow } from './BetterPlaceArt.jsx'
 import {
   EASE_IN_OUT,
   EASE_OUT,
@@ -557,7 +557,7 @@ const CHAPTERS = [
     icon: PenTool,
     title: 'the design',
     teaser: 'how the findings became structure, flows and screens.',
-    keys: ['ia', 'userFlows', 'whyApp', 'storyboard', 'flow', 'appJourney', 'flowMap', 'wireframes', 'a11y', 'system', 'screens'],
+    keys: ['ia', 'userFlows', 'whyApp', 'storyboard', 'flow', 'appJourney', 'flowMap', 'wireframes', 'moreScreens', 'a11y', 'system', 'screens'],
     facts: (s) => [
       s.userFlows && { value: s.userFlows.items.length, label: 'user flows' },
       s.flow && { value: s.flow.steps.length, label: 'steps in the flow' },
@@ -2205,6 +2205,7 @@ const INDEX_LABEL = {
   appJourney: 'app journey',
   flowMap: 'user flow',
   wireframes: 'final designs',
+  moreScreens: 'rest of the flow',
   a11y: 'accessibility',
 }
 
@@ -2406,6 +2407,7 @@ const SECTIONS = [
   ['appJourney', thread('appJourney', JourneyBoards)],
   ['flowMap', thread('flowMap', UserFlow, true)],
   ['wireframes', thread('wireframes', FinalScreens)],
+  ['moreScreens', thread('moreScreens', FlowScreens, true)],
   ['a11y', thread('a11y', (p) => <R.Notes {...p} noteKey="a11y" />, true)],
   ['system', System],
   ['screens', Screens],

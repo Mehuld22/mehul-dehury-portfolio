@@ -35,7 +35,7 @@ export const betterPlace = {
     { stage: 'discover', title: 'survey & interviews', core: true, icon: 'search', did: 'surveyed 11 people, interviewed those who agreed, and studied how ngos and existing apps work.', keys: ['method', 'stakeholders', 'survey', 'boards', 'existing', 'answers'] },
     { stage: 'define', title: 'pain points', icon: 'target', did: 'turned the findings into five pain points, a persona, an archetype and a design direction.', keys: ['insights', 'archetypes', 'journeyMap', 'tension', 'pains', 'principles'] },
     { stage: 'ideate', title: 'storyboard & flows', icon: 'lightbulb', did: 'sketched a storyboard, mapped the journey through the app and drew the user flow.', keys: ['storyboard', 'flow', 'appJourney', 'flowMap'] },
-    { stage: 'design', title: 'wireframes to final', icon: 'pen', did: 'drew low-fi wireframes for one flow, then took them to final screens with accessibility in mind.', keys: ['wireframes', 'a11y'] },
+    { stage: 'design', title: 'wireframes to final', icon: 'pen', did: 'drew low-fi wireframes for one flow, then took them to final screens with accessibility in mind.', keys: ['wireframes', 'moreScreens', 'a11y'] },
     { stage: 'reflect', title: 'reflect', icon: 'quote', did: 'checked the design against the brief and looked at what comes next.', keys: ['coverage', 'impact', 'reflection'] },
   ],
   overview: {
@@ -316,6 +316,51 @@ export const betterPlace = {
       { screen: 'rewards', title: 'your impact', body: 'level, monthly goal, badges, the ngo’s thank-you and friends — the account dashboard from the flow.' },
     ],
   },
+  moreScreens: {
+    heading: 'the rest of the flow',
+    sub: 'every other screen in the user flow, designed in the same system: getting in, finding your cause, staying in touch, and the day itself.',
+    groups: [
+      {
+        title: 'getting in',
+        sub: 'sign up once, with training on the first visit and a quick log-in after that.',
+        items: [
+          { screen: 'welcome', title: 'welcome', body: 'what the app does in one line, with a way in for new and returning volunteers.', from: 'open the app' },
+          { screen: 'signup', title: 'sign up', body: 'one account for every ngo — the fix for filling a new form on each website.', from: 'new user → sign up' },
+          { screen: 'login', title: 'log in', body: 'returning volunteers skip the training and land back where they left off.', from: 'returning user → log in' },
+          { screen: 'details', title: 'your details', body: 'city, time and the way you like to help, filled in once and shared when you register.', from: 'training · step 2' },
+        ],
+      },
+      {
+        title: 'making it yours',
+        sub: 'the training the flow asks for on a first visit: an avatar, a tour, your causes and your friends.',
+        items: [
+          { screen: 'avatar', title: 'make your avatar', body: 'a character that grows with you, with looks that unlock as you level up.', from: 'training · create avatar' },
+          { screen: 'tour', title: 'quick tour', body: 'three cards on how the app works, with a way to skip.', from: 'training · app tour' },
+          { screen: 'interests', title: 'your causes', body: 'pick three or more, and the home feed starts from them.', from: 'training · interests' },
+          { screen: 'friends', title: 'add friends', body: 'people in the research wanted to go with friends, so friends come in before the first event.', from: 'training · add friends' },
+        ],
+      },
+      {
+        title: 'staying in touch',
+        sub: 'the saved and chat tabs, and a way to help when the dates don’t work.',
+        items: [
+          { screen: 'saved', title: 'saved', body: 'enrolled events up top with a countdown, a group chat and directions; saved ones below.', from: 'tab · saved' },
+          { screen: 'help', title: 'other ways to help', body: 'donate, share, give a skill or drop off books, for when you can’t make the dates.', from: 'ngo page → other ways to help' },
+          { screen: 'chats', title: 'chat', body: 'friends and the ngos you’ve joined in one list, filtered either way.', from: 'tab · chat' },
+          { screen: 'eventChat', title: 'event chat', body: 'every volunteer on a drive in one group, with the ngo’s note pinned on top.', from: 'chat → ngos joined' },
+        ],
+      },
+      {
+        title: 'the day and after',
+        sub: 'the journey map’s low points — getting there, and feeling it mattered — answered on screen.',
+        items: [
+          { screen: 'eventDay', title: 'on the way', body: 'two-wheeler directions with voice, your arrival time and which friends are already there.', from: 'journey · travel' },
+          { screen: 'thanks', title: 'a thank-you', body: 'a video from the ngo, what your day did, and the points and badge it earned.', from: 'journey · after the event' },
+          { screen: 'mission', title: 'monthly mission', body: 'when the goal is missed, it counts what you did give and lets you carry hours over.', from: 'account → monthly goal' },
+        ],
+      },
+    ],
+  },
   a11y: {
     heading: 'accessibility considerations',
     sub: 'three things the ui has to get right.',
@@ -332,7 +377,7 @@ export const betterPlace = {
     next: [
       { title: 'information architecture', body: 'map the ia for the rest of the app’s screens.' },
       { title: 'test it', body: 'decide kpis, a script and tasks for each stage, and change the design after each.' },
-      { title: 'design the rest', body: 'five screens now have a final ui; onboarding, saved and chat still need theirs.' },
+      { title: 'test the full flow', body: 'all twenty screens now have a final ui; put them in front of volunteers and ngos as one prototype.' },
     ],
   },
 }
