@@ -261,6 +261,7 @@ export const career = {
       company: 'Higlent Ventures',
       logo: 'logo-higlent.png',
       full: true,
+      fit: '#24352e',
       tone: '#24463a',
       role: 'design consultant',
       dates: 'nov 2026 – present',
@@ -330,6 +331,7 @@ export const career = {
     {
       company: 'Internshala',
       logo: 'logo-internshala-color.jpg',
+      zoom: 1.5,
       tone: '#008bdc',
       role: 'ui/ux design — founding teaching assistant',
       dates: 'jun 2023 – jan 2024',
@@ -350,6 +352,7 @@ export const career = {
     {
       company: 'Foreantech Labs',
       logo: 'logo-foreantech.png',
+      darken: true,
       tone: '#e0732b',
       role: 'user experience design intern',
       dates: 'may 2022 – jul 2022',
