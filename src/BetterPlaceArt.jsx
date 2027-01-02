@@ -1417,13 +1417,18 @@ export function FinalScreens({ study }) {
           <li key={it.screen}>
             <FadeUp delay={(i % 5) * 0.06}>
               <div className="relative mx-auto max-w-[240px]">
-                {view === 'final' || !it.wire ? (
+                {view === 'final' ? (
                   <BpPhone screen={it.screen} label={`better place — ${it.title}`} />
-                ) : (
+                ) : it.wire ? (
                   <img src={`${import.meta.env.BASE_URL}img/${it.wire}`} alt={`${it.title} — low-fi wireframe`} className="w-full" style={{ borderRadius: '14% / 6.6%' }} />
-                )}
-                {view === 'wireframe' && !it.wire && (
-                  <span className="absolute inset-x-0 -bottom-3 mx-auto w-fit rounded-full bg-black/80 px-3 py-1 font-mono text-[11.5px] text-white/80">new in the final design</span>
+                ) : (
+                  // no wireframe was drawn for this screen: an empty, dashed phone says so instead of showing the final
+                  <div
+                    className="flex w-full flex-col items-center justify-center gap-3 border-2 border-dashed border-[rgba(20,20,20,0.28)] bg-[rgba(20,20,20,0.03)] px-6 text-center opacity-70"
+                    style={{ aspectRatio: '262 / 558', borderRadius: '14% / 6.6%' }}>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.2em]">no wireframe</span>
+                    <span className="text-sm leading-relaxed opacity-80">this screen was added in the final design. switch to “final” to see it.</span>
+                  </div>
                 )}
               </div>
               <div className="mt-6">
