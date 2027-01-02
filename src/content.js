@@ -259,7 +259,7 @@ export const career = {
   roles: [
     {
       company: 'Higlent Ventures',
-      logo: 'logo-higlent.png',
+      logo: 'logo-higlent.svg',
       full: true,
       fit: '#24352e',
       tone: '#24463a',
@@ -276,7 +276,8 @@ export const career = {
     },
     {
       company: 'Perfect Pitch',
-      mark: 'pp',
+      logo: 'logo-perfectpitch.png',
+      fit: '#020913',
       tone: '#a3121a',
       role: 'communication graphics head — coca-cola all hands meet 2026',
       dates: 'jul 2026 – aug 2026',

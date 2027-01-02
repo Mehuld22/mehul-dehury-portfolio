@@ -2105,11 +2105,11 @@ function CoMark({ r, className }) {
   else if (r.full)
     // a square badge logo (higlent): shown as its own rounded tile
     // a square badge logo (higlent): the tile becomes the badge, the mark centred large
-    mark = <img src={img(r.logo)} alt="" loading="lazy" className="absolute left-1/2 top-1/2 h-[120%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2" />
+    mark = <img src={img(r.logo)} alt="" loading="lazy" className="absolute left-1/2 top-1/2 h-[112%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2" />
   else if (r.fit)
     // a wordmark printed on its own colour (verdis): shown as a small badge
     // a wordmark printed on its own colour (verdis): the tile takes that colour edge to edge
-    mark = <img src={img(r.logo)} alt="" loading="lazy" className="w-[86%] object-contain" />
+    mark = <img src={img(r.logo)} alt="" loading="lazy" className="max-h-full w-[92%] object-contain" />
   else
     mark = (
       <img
