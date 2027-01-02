@@ -13,6 +13,7 @@ import { showcases } from './showcases.js'
 import { DeviceStage, Logo, thumb } from './App.jsx'
 import { INDIA, INDIA_PATH } from './indiaShape.js'
 import { MapPlaces } from './Play.jsx'
+import { BottleStack, BottleStage, COKE_RED } from './Showpieces.jsx'
 import AnchorGame from './Game.jsx'
 
 export const SAND = '#eeece6'
@@ -1388,7 +1389,7 @@ function Ribbon() {
   const inView = useInView(ref, { once: true, amount: 0.2 })
   return (
     <svg ref={ref} aria-hidden viewBox="0 0 1440 600" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-[6%] h-[46%] w-full">
-      <path d="M-40 420 C 260 180, 520 520, 820 330 S 1260 120, 1480 260" fill="none" stroke={COKE_LIT} strokeOpacity="0.16" strokeWidth="90" strokeLinecap="round" />
+      <path d="M-40 420 C 260 180, 520 520, 820 330 S 1260 120, 1480 260" fill="none" stroke="#fff" strokeOpacity="0.08" strokeWidth="90" strokeLinecap="round" />
     </svg>
   )
 }
@@ -1446,7 +1447,7 @@ function PhaseCard({ phase, n, items, onOpen }) {
       >
         <img src={thumb(lead.src)} alt={`${lead.title} — ${lead.kind}`} loading="lazy" decoding="async" className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
         <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" />
-        <span className="absolute bottom-3 left-3 rounded-full px-3 py-1.5 font-mono text-[11.5px] text-white" style={{ background: COKE_LIT }}>
+        <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 font-mono text-[11.5px]" style={{ color: COKE_RED }}>
           {items.length} {items.length === 1 ? 'piece' : 'pieces'} →
         </span>
         {lead.motion && (
@@ -1455,7 +1456,7 @@ function PhaseCard({ phase, n, items, onOpen }) {
           </span>
         )}
       </button>
-      <p className="mt-5 font-mono text-[12px]" style={{ color: COKE_LIT }}>phase {String(n).padStart(2, '0')}</p>
+      <p className="mt-5 font-mono text-[12px] text-white/70">phase {String(n).padStart(2, '0')}</p>
       <h4 className="mt-1.5 font-display text-[clamp(1.5rem,2vw,1.9rem)] font-medium leading-none tracking-[-0.04em] text-white">{phase.label}</h4>
       <p className="mt-2.5 max-w-[34ch] font-mono text-[12.5px] leading-[1.7] text-white/75">{phase.note}</p>
     </motion.li>
@@ -1464,6 +1465,8 @@ function PhaseCard({ phase, n, items, onOpen }) {
 
 export function Campaign() {
   const E = C.experience
+  const wide = useWide()
+  const reduce = useReducedMotion()
   const flat = E.phases.flatMap((p) => p.items.map((it) => ({ ...it, phase: p.label })))
   const items = flat.map((it, i) => ({ ...it, i }))
   const [open, setOpen] = useState(-1)
@@ -1484,14 +1487,14 @@ export function Campaign() {
     }
   }, [open, flat.length])
   return (
-    <section id="experience" aria-label="Recent experience" className="relative scroll-mt-0 overflow-hidden px-5 py-24 text-white md:px-10 md:py-32" style={{ background: COKE_INK }}>
+    <section id="experience" aria-label="Recent experience" className="relative scroll-mt-0 overflow-x-clip py-24 text-white md:py-32" style={{ background: COKE_RED }}>
       <Ribbon />
-      <div className="relative mx-auto max-w-[1400px]">
+      <div className="relative mx-auto max-w-[1400px] px-5 md:px-10">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5 font-mono text-[12.5px] text-white/70">
           <span className="flex items-center gap-2">
             <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full opacity-60" style={{ background: COKE_LIT }} />
-              <span className="relative inline-flex size-2 rounded-full" style={{ background: COKE_LIT }} />
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-60" />
+              <span className="relative inline-flex size-2 rounded-full bg-white" />
             </span>
             now playing · experience
           </span>
@@ -1501,26 +1504,12 @@ export function Campaign() {
           </span>
         </div>
 
-        {/* who, what, and the one number */}
-        <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-[1.3fr_1fr] md:items-center md:gap-16">
-          <div>
-            <p className="font-mono text-[12.5px] text-white/65">{E.lead}</p>
-            <h2 className="mt-3 max-w-[16ch] font-display text-[clamp(2.1rem,4.2vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white">{E.role}</h2>
-            <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-[1.75] text-white/85">{E.body}</p>
-          </div>
-          <BottleCap value={E.designed} label="creatives made for the campaign" />
-        </div>
+      </div>
 
-        {/* the facts on a white label, read in one line */}
-        <dl className="mt-14 grid grid-cols-2 border-y border-white/15 md:mt-16 md:grid-cols-4">
-          {E.stats.map((st, k) => (
-            <div key={st.label} className={clsx('py-6 pr-4', k % 2 ? 'border-l border-white/15 pl-5' : 'md:pl-0', k > 1 && 'border-t border-white/15 md:border-t-0', k > 0 && 'md:border-l md:pl-7')}>
-              <dd className="font-display text-[clamp(2rem,3.2vw,2.8rem)] font-medium leading-none tracking-[-0.045em] tabular-nums" style={{ color: COKE_LIT }}>{st.value}</dd>
-              <dt className="mt-2 max-w-[22ch] font-mono text-[11.5px] leading-snug text-white/60">{st.label}</dt>
-            </div>
-          ))}
-        </dl>
+      {/* the bottle: the cap pops and every fact pours out of it */}
+      <div className="relative mt-10 md:mt-6">{wide && !reduce ? <BottleStage /> : <div className="px-5"><BottleStack /></div>}</div>
 
+      <div className="relative mx-auto max-w-[1400px] px-5 md:px-10">
         {/* the campaign as it ran: each phase with the work made for it */}
         <div className="mt-16 flex flex-wrap items-end justify-between gap-4 md:mt-24">
           <h3 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-medium leading-none tracking-[-0.045em] text-white">three phases, {flat.length} finals</h3>

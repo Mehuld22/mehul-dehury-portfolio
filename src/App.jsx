@@ -39,6 +39,7 @@ import { DELHI_PATH, INDIA, INDIA_PATH, STATES_PATH } from './indiaShape.js'
 import PillPit from './PillPit.jsx'
 import * as H from './Home.jsx'
 import { Burst, EasterEgg, SectionRail } from './Play.jsx'
+import { ClientStage, Ecosystem } from './Showpieces.jsx'
 
 // smaller copies of the images the home page shows at card size; the full ones still open in the viewer
 const THUMBS = new Set(['binge.png', 'coke/app-download.jpg', 'coke/emcee.jpg', 'coke/face-off-results.jpg', 'coke/kakkar-teaser.jpg', 'coke/know-before.jpg', 'coke/lineup.jpg', 'coke/manganiyar.jpg', 'coke/speakers-day1.jpg', 'coke/speakers-day2.jpg', 'ullu-home.jpg', 'verdis.png', 'wp-home.png', 'wp-product.png', 'wp-welcome.png'])
@@ -2091,10 +2092,10 @@ export default function App() {
           ) : (
             <>
               <H.Hero />
-              <H.Clients />
+              <Ecosystem />
               <H.Approach />
               <H.CaseStudies />
-              <H.ClientWork />
+              <ClientStage />
               <H.Career />
               <H.Campaign />
               <H.Services />
