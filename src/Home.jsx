@@ -1932,18 +1932,18 @@ export function Education() {
             </div>
           ))}
         </PhoneSwipe>
-        <ul className="mt-8 hidden gap-3 md:grid md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 hidden border-t border-char/15 md:grid md:grid-cols-2 md:gap-x-10 lg:grid-cols-3">
           {C.certifications.map((c, k) => (
             <motion.li
               key={c.title}
-              className="group flex items-start gap-4 rounded-2xl border border-char/10 bg-[#f6f4ef] p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-char/25 hover:shadow-[0_20px_40px_-28px_rgba(0,0,0,0.4)] md:p-5"
+              className="flex cursor-default items-start gap-4 border-b border-char/15 py-5"
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.5, delay: (k % 3) * 0.06, ease: EASE_OUT }}
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white ring-1 ring-char/10">
-                {c.logo && <img src={img(c.logo)} alt="" loading="lazy" className="max-h-7 max-w-8 object-contain" />}
+              <span className="grid h-8 w-9 shrink-0 place-items-center pt-0.5">
+                {c.logo && <img src={img(c.logo)} alt="" loading="lazy" className="max-h-6 max-w-8 object-contain" />}
               </span>
               <span className="min-w-0">
                 <span className="block text-[15.5px] leading-snug tracking-[-0.01em] text-char">{c.title}</span>
