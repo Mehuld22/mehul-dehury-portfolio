@@ -1032,17 +1032,6 @@ export function CaseStudies() {
 
 export function ClientWork() {
   const group = C.work.realWork
-  const [hover, setHover] = useState(null)
-  const mx = useMotionValue(0)
-  const my = useMotionValue(0)
-  const sx = useSpring(mx, { stiffness: 260, damping: 30 })
-  const sy = useSpring(my, { stiffness: 260, damping: 30 })
-  const box = useRef(null)
-  const move = (e) => {
-    const b = box.current.getBoundingClientRect()
-    mx.set(e.clientX - b.left)
-    my.set(e.clientY - b.top)
-  }
   return (
     <section id={group.id} className="on-paper scroll-mt-20 bg-sand px-5 py-24 text-char md:px-10 md:py-32">
       <div className="mx-auto max-w-[1400px]">
@@ -1050,54 +1039,153 @@ export function ClientWork() {
           <h2 className="font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-medium leading-none tracking-[-0.045em] text-char">{group.heading}</h2>
           <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
-        <div ref={box} className="relative mt-12 border-t border-char/40" onPointerMove={move} onPointerLeave={() => setHover(null)}>
+        <div className="mt-10 grid gap-5 md:mt-14 md:grid-cols-2 md:gap-6">
           {group.projects.map((p, i) => (
-            <a
-              key={p.slug}
-              href={showcases[p.slug] ? `#/work/${p.slug}` : p.href}
-              onPointerEnter={() => setHover(i)}
-              className="group relative flex items-center justify-between gap-6 border-b border-char/15 py-6 md:py-8"
-            >
-              <span className="flex items-baseline gap-5">
-                <span className="font-mono text-[12px] text-char/40">{String(i + 1).padStart(2, '0')}</span>
-                <span className="font-display text-[clamp(1.7rem,3.2vw,2.8rem)] font-medium leading-none tracking-[-0.04em] transition-transform duration-500 group-hover:translate-x-2">
-                  {p.title}
-                </span>
-              </span>
-              <span className="flex items-center gap-4 font-mono text-[12.5px] text-char/55">
-                <img
-                  src={img(`thumbs/${p.images[0]}`)}
-                  onError={(e) => (e.currentTarget.src = img(p.images[0]))}
-                  alt=""
-                  loading="lazy"
-                  className="h-12 w-[72px] rounded-md object-cover object-top ring-1 ring-char/10 md:hidden"
-                />
-                <span className="hidden sm:inline">{p.tags.join(' · ')}</span>
-                <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
-              </span>
-            </a>
+            <FadeUp key={p.slug} delay={i * 0.08} className="h-full">
+              <ClientCard p={p} i={i} />
+            </FadeUp>
           ))}
-          {/* the project follows the pointer */}
-          <motion.div
-            aria-hidden
-            className="pointer-events-none absolute left-0 top-0 z-20 hidden w-[340px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl shadow-2xl md:block"
-            style={{ x: sx, y: sy }}
-            animate={{ opacity: hover == null ? 0 : 1, scale: hover == null ? 0.85 : 1 }}
-            transition={{ duration: 0.3 }}
-          >
-            {group.projects.map((p, i) => (
-              <img
-                key={p.slug}
-                src={img(`thumbs/${p.images[0]}`)}
-                onError={(e) => (e.currentTarget.src = img(p.images[0]))}
-                alt=""
-                className={clsx('w-full', i === (hover ?? 0) ? 'block' : 'hidden')}
-              />
-            ))}
-          </motion.div>
         </div>
       </div>
     </section>
+  )
+}
+
+/** One client project: its real screens play in a browser window, with the numbers that describe the work. */
+function ClientCard({ p, i }) {
+  const sc = showcases[p.slug]
+  const href = sc ? `#/work/${p.slug}` : p.href
+  const reel = p.reel ?? []
+  const stats = (sc?.stats ?? []).slice(0, 3)
+  const screens = sc?.stats?.find((s) => s.label === 'screens')?.value
+  const ref = useRef(null)
+  const inView = useInView(ref, { amount: 0.35 })
+  const reduce = useReducedMotion()
+  const [at, setAt] = useState(0)
+  const [hold, setHold] = useState(false)
+  const playing = inView && !hold && !reduce && reel.length > 1
+  useEffect(() => {
+    if (!playing) return
+    const t = setTimeout(() => setAt((a) => (a + 1) % reel.length), 2800)
+    return () => clearTimeout(t)
+  }, [playing, at, reel.length])
+  const bg = deepTone(p.tint, 0.13)
+  return (
+    <article
+      ref={ref}
+      className="group relative flex h-full flex-col overflow-hidden rounded-[22px] text-white md:rounded-[28px]"
+      style={{ background: bg }}
+    >
+      {/* the brand colour glows behind the window */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full opacity-40 blur-3xl transition-opacity duration-700 group-hover:opacity-60"
+        style={{ background: p.tint }}
+      />
+      <div className="relative flex items-center justify-between gap-4 px-5 pt-5 font-mono text-[12.5px] text-white/70 md:px-8 md:pt-8">
+        <span>
+          {String(i + 1).padStart(2, '0')} <span className="text-white/40">·</span> {p.client}
+        </span>
+        <span className="hidden sm:inline">{p.tags.join(' · ')}</span>
+      </div>
+      <a href={href} className="relative px-5 pt-3 md:px-8 md:pt-4">
+        <h3 className="font-display text-[clamp(2.6rem,5.4vw,5rem)] font-medium leading-[0.92] tracking-[-0.055em] text-white">{p.title}</h3>
+      </a>
+
+      {/* the browser window */}
+      <div
+        className="relative mx-5 mt-6 md:mx-8 md:mt-8"
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
+        onPointerLeave={() => setHold(false)}
+      >
+        <a href={href} aria-label={`see the ${p.title} screens`} className="block overflow-hidden rounded-xl bg-black/40 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/15">
+          <div className="flex items-center gap-3 border-b border-white/10 px-3.5 py-2.5">
+            <span className="flex gap-1.5">
+              <span className="size-2.5 rounded-full bg-white/25" />
+              <span className="size-2.5 rounded-full bg-white/25" />
+              <span className="size-2.5 rounded-full bg-white/25" />
+            </span>
+            <span className="mx-auto truncate rounded-md bg-white/10 px-3 py-0.5 font-mono text-[11.5px] text-white/70">{p.url}</span>
+            <span className="w-[42px]" />
+          </div>
+          <div className="relative aspect-[16/10] overflow-hidden bg-black">
+            {reel.map((r, k) => (
+              <motion.img
+                key={r.src}
+                src={img(r.src)}
+                alt={k === at ? `${p.title}: ${r.label}` : ''}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="absolute inset-0 size-full object-cover object-top"
+                initial={false}
+                animate={{ opacity: k === at ? 1 : 0, scale: k === at ? 1 : 1.04 }}
+                transition={{ duration: 0.7, ease: EASE_OUT }}
+              />
+            ))}
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={at}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.35 }}
+                className="absolute bottom-3 left-3 rounded-full bg-black/75 px-3 py-1.5 font-mono text-[11.5px] text-white backdrop-blur-sm"
+              >
+                {reel[at]?.label}
+              </motion.span>
+            </AnimatePresence>
+          </div>
+        </a>
+        {/* one segment per flow: it fills while that flow plays, and a tap jumps to it */}
+        <div className="mt-3 flex gap-1.5">
+          {reel.map((r, k) => (
+            <button
+              key={r.src}
+              type="button"
+              aria-label={`show ${r.label}`}
+              onClick={() => setAt(k)}
+              className="relative h-6 flex-1"
+            >
+              <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-white/15">
+                <motion.span
+                  key={`${k}-${at}-${playing}`}
+                  className="absolute inset-y-0 left-0 rounded-full"
+                  style={{ background: p.tint }}
+                  initial={{ width: k < at ? '100%' : '0%' }}
+                  animate={{ width: k <= at ? '100%' : '0%' }}
+                  transition={{ duration: k === at && playing ? 2.8 : 0.3, ease: 'linear' }}
+                />
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* the work, in numbers */}
+      {stats.length > 0 && (
+        <dl className="relative mx-5 mt-5 grid grid-cols-3 border-t border-white/15 md:mx-8">
+          {stats.map((s, k) => (
+            <div key={s.label} className={clsx('pt-4', k > 0 && 'border-l border-white/15 pl-4 md:pl-6')}>
+              <dd className="font-display text-[clamp(1.9rem,3vw,2.8rem)] font-medium leading-none tracking-[-0.045em] tabular-nums text-white">{s.value}</dd>
+              <dt className="mt-1.5 font-mono text-[12px] text-white/60">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <div className="relative mt-auto flex flex-col gap-5 px-5 pb-5 pt-6 md:px-8 md:pb-8 md:pt-8">
+        <p className="max-w-[44ch] text-[15px] leading-[1.6] text-white/75">{p.description}</p>
+        <a
+          href={href}
+          className="inline-flex w-full items-center justify-between gap-4 rounded-full bg-white px-6 py-3.5 font-mono text-[13px] font-medium transition-transform duration-300 hover:-translate-y-0.5 sm:w-auto sm:self-start"
+          style={{ color: bg }}
+        >
+          {screens ? `see all ${screens} screens` : 'see the screens'}
+          <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
+        </a>
+      </div>
+    </article>
   )
 }
 
