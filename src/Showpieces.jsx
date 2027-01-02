@@ -437,21 +437,44 @@ export const COKE_RED = '#e41e26'
 
 /* ---------- the glass, drawn in code so it can move ---------- */
 
-const GLASS = 'M34 24 L266 24 C262 124 248 222 232 300 C224 350 222 420 222 468 L222 500 Q222 512 210 512 L90 512 Q78 512 78 500 L78 468 C78 420 76 350 68 300 C52 222 38 124 34 24 Z'
-const INNER = 'M40 6 L260 6 L258 30 C254 128 241 224 225 300 C217 350 215 420 215 466 L85 466 C85 420 83 350 75 300 C59 224 46 128 42 30 L40 6 Z'
-// ice cubes floating in the top of the cola: x, size, tilt
+// the contour glass: wide mouth, a long taper to a waist low down, a slight swell, a heavy base
+const GLASS = 'M28 22 L272 22 C270 110 258 196 244 262 C234 306 226 330 226 356 C226 392 236 420 236 450 L236 498 Q236 512 222 512 L78 512 Q64 512 64 498 L64 450 C64 420 74 392 74 356 C74 330 66 306 56 262 C42 196 30 110 28 22 Z'
+const INNER = 'M36 4 L264 4 L264 28 C262 112 250 196 236 262 C226 306 219 330 219 356 C219 392 228 418 228 448 L72 448 C72 418 81 392 81 356 C81 330 74 306 64 262 C50 196 38 112 36 28 Z'
+// ice riding on top: x, size, tilt
 const ICE = [
-  [70, 46, -14], [118, 52, 8], [172, 48, -6], [214, 40, 18], [96, 38, 24], [150, 42, -20],
+  [64, 40, -14], [104, 46, 10], [150, 44, -4], [196, 42, 16], [236, 34, -22], [126, 30, 28], [176, 32, -18],
 ]
+// ice packed through the cola, seen as glowing amber facets: x, y, size, tilt
+const PACK = [
+  [66, 62, 60, 10], [120, 56, 64, -8], [178, 60, 62, 18], [234, 70, 52, -12], [90, 118, 62, -18], [150, 114, 66, 8], [210, 126, 60, 24],
+  [70, 176, 54, 14], [122, 176, 60, 6], [180, 184, 62, -14], [228, 182, 44, 20], [98, 236, 56, 12], [156, 242, 60, 20], [206, 240, 48, -8],
+  [112, 298, 54, -4], [170, 302, 56, 16], [94, 352, 48, 24], [150, 358, 54, -10], [204, 350, 46, 8], [118, 410, 50, 10], [176, 412, 50, -16],
+]
+// an irregular ice chunk outline around (x, y)
+const chunk = (x, y, sz, a, k) => {
+  const pts = []
+  for (let i = 0; i < 7; i++) {
+    const t = (i / 7) * Math.PI * 2 + (a * Math.PI) / 180
+    const rr = (sz / 2) * (0.78 + (((k + 1) * (i + 3) * 37) % 30) / 100)
+    pts.push(`${(x + Math.cos(t) * rr).toFixed(1)},${(y + Math.sin(t) * rr * 0.86).toFixed(1)}`)
+  }
+  return pts.join(' ')
+}
+// condensation: x, y, r (beads of water all over the glass)
+const BEADS = Array.from({ length: 90 }, (_, k) => {
+  const y = 40 + ((k * 97) % 420)
+  const x = 46 + ((k * 61) % 208)
+  return [x, y, 0.9 + ((k * 13) % 9) * 0.38]
+})
 
 /**
- * A glass of cola, drawn to match the photo: bell glass, cola with amber light through the ice,
- * a foam head, the white script, condensation. It drains as `level` falls, its surface sloshes
- * against `tilt`, and every tap drops another cube of ice in with a splash.
+ * A glass of cola drawn after the reference photo: the contour glass, cola packed with ice that glows
+ * amber where light comes through, a creamy head with ice breaking the top, the white script, and
+ * the glass beaded with condensation. It drains as `level` falls, the surface sloshes against
+ * `tilt`, and dropped cubes float on top.
  */
 export function ColaGlass({ level = 1, tilt = 0, drops = [], className }) {
-  // liquid surface: full sits just under the rim, empty just above the base
-  const surface = 44 + (1 - level) * 380
+  const surface = 40 + (1 - level) * 380
   return (
     <svg viewBox="0 0 300 530" className={className} aria-hidden style={{ overflow: 'visible' }}>
       <defs>
@@ -462,96 +485,118 @@ export function ColaGlass({ level = 1, tilt = 0, drops = [], className }) {
           <path d={GLASS} />
         </clipPath>
         <linearGradient id="cola-body" x1="0" x2="1">
-          <stop offset="0" stopColor="#1a0603" />
-          <stop offset="0.22" stopColor="#4a1608" />
-          <stop offset="0.5" stopColor="#7a2c0e" />
-          <stop offset="0.78" stopColor="#4a1608" />
-          <stop offset="1" stopColor="#150402" />
+          <stop offset="0" stopColor="#120302" />
+          <stop offset="0.16" stopColor="#3b0f05" />
+          <stop offset="0.42" stopColor="#6e2a0c" />
+          <stop offset="0.6" stopColor="#5a1f08" />
+          <stop offset="0.86" stopColor="#2c0904" />
+          <stop offset="1" stopColor="#0d0201" />
         </linearGradient>
         <linearGradient id="cola-depth" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#000" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.45" />
+          <stop offset="0.7" stopColor="#000" stopOpacity="0.2" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.55" />
         </linearGradient>
-        <radialGradient id="cola-amber" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#f0a040" stopOpacity="0.75" />
-          <stop offset="1" stopColor="#c0601a" stopOpacity="0" />
+        <radialGradient id="cola-chunk" cx="0.4" cy="0.35" r="0.7">
+          <stop offset="0" stopColor="#c8671f" />
+          <stop offset="0.55" stopColor="#8a3510" />
+          <stop offset="1" stopColor="#3a0e04" />
+        </radialGradient>
+        <radialGradient id="cola-glow" cx="0.5" cy="0.45" r="0.55">
+          <stop offset="0" stopColor="#ffb457" stopOpacity="0.95" />
+          <stop offset="0.45" stopColor="#d8742a" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#8a3410" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="cola-foam" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff3dc" />
-          <stop offset="1" stopColor="#c99a62" />
+          <stop offset="0" stopColor="#fff6e6" />
+          <stop offset="0.55" stopColor="#f0d7ae" />
+          <stop offset="1" stopColor="#a8703a" />
         </linearGradient>
         <linearGradient id="cola-base" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0.85" />
+          <stop offset="0" stopColor="#3a1206" stopOpacity="0.85" />
+          <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0.9" />
         </linearGradient>
-        <radialGradient id="cola-drop" cx="0.35" cy="0.3" r="0.7">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.15" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0.05" />
+        <linearGradient id="cola-ice" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="0.5" stopColor="#f3e6d4" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#d9b48a" stopOpacity="0.6" />
+        </linearGradient>
+        <radialGradient id="cola-bead" cx="0.35" cy="0.3" r="0.75">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0.3" />
+          <stop offset="0.8" stopColor="#000" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.35" />
         </radialGradient>
+        <filter id="cola-soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
       </defs>
 
-      {/* empty glass reads as faint clear glass */}
-      <path d={GLASS} fill="rgba(255,255,255,0.10)" />
+      {/* the clear glass where there's no cola */}
+      <path d={GLASS} fill="rgba(255,255,255,0.12)" />
 
-      {/* the cola, clipped to the inside of the glass */}
       <g clipPath="url(#cola-inner)">
         <motion.g initial={false} animate={{ y: surface, rotate: -tilt * 0.9 }} transition={{ type: 'spring', stiffness: 70, damping: 9 }} style={{ transformOrigin: '150px 0px', transformBox: 'view-box' }}>
-          {/* body from the surface down */}
-          <rect x="-60" y="0" width="420" height="520" fill="url(#cola-body)" />
-          {/* light through the ice */}
-          {[[90, 90, 60], [190, 150, 54], [130, 230, 64], [200, 300, 46], [100, 330, 50], [160, 390, 40]].map(([x, y, r], k) => (
-            <ellipse key={k} cx={x} cy={y} rx={r} ry={r * 0.8} fill="url(#cola-amber)" />
-          ))}
-          {/* ice packed through the glass, lit amber at its edges */}
-          {[[78, 60, 46, 12], [128, 48, 52, -8], [186, 56, 48, 20], [226, 70, 38, -14], [98, 118, 50, -20], [160, 112, 54, 10], [214, 130, 40, 26], [84, 180, 44, 8], [138, 176, 50, -16], [192, 190, 44, 14], [108, 240, 42, 22], [162, 246, 46, -10], [120, 300, 38, -4], [176, 310, 36, 18], [132, 360, 34, 12], [168, 380, 30, -18]].map(([x, y, sz, a], k) => (
-            <g key={`c${k}`} transform={`rotate(${a} ${x} ${y})`}>
-              <rect x={x - sz / 2} y={y - sz / 2} width={sz} height={sz} rx={sz * 0.2} fill="rgba(230,120,40,0.16)" stroke="rgba(255,190,110,0.55)" strokeWidth="1.6" />
-              <path d={`M${x - sz / 2 + 4} ${y - sz / 2 + 6} L${x + sz / 2 - 8} ${y - sz / 2 + 4}`} stroke="rgba(255,235,200,0.75)" strokeWidth="2" strokeLinecap="round" />
+          <rect x="-60" y="0" width="420" height="540" fill="url(#cola-body)" />
+          {/* the ice packed through the cola, glowing amber where the light comes through */}
+          {PACK.map(([x, y, sz, a], k) => (
+            <g key={k}>
+              <polygon points={chunk(x, y, sz * 1.22, a, k)} fill="url(#cola-chunk)" opacity={0.78 + ((k * 7) % 3) * 0.07} />
+              <polygon points={chunk(x + sz * 0.08, y - sz * 0.06, sz * 0.7, a + 20, k + 3)} fill="url(#cola-glow)" opacity={0.5 + (k % 3) * 0.18} />
+              <polygon points={chunk(x, y, sz * 1.22, a, k)} fill="none" stroke="#1e0502" strokeOpacity="0.55" strokeWidth="1.4" strokeLinejoin="round" />
+              <path d={`M${x - sz * 0.32} ${y - sz * 0.28} L${x + sz * 0.22} ${y - sz * 0.34}`} stroke="#ffe0b0" strokeOpacity="0.7" strokeWidth="1.5" strokeLinecap="round" />
             </g>
           ))}
           {/* bubbles rising */}
-          {Array.from({ length: 16 }, (_, k) => (
-            <circle key={k} className="cola-bubble" cx={60 + ((k * 53) % 180)} cy={420} r={1.2 + (k % 3)} fill="none" stroke="#ffd9a0" strokeOpacity="0.7" style={{ animationDelay: `${(k * 0.41) % 3}s`, animationDuration: `${2.4 + (k % 5) * 0.5}s` }} />
+          {Array.from({ length: 18 }, (_, k) => (
+            <circle key={k} className="cola-bubble" cx={60 + ((k * 53) % 180)} cy={430} r={1 + (k % 3) * 0.8} fill="none" stroke="#ffdcae" strokeOpacity="0.75" style={{ animationDelay: `${(k * 0.41) % 3}s`, animationDuration: `${2.4 + (k % 5) * 0.5}s` }} />
           ))}
-          <rect x="-60" y="0" width="420" height="520" fill="url(#cola-depth)" />
-          {/* the foam head */}
-          <path d="M-60 -10 Q 0 -20 60 -12 T 180 -13 T 300 -12 T 420 -10 L420 22 Q 360 28 300 23 T 180 24 T 60 23 T -60 22 Z" fill="url(#cola-foam)" />
-          {Array.from({ length: 22 }, (_, k) => (
-            <circle key={k} cx={20 + k * 12} cy={-4 + ((k * 7) % 9)} r={1.6 + (k % 3)} fill="#fff" fillOpacity="0.7" />
+          <rect x="-60" y="0" width="420" height="540" fill="url(#cola-depth)" />
+          {/* the creamy head */}
+          <path d="M-60 -4 Q 0 -12 60 -6 T 180 -7 T 300 -6 T 420 -4 L420 20 Q 360 26 300 21 T 180 22 T 60 21 T -60 20 Z" fill="url(#cola-foam)" />
+          {Array.from({ length: 30 }, (_, k) => (
+            <circle key={k} cx={14 + k * 9.5} cy={((k * 7) % 11) - 2} r={1.1 + (k % 4) * 0.55} fill="#fffaf0" fillOpacity="0.8" />
           ))}
-          {/* ice riding on the surface */}
-          {[...ICE, ...drops.map((d, k) => [d.x, 40 + (k % 3) * 4, d.r])].map(([x, sz, r], k) => (
+          {/* ice breaking the top */}
+          {[...ICE, ...drops.map((d, k) => [d.x, 36 + (k % 3) * 5, d.r])].map(([x, sz, r], k) => (
             <g key={k} className="cola-bob" style={{ animationDelay: `${(k * 0.6) % 3}s` }}>
-              <rect x={x - sz / 2} y={-sz * 0.55} width={sz} height={sz * 0.6} rx={sz * 0.18} transform={`rotate(${r} ${x} 0)`} fill="rgba(255,240,225,0.6)" stroke="rgba(255,255,255,0.85)" strokeWidth="1.5" />
+              <g transform={`rotate(${r} ${x} -4)`}>
+                <rect x={x - sz / 2} y={-sz * 0.5} width={sz} height={sz * 0.58} rx={sz * 0.16} fill="url(#cola-ice)" />
+                <path d={`M${x - sz * 0.38} ${-sz * 0.4} L${x + sz * 0.3} ${-sz * 0.44}`} stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+                <rect x={x - sz / 2} y={-sz * 0.5} width={sz} height={sz * 0.58} rx={sz * 0.16} fill="none" stroke="#b98a5a" strokeOpacity="0.45" />
+              </g>
             </g>
           ))}
         </motion.g>
       </g>
 
-      {/* the white script, on the glass itself */}
-      <image href={img('coke/glass-script.png')} x="48" y="100" width="204" height="82" preserveAspectRatio="xMidYMid meet" opacity={0.96} />
+      {/* the white script, lifted from the photo */}
+      <image href={img('coke/glass-script.png')} x="40" y="96" width="220" height="90" preserveAspectRatio="xMidYMid meet" />
 
-      {/* the flutes and the light on the glass */}
       <g clipPath="url(#cola-glass)">
-        {[92, 118, 150, 182, 208].map((x, k) => (
-          <path key={k} d={`M${x} 300 C ${x - 2} 360, ${x + 2} 420, ${x} 466`} stroke="#fff" strokeOpacity={0.16} strokeWidth="5" fill="none" />
+        {/* the ribs of the contour glass, low down */}
+        {[96, 122, 150, 178, 204].map((x, k) => (
+          <path key={k} d={`M${x} 286 C ${x - 4} 340, ${x + 3} 400, ${x} 452`} stroke="#fff" strokeOpacity={0.08 + (k % 2) * 0.05} strokeWidth="6" fill="none" strokeLinecap="round" />
         ))}
-        <path d="M50 40 C 60 140, 74 230, 84 300 S 90 420, 90 466" stroke="#fff" strokeOpacity="0.5" strokeWidth="6" fill="none" strokeLinecap="round" />
-        <path d="M250 40 C 242 140, 228 230, 218 300" stroke="#fff" strokeOpacity="0.22" strokeWidth="4" fill="none" strokeLinecap="round" />
-        {/* the thick glass base */}
-        <rect x="70" y="466" width="160" height="50" fill="url(#cola-base)" />
+        {/* heavy base */}
+        <rect x="60" y="452" width="180" height="70" fill="url(#cola-base)" />
+        <ellipse cx="150" cy="462" rx="72" ry="6" fill="#ffffff" fillOpacity="0.45" />
+        {/* highlights down each side */}
+        <path d="M46 36 C 54 130, 68 220, 80 284 S 92 400, 88 452" stroke="#fff" strokeOpacity="0.55" strokeWidth="7" fill="none" strokeLinecap="round" />
+        <path d="M60 60 C 66 130, 74 190, 82 240" stroke="#fff" strokeOpacity="0.25" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <path d="M254 40 C 248 130, 236 210, 222 276" stroke="#fff" strokeOpacity="0.3" strokeWidth="4" fill="none" strokeLinecap="round" />
         {/* condensation */}
-        {Array.from({ length: 34 }, (_, k) => {
-          const x = 50 + ((k * 61) % 200)
-          const y = 60 + ((k * 97) % 390)
-          const r = 1.4 + ((k * 13) % 7) * 0.5
-          return <ellipse key={k} cx={x} cy={y} rx={r} ry={r * 1.3} fill="url(#cola-drop)" />
-        })}
+        {BEADS.map(([x, y, r], k) => (
+          <g key={k}>
+            <ellipse cx={x} cy={y} rx={r} ry={r * 1.25} fill="url(#cola-bead)" />
+            <circle cx={x - r * 0.35} cy={y - r * 0.45} r={Math.max(0.5, r * 0.3)} fill="#fff" />
+          </g>
+        ))}
       </g>
-      {/* rim and outline */}
-      <ellipse cx="150" cy="24" rx="116" ry="5" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="2.5" />
-      <path d={GLASS} fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2" />
+      {/* rim */}
+      <ellipse cx="150" cy="22" rx="120" ry="5" fill="none" stroke="#fff" strokeOpacity="0.85" strokeWidth="2.5" />
+      <path d={GLASS} fill="none" stroke="#fff" strokeOpacity="0.45" strokeWidth="1.8" />
     </svg>
   )
 }

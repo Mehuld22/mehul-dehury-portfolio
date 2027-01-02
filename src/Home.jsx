@@ -1426,6 +1426,77 @@ function BottleCap({ value, label }) {
   )
 }
 
+/**
+ * One campaign phase as a deck of its posters: stacked and slightly askew at rest, fanning out
+ * in an arc on hover (or a first tap), so every piece of the phase shows; click one to open it.
+ */
+function PhaseDeck({ phase, n, items, onOpen }) {
+  const [fan, setFan] = useState(false)
+  const reduce = useReducedMotion()
+  const k = items.length
+  const mid = (k - 1) / 2
+  const lead = items.find((it) => it.highlight) ?? items[0]
+  // the lead poster sits on top of the stack
+  const order = [...items.filter((it) => it !== lead), lead]
+  return (
+    <motion.li
+      className="flex flex-col"
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.6, delay: n * 0.08, ease: EASE_OUT }}
+    >
+      <div
+        className="relative h-[300px] md:h-[360px]"
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setFan(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setFan(false)}
+      >
+        {order.map((it, i) => {
+          const d = i - mid
+          const spread = Math.min(64, 250 / Math.max(1, k - 1))
+          const at = fan
+            ? { x: d * spread, y: Math.abs(d) * 10 - 6, rotate: d * 7, scale: 0.86 }
+            : { x: (i - (k - 1)) * 4, y: (i - (k - 1)) * -3, rotate: i === k - 1 ? 0 : ((i * 5) % 9) - 4, scale: 1 }
+          return (
+            <motion.button
+              key={it.src}
+              type="button"
+              onClick={(e) => {
+                // on touch, the first tap fans the deck; the next opens a poster
+                if (!fan) return setFan(true)
+                e.stopPropagation()
+                onOpen(it.i)
+              }}
+              data-cursor="view"
+              data-cursor-label="view"
+              aria-label={`${phase.label}: ${it.title}, open larger`}
+              className="absolute left-1/2 top-1/2 block h-[88%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl bg-black ring-1 ring-black/20 shadow-[0_24px_40px_-18px_rgba(0,0,0,0.6)]"
+              style={{ aspectRatio: `${Math.min(it.w / it.h, 0.9)}`, zIndex: i }}
+              initial={false}
+              animate={at}
+              whileHover={fan ? { y: at.y - 18, scale: 0.92, zIndex: 50 } : undefined}
+              transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 22, delay: fan ? i * 0.02 : 0 }}
+            >
+              <img src={thumb(it.src)} alt={`${it.title} — ${it.kind}`} loading="lazy" decoding="async" draggable={false} className="size-full object-cover object-top" />
+              {it.motion && (
+                <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[10.5px] text-white">
+                  <span className="size-1.5 animate-pulse rounded-full bg-ember" /> animated
+                </span>
+              )}
+            </motion.button>
+          )
+        })}
+        <span className="pointer-events-none absolute bottom-0 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-white px-3 py-1.5 font-mono text-[11.5px] shadow-lg" style={{ color: COKE_RED }}>
+          {fan ? 'pick one to open' : `${k} ${k === 1 ? 'piece' : 'pieces'} · ${'ontouchstart' in globalThis ? 'tap' : 'hover'} to fan`}
+        </span>
+      </div>
+      <p className="mt-6 font-mono text-[12px] text-white/70">phase {String(n).padStart(2, '0')}</p>
+      <h4 className="mt-1.5 font-display text-[clamp(1.5rem,2vw,1.9rem)] font-medium leading-none tracking-[-0.04em] text-white">{phase.label}</h4>
+      <p className="mt-2.5 max-w-[34ch] font-mono text-[12.5px] leading-[1.7] text-white/75">{phase.note}</p>
+    </motion.li>
+  )
+}
+
 /** One campaign phase: its lead poster, what the phase was for, and how many pieces it held. */
 function PhaseCard({ phase, n, items, onOpen }) {
   const lead = items.find((it) => it.highlight) ?? items[0]
@@ -1513,11 +1584,11 @@ export function Campaign() {
         {/* the campaign as it ran: each phase with the work made for it */}
         <div className="mt-16 flex flex-wrap items-end justify-between gap-4 md:mt-24">
           <h3 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-medium leading-none tracking-[-0.045em] text-white">three phases, {flat.length} finals</h3>
-          <p className="font-mono text-[12px] text-white/70">tap a poster to flip through the phase</p>
+          <p className="font-mono text-[12px] text-white/70">fan a phase open, then pick a poster</p>
         </div>
-        <ol className="mt-8 grid gap-5 md:grid-cols-3 md:gap-6">
+        <ol className="mt-10 grid gap-14 md:grid-cols-3 md:gap-8">
           {E.phases.map((p, i) => (
-            <PhaseCard key={p.id} phase={p} n={i + 1} items={items.filter((it) => it.phase === p.label)} onOpen={setOpen} />
+            <PhaseDeck key={p.id} phase={p} n={i + 1} items={items.filter((it) => it.phase === p.label)} onOpen={setOpen} />
           ))}
         </ol>
       </div>
@@ -1580,52 +1651,104 @@ export function Campaign() {
 
 /* ============================== education ============================== */
 
+/** One degree as a tall photo card: the campus fills it, the degree sits on top, and it opens up on hover. */
+function DegreeCard({ e, i, now }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], ['-8%', '8%'])
+  const city = i === 0 ? 'jabalpur' : 'new delhi'
+  return (
+    <motion.article
+      ref={ref}
+      className="group relative isolate flex min-h-[440px] flex-col justify-end overflow-hidden rounded-[24px] bg-char text-white md:min-h-[560px]"
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.7, delay: i * 0.1, ease: EASE_OUT }}
+    >
+      <motion.img src={img(e.image)} alt={e.school} loading="lazy" className="absolute inset-0 -z-10 h-[116%] w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.06]" style={{ y }} />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+      <div className="absolute inset-x-5 top-5 flex items-center justify-between font-mono text-[12px] md:inset-x-7 md:top-7">
+        <span className="rounded-full bg-white/15 px-3 py-1.5 text-white backdrop-blur-md">{e.years}</span>
+        <span className={clsx('flex items-center gap-2 rounded-full px-3 py-1.5 backdrop-blur-md', now ? 'bg-white text-char' : 'bg-black/35 text-white/85')}>
+          {now && <span className="size-2 animate-pulse rounded-full bg-ember" />}
+          {now ? 'in progress' : 'graduated'}
+        </span>
+      </div>
+      <div className="p-5 md:p-8">
+        <p className="font-mono text-[12px] text-white/65">
+          {String(i + 1).padStart(2, '0')} · {city}
+        </p>
+        <h3 className="mt-2 font-display text-[clamp(2rem,3.4vw,3.2rem)] font-medium leading-[0.95] tracking-[-0.045em] text-white">
+          {e.degree.replace(/,$/, '')}
+        </h3>
+        <p className="mt-2 text-[17px] tracking-[-0.01em] text-white/85">{e.field.replace('multi- disciplinary', 'multidisciplinary')}</p>
+        {/* the school slides up out of the card on hover (always shown on touch) */}
+        <div className="grid transition-[grid-template-rows] duration-500 ease-out [grid-template-rows:1fr] md:[grid-template-rows:0fr] md:group-hover:[grid-template-rows:1fr]">
+          <div className="overflow-hidden">
+            <p className="mt-4 border-t border-white/20 pt-4 font-mono text-[12.5px] leading-relaxed text-white/75">{e.school.toLowerCase()}</p>
+          </div>
+        </div>
+      </div>
+    </motion.article>
+  )
+}
+
 export function Education() {
-  const [hover, setHover] = useState(null)
+  const list = C.education
+  const thisYear = 2027
+  const route = useRef(null)
+  const inView = useInView(route, { once: true, amount: 0.6 })
   return (
     <section id="education" className="on-paper scroll-mt-20 bg-sand px-5 pb-24 text-char md:px-10 md:pb-32">
       <div className="mx-auto max-w-[1400px] border-t border-char/20 pt-10">
-        <RevealWords as="h2" text={C.educationHeading} className="font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-medium leading-none tracking-[-0.045em] text-char" />
-        <div className="mt-10 grid gap-6 md:grid-cols-[1fr_22rem] md:gap-12">
-          <ul className="border-t border-char/40">
-            {C.education.map((e, i) => (
-              <li
-                key={e.school}
-                onPointerEnter={() => setHover(i)}
-                className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-b border-char/15 py-6 md:grid-cols-[8rem_1fr_15rem] md:items-baseline"
-              >
-                <img src={img(e.image)} alt={e.school} loading="lazy" className="col-span-2 mb-3 aspect-[16/9] w-full rounded-lg object-cover md:hidden" />
-                <span className="font-mono text-[12.5px] text-char/50">{e.years}</span>
-                <span className="col-span-2 font-display text-[clamp(1.4rem,2.2vw,1.9rem)] font-medium leading-tight tracking-[-0.03em] md:col-span-1">
-                  {e.degree} {e.field}
-                </span>
-                <span className="col-span-2 font-mono text-[12.5px] text-char/60 md:col-span-1 md:text-right">{e.school.toLowerCase()}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="relative hidden aspect-[4/3] overflow-hidden rounded-xl md:block">
-            {C.education.map((e, i) => (
-              <img
-                key={e.image}
-                src={img(e.image)}
-                alt={e.school}
-                className={clsx('absolute inset-0 size-full object-cover transition-opacity duration-700', i === (hover ?? 0) ? 'opacity-100' : 'opacity-0')}
-              />
-            ))}
+        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <RevealWords as="h2" text={C.educationHeading} className="font-display text-[clamp(2.6rem,5.4vw,5rem)] font-medium leading-[0.92] tracking-[-0.05em] text-char" />
+          {/* the route between the two schools, drawn in as it comes into view */}
+          <div ref={route} className="flex items-center gap-3 font-mono text-[12px] text-char/60">
+            <span>jabalpur · 2020</span>
+            <svg width="120" height="18" viewBox="0 0 120 18" aria-hidden className="overflow-visible">
+              <motion.path d="M2 14 C 40 -4, 80 -4, 118 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 4" initial={{ pathLength: 0 }} animate={{ pathLength: inView ? 1 : 0 }} transition={{ duration: 1.4, ease: EASE_OUT }} />
+              {inView && (
+                <circle r="3.5" fill="#e03c24">
+                  <animateMotion dur="2.6s" repeatCount="indefinite" path="M2 14 C 40 -4, 80 -4, 118 14" />
+                </circle>
+              )}
+            </svg>
+            <span className="text-char">new delhi · now</span>
           </div>
+        </div>
+
+        <div className="mt-10 grid gap-5 md:mt-14 md:grid-cols-2 md:gap-6">
+          {list.map((e, i) => (
+            <DegreeCard key={e.school} e={e} i={i} now={Number(e.years.split('–')[1]) >= thisYear} />
+          ))}
         </div>
 
         <div className="mt-20 flex items-end justify-between gap-6">
           <h3 className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-medium leading-none tracking-[-0.04em] text-char">certifications</h3>
           <span className={label}>{String(C.certifications.length).padStart(2, '0')} · 2022 – 2024</span>
         </div>
-        <ul className="mt-8 border-t border-char/40">
-          {C.certifications.map((c) => (
-            <li key={c.title} className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-b border-char/15 py-5 md:grid-cols-[1fr_18rem_7rem]">
-              <span className="text-[16px] leading-snug text-char md:text-[17px]">{c.title}</span>
-              <span className="order-3 col-span-2 font-mono text-[12.5px] text-char/55 md:order-none md:col-span-1">{c.issuer}</span>
-              <span className="font-mono text-[12.5px] text-char/55 md:text-right">{c.date}</span>
-            </li>
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {C.certifications.map((c, k) => (
+            <motion.li
+              key={c.title}
+              className="group flex items-start gap-4 rounded-2xl border border-char/10 bg-[#f6f4ef] p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-char/25 hover:shadow-[0_20px_40px_-28px_rgba(0,0,0,0.4)] md:p-5"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.5, delay: (k % 3) * 0.06, ease: EASE_OUT }}
+            >
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white ring-1 ring-char/10">
+                {c.logo && <img src={img(c.logo)} alt="" loading="lazy" className="max-h-7 max-w-8 object-contain" />}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[15.5px] leading-snug tracking-[-0.01em] text-char">{c.title}</span>
+                <span className="mt-1.5 block font-mono text-[11.5px] text-char/55">
+                  {c.issuer} · {c.date}
+                </span>
+              </span>
+            </motion.li>
           ))}
         </ul>
       </div>
@@ -1918,33 +2041,43 @@ function yearsOf(r) {
   return a === b ? String(a) : `${a}–${String(b).slice(2)}`
 }
 
-/** A company's mark on one tile shape and size, so every logo reads as part of a set. */
+/**
+ * A company's mark on one plate: every plate is the same white card, and the mark sits inside
+ * at one optical size, keeping its own colours (badge-style marks keep their own little tile).
+ */
 function CoMark({ r, className }) {
-  const base = clsx('grid shrink-0 place-items-center overflow-hidden rounded-xl ring-1 ring-char/10', className)
+  const plate = clsx(
+    'relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-char/10 shadow-[0_1px_0_rgba(20,20,20,0.04),0_8px_20px_-14px_rgba(20,20,20,0.35)]',
+    className,
+  )
+  let mark
   if (r.mark)
-    return (
-      <span className={clsx(base, 'font-display text-lg font-semibold lowercase tracking-[-0.04em] text-white')} style={{ background: r.tone }}>
+    mark = (
+      <span className="grid aspect-square h-[62%] place-items-center rounded-lg font-display text-[15px] font-semibold lowercase tracking-[-0.04em] text-white" style={{ background: r.tone }}>
         {r.mark}
       </span>
     )
-  if (r.wordmark)
-    return (
-      <span className={clsx(base, 'bg-white')}>
-        <span className="font-display text-[0.75rem] font-medium tracking-[0.28em]" style={{ color: r.tone, textTransform: 'uppercase' }}>{r.wordmark}</span>
+  else if (r.full)
+    // a square badge logo (higlent): shown as its own rounded tile
+    mark = <img src={img(r.logo)} alt="" loading="lazy" className="aspect-square h-[66%] rounded-lg object-cover" />
+  else if (r.fit)
+    // a wordmark printed on its own colour (verdis): shown as a small badge
+    mark = (
+      <span className="grid h-[46%] w-[82%] place-items-center rounded-md" style={{ background: r.fit }}>
+        <img src={img(r.logo)} alt="" loading="lazy" className="h-full w-full object-contain" />
       </span>
     )
-  const bg = r.fit ?? (r.full ? r.tone : '#ffffff')
-  return (
-    <span className={base} style={{ background: bg }}>
+  else
+    mark = (
       <img
         src={img(r.logo)}
         alt=""
         loading="lazy"
-        className={clsx('object-contain', r.full ? 'size-10 md:size-[52px]' : 'max-h-[62%] max-w-[76%]', r.darken && 'brightness-0')}
-        style={r.zoom ? { transform: `scale(${r.zoom})` } : undefined}
+        className={clsx('max-h-[52%] max-w-[74%] object-contain', r.darken && 'brightness-0')}
+        style={r.zoom ? { transform: `scale(${Math.min(r.zoom, 1.25)})` } : undefined}
       />
-    </span>
-  )
+    )
+  return <span className={plate}>{mark}</span>
 }
 
 export function Career() {
