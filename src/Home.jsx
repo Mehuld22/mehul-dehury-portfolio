@@ -743,8 +743,16 @@ function ProjectPanel({ project, index, total }) {
   const study = caseStudies[project.slug]
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const x = useTransform(scrollYProgress, [0, 1], ['18%', '-62%'])
-  const scale = useTransform(scrollYProgress, [0.15, 0.45], [0.84, 1])
-  const rotate = useTransform(scrollYProgress, [0.15, 0.45], [-2.5, 0])
+  // the card comes into focus as it lands, holds, then softens and lifts away as the next one arrives
+  const scale = useTransform(scrollYProgress, [0.12, 0.42, 0.72, 0.95], [0.82, 1, 1, 0.9])
+  const blurPx = useTransform(scrollYProgress, [0.12, 0.4, 0.74, 0.95], [16, 0, 0, 10])
+  const reduce = useReducedMotion()
+  const filter = useTransform(blurPx, (v) => (reduce || v < 0.3 ? 'none' : `blur(${v.toFixed(1)}px)`))
+  const cardY = useTransform(scrollYProgress, [0.12, 0.42, 0.72, 0.95], [80, 0, 0, -60])
+  const cardO = useTransform(scrollYProgress, [0.1, 0.3, 0.82, 0.97], [0.35, 1, 1, 0.4])
+  // the caption rises in once the card has settled
+  const capO = useTransform(scrollYProgress, [0.3, 0.44, 0.78, 0.92], [0, 1, 1, 0])
+  const capY = useTransform(scrollYProgress, [0.3, 0.44], [28, 0])
   const bg = deep(project.tint)
   const year = study?.meta.find((m) => m.label === 'year')?.value.split(' ')[0]
   const words = `${project.title} · `.repeat(3)
@@ -767,11 +775,11 @@ function ProjectPanel({ project, index, total }) {
           data-cursor-label="view"
           aria-label={`${project.title} — read the case study`}
           className="group relative z-10 mx-auto mt-4 block w-[min(90vw,calc(100svh-360px))] overflow-hidden md:mt-6 sm:w-[min(880px,90vw,calc((100svh-330px)*1.6))] rounded-2xl shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
-          style={{ scale, rotate, background: deep(project.tint, 0.11) }}
+          style={{ scale, y: cardY, opacity: cardO, filter, background: deep(project.tint, 0.11) }}
         >
           <DeviceStage project={project} theme={study?.theme} className="aspect-square sm:aspect-[16/10]" />
         </motion.a>
-        <div className="relative z-10 mx-auto mt-10 flex w-full max-w-[1400px] flex-col gap-5 px-5 md:mt-auto md:flex-row md:items-end md:justify-between md:px-10 md:pb-10">
+        <motion.div className="relative z-10 mx-auto mt-10 flex w-full max-w-[1400px] flex-col gap-5 px-5 md:mt-auto md:px-10 md:pb-10" style={{ opacity: capO, y: capY }}>
           <div className="max-w-2xl">
             <h3 className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-medium leading-none tracking-[-0.04em] text-white">{project.title}</h3>
             <p className="mt-3 font-mono text-[12.5px] text-white/60">
@@ -783,7 +791,7 @@ function ProjectPanel({ project, index, total }) {
           <a href={`#/work/${project.slug}`} className={clsx(pillLine(true), 'w-full shrink-0 justify-center md:w-fit md:justify-start')}>
             <RollText text="read case study" /> <ArrowRight className="size-3.5" />
           </a>
-        </div>
+        </motion.div>
       </div>
     </div>
   )
