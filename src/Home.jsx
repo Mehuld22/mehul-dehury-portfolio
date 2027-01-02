@@ -1032,6 +1032,20 @@ export function CaseStudies() {
 
 export function ClientWork() {
   const group = C.work.realWork
+  const rail = useRef(null)
+  const [cur, setCur] = useState(0)
+  // on phones the cards are a swipeable rail: track which one is centred
+  const onScroll = () => {
+    const el = rail.current
+    if (!el || !el.children.length) return
+    const w = el.children[0].getBoundingClientRect().width
+    setCur(Math.max(0, Math.min(group.projects.length - 1, Math.round(el.scrollLeft / (w + 16)))))
+  }
+  const go = (k) => {
+    const el = rail.current
+    const c = el?.children[k]
+    if (c) el.scrollTo({ left: c.offsetLeft - el.offsetLeft - 20, behavior: 'smooth' })
+  }
   return (
     <section id={group.id} className="on-paper scroll-mt-20 bg-sand px-5 py-24 text-char md:px-10 md:py-32">
       <div className="mx-auto max-w-[1400px]">
@@ -1039,12 +1053,38 @@ export function ClientWork() {
           <h2 className="font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-medium leading-none tracking-[-0.045em] text-char">{group.heading}</h2>
           <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
-        <div className="mt-10 grid gap-5 md:mt-14 md:grid-cols-2 md:gap-6">
+        <div
+          ref={rail}
+          onScroll={onScroll}
+          className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] md:mx-0 md:mt-14 md:grid md:snap-none md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+        >
           {group.projects.map((p, i) => (
-            <FadeUp key={p.slug} delay={i * 0.08} className="h-full">
+            <FadeUp key={p.slug} delay={i * 0.08} className="h-full w-[86%] shrink-0 snap-start md:w-auto">
               <ClientCard p={p} i={i} />
             </FadeUp>
           ))}
+        </div>
+        {/* phone only: where you are in the rail */}
+        <div className="mt-5 flex items-center justify-between md:hidden">
+          <div className="flex gap-2">
+            {group.projects.map((p, k) => (
+              <button
+                key={p.slug}
+                type="button"
+                aria-label={`show ${p.title}`}
+                onClick={() => go(k)}
+                className="grid h-8 place-items-center"
+              >
+                <span
+                  className="block h-1.5 rounded-full transition-all duration-300"
+                  style={{ width: k === cur ? 28 : 8, background: k === cur ? p.tint : 'rgba(20,20,20,.25)' }}
+                />
+              </button>
+            ))}
+          </div>
+          <span className="font-mono text-[12.5px] text-char/60">
+            {String(cur + 1).padStart(2, '0')} / {String(group.projects.length).padStart(2, '0')} · swipe
+          </span>
         </div>
       </div>
     </section>
