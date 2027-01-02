@@ -435,6 +435,204 @@ export function ClientStage() {
 
 export const COKE_RED = '#e41e26'
 
+/* ---------- the glass, drawn in code so it can move ---------- */
+
+const GLASS = 'M34 24 L266 24 C262 124 248 222 232 300 C224 350 222 420 222 468 L222 500 Q222 512 210 512 L90 512 Q78 512 78 500 L78 468 C78 420 76 350 68 300 C52 222 38 124 34 24 Z'
+const INNER = 'M40 6 L260 6 L258 30 C254 128 241 224 225 300 C217 350 215 420 215 466 L85 466 C85 420 83 350 75 300 C59 224 46 128 42 30 L40 6 Z'
+// ice cubes floating in the top of the cola: x, size, tilt
+const ICE = [
+  [70, 46, -14], [118, 52, 8], [172, 48, -6], [214, 40, 18], [96, 38, 24], [150, 42, -20],
+]
+
+/**
+ * A glass of cola, drawn to match the photo: bell glass, cola with amber light through the ice,
+ * a foam head, the white script, condensation. It drains as `level` falls, its surface sloshes
+ * against `tilt`, and every tap drops another cube of ice in with a splash.
+ */
+export function ColaGlass({ level = 1, tilt = 0, drops = [], className }) {
+  // liquid surface: full sits just under the rim, empty just above the base
+  const surface = 44 + (1 - level) * 380
+  return (
+    <svg viewBox="0 0 300 530" className={className} aria-hidden style={{ overflow: 'visible' }}>
+      <defs>
+        <clipPath id="cola-inner">
+          <path d={INNER} />
+        </clipPath>
+        <clipPath id="cola-glass">
+          <path d={GLASS} />
+        </clipPath>
+        <linearGradient id="cola-body" x1="0" x2="1">
+          <stop offset="0" stopColor="#1a0603" />
+          <stop offset="0.22" stopColor="#4a1608" />
+          <stop offset="0.5" stopColor="#7a2c0e" />
+          <stop offset="0.78" stopColor="#4a1608" />
+          <stop offset="1" stopColor="#150402" />
+        </linearGradient>
+        <linearGradient id="cola-depth" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.45" />
+        </linearGradient>
+        <radialGradient id="cola-amber" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#f0a040" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#c0601a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="cola-foam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff3dc" />
+          <stop offset="1" stopColor="#c99a62" />
+        </linearGradient>
+        <linearGradient id="cola-base" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0.85" />
+        </linearGradient>
+        <radialGradient id="cola-drop" cx="0.35" cy="0.3" r="0.7">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.15" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.05" />
+        </radialGradient>
+      </defs>
+
+      {/* empty glass reads as faint clear glass */}
+      <path d={GLASS} fill="rgba(255,255,255,0.10)" />
+
+      {/* the cola, clipped to the inside of the glass */}
+      <g clipPath="url(#cola-inner)">
+        <motion.g initial={false} animate={{ y: surface, rotate: -tilt * 0.9 }} transition={{ type: 'spring', stiffness: 70, damping: 9 }} style={{ transformOrigin: '150px 0px', transformBox: 'view-box' }}>
+          {/* body from the surface down */}
+          <rect x="-60" y="0" width="420" height="520" fill="url(#cola-body)" />
+          {/* light through the ice */}
+          {[[90, 90, 60], [190, 150, 54], [130, 230, 64], [200, 300, 46], [100, 330, 50], [160, 390, 40]].map(([x, y, r], k) => (
+            <ellipse key={k} cx={x} cy={y} rx={r} ry={r * 0.8} fill="url(#cola-amber)" />
+          ))}
+          {/* ice packed through the glass, lit amber at its edges */}
+          {[[78, 60, 46, 12], [128, 48, 52, -8], [186, 56, 48, 20], [226, 70, 38, -14], [98, 118, 50, -20], [160, 112, 54, 10], [214, 130, 40, 26], [84, 180, 44, 8], [138, 176, 50, -16], [192, 190, 44, 14], [108, 240, 42, 22], [162, 246, 46, -10], [120, 300, 38, -4], [176, 310, 36, 18], [132, 360, 34, 12], [168, 380, 30, -18]].map(([x, y, sz, a], k) => (
+            <g key={`c${k}`} transform={`rotate(${a} ${x} ${y})`}>
+              <rect x={x - sz / 2} y={y - sz / 2} width={sz} height={sz} rx={sz * 0.2} fill="rgba(230,120,40,0.16)" stroke="rgba(255,190,110,0.55)" strokeWidth="1.6" />
+              <path d={`M${x - sz / 2 + 4} ${y - sz / 2 + 6} L${x + sz / 2 - 8} ${y - sz / 2 + 4}`} stroke="rgba(255,235,200,0.75)" strokeWidth="2" strokeLinecap="round" />
+            </g>
+          ))}
+          {/* bubbles rising */}
+          {Array.from({ length: 16 }, (_, k) => (
+            <circle key={k} className="cola-bubble" cx={60 + ((k * 53) % 180)} cy={420} r={1.2 + (k % 3)} fill="none" stroke="#ffd9a0" strokeOpacity="0.7" style={{ animationDelay: `${(k * 0.41) % 3}s`, animationDuration: `${2.4 + (k % 5) * 0.5}s` }} />
+          ))}
+          <rect x="-60" y="0" width="420" height="520" fill="url(#cola-depth)" />
+          {/* the foam head */}
+          <path d="M-60 -10 Q 0 -20 60 -12 T 180 -13 T 300 -12 T 420 -10 L420 22 Q 360 28 300 23 T 180 24 T 60 23 T -60 22 Z" fill="url(#cola-foam)" />
+          {Array.from({ length: 22 }, (_, k) => (
+            <circle key={k} cx={20 + k * 12} cy={-4 + ((k * 7) % 9)} r={1.6 + (k % 3)} fill="#fff" fillOpacity="0.7" />
+          ))}
+          {/* ice riding on the surface */}
+          {[...ICE, ...drops.map((d, k) => [d.x, 40 + (k % 3) * 4, d.r])].map(([x, sz, r], k) => (
+            <g key={k} className="cola-bob" style={{ animationDelay: `${(k * 0.6) % 3}s` }}>
+              <rect x={x - sz / 2} y={-sz * 0.55} width={sz} height={sz * 0.6} rx={sz * 0.18} transform={`rotate(${r} ${x} 0)`} fill="rgba(255,240,225,0.6)" stroke="rgba(255,255,255,0.85)" strokeWidth="1.5" />
+            </g>
+          ))}
+        </motion.g>
+      </g>
+
+      {/* the white script, on the glass itself */}
+      <image href={img('coke/glass-script.png')} x="48" y="100" width="204" height="82" preserveAspectRatio="xMidYMid meet" opacity={0.96} />
+
+      {/* the flutes and the light on the glass */}
+      <g clipPath="url(#cola-glass)">
+        {[92, 118, 150, 182, 208].map((x, k) => (
+          <path key={k} d={`M${x} 300 C ${x - 2} 360, ${x + 2} 420, ${x} 466`} stroke="#fff" strokeOpacity={0.16} strokeWidth="5" fill="none" />
+        ))}
+        <path d="M50 40 C 60 140, 74 230, 84 300 S 90 420, 90 466" stroke="#fff" strokeOpacity="0.5" strokeWidth="6" fill="none" strokeLinecap="round" />
+        <path d="M250 40 C 242 140, 228 230, 218 300" stroke="#fff" strokeOpacity="0.22" strokeWidth="4" fill="none" strokeLinecap="round" />
+        {/* the thick glass base */}
+        <rect x="70" y="466" width="160" height="50" fill="url(#cola-base)" />
+        {/* condensation */}
+        {Array.from({ length: 34 }, (_, k) => {
+          const x = 50 + ((k * 61) % 200)
+          const y = 60 + ((k * 97) % 390)
+          const r = 1.4 + ((k * 13) % 7) * 0.5
+          return <ellipse key={k} cx={x} cy={y} rx={r} ry={r * 1.3} fill="url(#cola-drop)" />
+        })}
+      </g>
+      {/* rim and outline */}
+      <ellipse cx="150" cy="24" rx="116" ry="5" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="2.5" />
+      <path d={GLASS} fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2" />
+    </svg>
+  )
+}
+
+/**
+ * The glass with its hands-on layer: it leans toward the pointer and the cola sloshes back,
+ * and a tap drops a cube of ice in with a splash and a burst of fizz.
+ */
+function InteractiveGlass({ level, className, hint = true }) {
+  const [tilt, setTilt] = useState(0)
+  const [drops, setDrops] = useState([])
+  const [splash, setSplash] = useState(0)
+  const reduce = useReducedMotion()
+  const ref = useRef(null)
+  useEffect(() => {
+    if (reduce) return
+    const move = (e) => {
+      const el = ref.current
+      if (!el) return
+      const b = el.getBoundingClientRect()
+      if (e.clientY < b.top - 200 || e.clientY > b.bottom + 200) return setTilt(0)
+      const dx = (e.clientX - (b.left + b.width / 2)) / Math.max(300, b.width * 2)
+      setTilt(Math.max(-9, Math.min(9, dx * 14)))
+    }
+    window.addEventListener('pointermove', move)
+    return () => window.removeEventListener('pointermove', move)
+  }, [reduce])
+  const drop = () => {
+    const id = Date.now()
+    setDrops((d) => [...d.slice(-5), { id, x: 70 + Math.random() * 160, r: Math.random() * 40 - 20 }])
+    setSplash(id)
+    setTilt((t) => (t > 0 ? -5 : 5))
+    setTimeout(() => setTilt(0), 260)
+  }
+  return (
+    <motion.button
+      ref={ref}
+      type="button"
+      onClick={drop}
+      aria-label="drop an ice cube into the glass"
+      className={clsx('group relative block cursor-pointer select-none', className)}
+      animate={{ rotate: tilt * 0.6 }}
+      transition={{ type: 'spring', stiffness: 120, damping: 12 }}
+      style={{ transformOrigin: '50% 95%' }}
+    >
+      <span aria-hidden className="absolute -bottom-[1.5%] left-1/2 h-[5%] w-[70%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
+      <ColaGlass level={level} tilt={tilt} drops={drops} className="relative h-full w-auto drop-shadow-[0_24px_30px_rgba(60,0,0,0.35)]" />
+      {/* the falling cube and its splash */}
+      <AnimatePresence>
+        {splash > 0 && (
+          <motion.span key={splash} aria-hidden className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.span
+              className="block size-7 rounded-md border-2 border-white/80 bg-white/30 backdrop-blur-[1px]"
+              initial={{ y: -140, rotate: -30, opacity: 1 }}
+              animate={{ y: 30, rotate: 20, opacity: 0 }}
+              transition={{ duration: 0.45, ease: 'easeIn' }}
+            />
+            {Array.from({ length: 10 }, (_, k) => {
+              const a = Math.PI + (k / 9) * Math.PI
+              return (
+                <motion.span
+                  key={k}
+                  className="absolute left-3 top-8 size-2 rounded-full bg-[#ffe6c4]"
+                  initial={{ x: 0, y: 0, opacity: 0 }}
+                  animate={{ x: Math.cos(a) * (40 + (k % 3) * 18), y: [0, Math.sin(a) * 50, 30], opacity: [0, 1, 0] }}
+                  transition={{ duration: 0.7, delay: 0.4, ease: 'easeOut' }}
+                />
+              )
+            })}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      {hint && (
+        <span className="absolute -right-4 top-[18%] translate-x-full whitespace-nowrap rounded-full bg-white px-3 py-1.5 font-mono text-[11.5px] text-[#141414] opacity-90 shadow-lg transition-transform group-hover:scale-105">
+          tap to add ice {drops.length > 0 && `· ${drops.length}`}
+        </span>
+      )}
+    </motion.button>
+  )
+}
+
 /** The glossy red disc behind the bottle, beaded with water. */
 function Disc({ className }) {
   const drops = Array.from({ length: 22 }, (_, i) => [((i * 53) % 86) + 7, ((i * 37) % 80) + 10, 4 + ((i * 7) % 10)])
@@ -539,10 +737,12 @@ export function BottleStage() {
   const pop = useTransform(scrollYProgress, [0, 0.08, 0.14], [0.92, 1.04, 1])
   const tilt = useTransform(scrollYProgress, [0, 0.5, 1], [0, -6, 0])
   const [open, setOpen] = useState(false)
+  const [level, setLevel] = useState(1)
   useEffect(
     () =>
       scrollYProgress.on('change', (v) => {
         setOpen(v > 0.06)
+        setLevel(Math.max(0.3, 1 - Math.max(0, v - 0.1) * 0.85))
       }),
     [scrollYProgress],
   )
@@ -550,15 +750,14 @@ export function BottleStage() {
   return (
     <div ref={ref} className="relative h-[300vh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <p className="absolute left-1/2 top-[13vh] -translate-x-1/2 font-mono text-[12px] text-white/80">scroll to pour</p>
+        <p className="absolute left-1/2 top-[13vh] -translate-x-1/2 font-mono text-[12px] text-white/80">scroll to pour · tap the glass for ice</p>
         <Disc className="absolute left-1/2 top-[54%] size-[min(66vh,46vw)] -translate-x-1/2 -translate-y-1/2" />
         {/* the bottle, standing in the middle */}
         <motion.div className="absolute bottom-[7vh] left-1/2 h-[64vh] -translate-x-1/2" style={{ rotate: tilt, scale: pop, transformOrigin: '50% 90%' }}>
           {/* fizz rising off the top of the glass */}
           <div className="absolute left-1/2 top-[4%] h-0 w-0">{open && <Fizz />}</div>
           {/* a soft contact shadow so the glass stands on something */}
-          <span aria-hidden className="absolute -bottom-[1.5%] left-1/2 h-[5%] w-[80%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
-          <img src={img('coke/glass.png')} alt="" draggable={false} className="relative h-full w-auto max-w-none drop-shadow-[0_24px_30px_rgba(60,0,0,0.35)]" />
+          <InteractiveGlass level={level} className="h-full" />
         </motion.div>
         {facts.map((f, k) => (
           <Pour key={f.id} progress={scrollYProgress} range={[0.12 + k * step, 0.12 + k * step + 0.14]} slot={SLOTS[k]} neck={NECK}>
@@ -580,8 +779,7 @@ export function BottleStack() {
         <div className="absolute left-1/2 top-[6%] h-0 w-0">
           <Fizz n={10} />
         </div>
-        <span aria-hidden className="absolute -bottom-1 left-1/2 h-4 w-[80%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
-        <img src={img('coke/glass.png')} alt="" loading="lazy" className="relative h-full w-auto drop-shadow-[0_20px_26px_rgba(60,0,0,0.35)]" />
+        <InteractiveGlass level={0.9} hint={false} className="h-full" />
       </div>
       <ul className="mt-6 flex flex-col items-center gap-3">
         {facts.map((f, k) => (
