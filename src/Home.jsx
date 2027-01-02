@@ -738,18 +738,24 @@ export function Approach() {
 
 /* ============================== case studies ============================== */
 
-function ProjectPanel({ project, index, total }) {
+function ProjectPanel({ project, index, total, panelRef }) {
   const ref = useRef(null)
   const study = caseStudies[project.slug]
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const x = useTransform(scrollYProgress, [0, 1], ['18%', '-62%'])
   const scale = useTransform(scrollYProgress, [0.15, 0.45], [0.84, 1])
   const rotate = useTransform(scrollYProgress, [0.15, 0.45], [-2.5, 0])
-  const bg = deep(project.tint)
   const year = study?.meta.find((m) => m.label === 'year')?.value.split(' ')[0]
   const words = `${project.title} · `.repeat(3)
   return (
-    <div ref={ref} className="relative h-[165vh] md:h-[190vh]" style={{ background: bg }}>
+    <div
+      ref={(el) => {
+        ref.current = el
+        panelRef?.(el)
+      }}
+      data-i={index}
+      className="relative z-10 h-[165vh] md:h-[190vh]"
+    >
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden pt-14 md:justify-start md:pt-0">
         <p className="relative z-10 mx-auto w-full max-w-[1400px] px-5 font-mono text-[12.5px] text-white/55 md:px-10 md:pt-28">
           selected work · {index + 1} / {total}
@@ -1022,10 +1028,37 @@ export function CaseStudies() {
           <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
       </div>
-      {group.projects.map((p, i) => (
-        <ProjectPanel key={p.slug} project={p} index={i} total={group.projects.length} />
-      ))}
+      <CaseFlow projects={group.projects} />
     </section>
+  )
+}
+
+/**
+ * The panels share one background that sits behind them all; as each project reaches the middle of
+ * the screen the whole page fades to its colour, instead of the colours cutting at the panel edges.
+ */
+function CaseFlow({ projects }) {
+  const [active, setActive] = useState(0)
+  const panels = useRef([])
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(Number(e.target.dataset.i))),
+      { rootMargin: '-50% 0px -50% 0px' },
+    )
+    panels.current.forEach((el) => el && io.observe(el))
+    return () => io.disconnect()
+  }, [])
+  return (
+    <div className="relative">
+      <div
+        aria-hidden
+        className="sticky top-0 z-0 -mb-[100svh] h-[100svh] transition-[background-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ backgroundColor: deep(projects[active].tint) }}
+      />
+      {projects.map((p, i) => (
+        <ProjectPanel key={p.slug} project={p} index={i} total={projects.length} panelRef={(el) => (panels.current[i] = el)} />
+      ))}
+    </div>
   )
 }
 
