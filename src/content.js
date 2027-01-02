@@ -315,8 +315,8 @@ export const career = {
     {
       company: 'Verdis',
       logo: 'logo-verdis.png',
-      fit: '#022039',
-      tone: '#1d4d6b',
+      fit: '#00253d',
+      tone: '#005c9f',
       role: 'user interface designer',
       dates: 'mar 2024 – may 2024',
       start: 26,

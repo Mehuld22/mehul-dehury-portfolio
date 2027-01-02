@@ -1570,10 +1570,53 @@ export function Campaign() {
             now playing · experience
           </span>
           <span className="flex items-center gap-3">
-            <img src={img('coca-cola-gameplan.svg')} alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate" width={412} height={219} loading="lazy" className="hidden h-auto w-[72px] rounded bg-[#1a0606] px-2 py-1.5 sm:block" />
             udaipur — coca-cola all hands — 2026
           </span>
         </div>
+
+        {/* the campaign identity, given its own stage */}
+        <motion.div
+          className="relative mt-10 grid items-center gap-8 overflow-hidden rounded-[28px] bg-[#170404] p-6 ring-1 ring-white/10 md:mt-14 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-12 md:p-12"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.8, ease: EASE_OUT }}
+        >
+          <div aria-hidden className="pointer-events-none absolute -left-24 top-1/2 size-[520px] -translate-y-1/2 rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${COKE_RED} 0%, transparent 65%)` }} />
+          <motion.div
+            className="relative grid place-items-center rounded-2xl border border-white/10 bg-black/30 px-6 py-10 md:py-14"
+            initial={{ scale: 0.92 }}
+            whileInView={{ scale: 1 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 1, ease: EASE_OUT }}
+          >
+            <img src={img('coca-cola-gameplan.svg')} alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate" width={412} height={219} loading="lazy" className="relative h-auto w-[78%] max-w-[420px] drop-shadow-[0_0_30px_rgba(228,30,38,0.45)]" />
+            <span className="absolute left-4 top-4 font-mono text-[11px] text-white/50">campaign identity</span>
+            <span className="absolute bottom-4 right-4 font-mono text-[11px] text-white/50">ahm ’26</span>
+          </motion.div>
+          <div className="relative">
+            <p className="font-mono text-[12px] text-white/60">the theme</p>
+            <h3 className="mt-2 font-display text-[clamp(2.4rem,4.6vw,4.2rem)] font-medium leading-[0.92] tracking-[-0.05em] text-white">gameplan</h3>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {['ignite', 'adapt', 'celebrate'].map((w, k) => (
+                <motion.li
+                  key={w}
+                  className="rounded-full px-4 py-2 font-mono text-[12.5px] text-white"
+                  style={{ background: k === 0 ? COKE_RED : 'rgba(255,255,255,0.1)' }}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.3 + k * 0.12 }}
+                >
+                  {w}
+                </motion.li>
+              ))}
+            </ul>
+            <p className="mt-6 max-w-[40ch] text-[15px] leading-relaxed text-white/75">
+              the theme of the coca-cola india &amp; southwest asia all hands, udaipur 2026 — the mark behind all 162 creatives.
+            </p>
+          </div>
+        </motion.div>
 
       </div>
 
@@ -2046,8 +2089,10 @@ function yearsOf(r) {
  * at one optical size, keeping its own colours (badge-style marks keep their own little tile).
  */
 function CoMark({ r, className }) {
+  const filled = r.fit && (r.full || r.logo)
   const plate = clsx(
-    'relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-char/10 shadow-[0_1px_0_rgba(20,20,20,0.04),0_8px_20px_-14px_rgba(20,20,20,0.35)]',
+    'relative grid shrink-0 place-items-center overflow-hidden rounded-xl shadow-[0_1px_0_rgba(20,20,20,0.04),0_8px_20px_-14px_rgba(20,20,20,0.45)]',
+    filled ? 'ring-1 ring-black/10' : 'bg-white ring-1 ring-char/10',
     className,
   )
   let mark
@@ -2059,14 +2104,12 @@ function CoMark({ r, className }) {
     )
   else if (r.full)
     // a square badge logo (higlent): shown as its own rounded tile
-    mark = <img src={img(r.logo)} alt="" loading="lazy" className="aspect-square h-[66%] rounded-lg object-cover" />
+    // a square badge logo (higlent): the tile becomes the badge, the mark centred large
+    mark = <img src={img(r.logo)} alt="" loading="lazy" className="absolute left-1/2 top-1/2 h-[120%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2" />
   else if (r.fit)
     // a wordmark printed on its own colour (verdis): shown as a small badge
-    mark = (
-      <span className="grid h-[46%] w-[82%] place-items-center rounded-md" style={{ background: r.fit }}>
-        <img src={img(r.logo)} alt="" loading="lazy" className="h-full w-full object-contain" />
-      </span>
-    )
+    // a wordmark printed on its own colour (verdis): the tile takes that colour edge to edge
+    mark = <img src={img(r.logo)} alt="" loading="lazy" className="w-[86%] object-contain" />
   else
     mark = (
       <img
@@ -2077,7 +2120,11 @@ function CoMark({ r, className }) {
         style={r.zoom ? { transform: `scale(${Math.min(r.zoom, 1.25)})` } : undefined}
       />
     )
-  return <span className={plate}>{mark}</span>
+  return (
+    <span className={plate} style={filled ? { background: r.fit } : undefined}>
+      {mark}
+    </span>
+  )
 }
 
 export function Career() {
