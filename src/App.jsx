@@ -38,7 +38,7 @@ import { caseStudies } from './caseStudies.js'
 import { DELHI_PATH, INDIA, INDIA_PATH, STATES_PATH } from './indiaShape.js'
 import PillPit from './PillPit.jsx'
 import * as H from './Home.jsx'
-import { WorkStage } from './WorkStage.jsx'
+import * as S from './Studio.jsx'
 
 // smaller copies of the images the home page shows at card size; the full ones still open in the viewer
 const THUMBS = new Set(['binge.png', 'coke/app-download.jpg', 'coke/emcee.jpg', 'coke/face-off-results.jpg', 'coke/kakkar-teaser.jpg', 'coke/know-before.jpg', 'coke/lineup.jpg', 'coke/manganiyar.jpg', 'coke/speakers-day1.jpg', 'coke/speakers-day2.jpg', 'ullu-home.jpg', 'verdis.png', 'wp-home.png', 'wp-product.png', 'wp-welcome.png'])
@@ -2040,8 +2040,7 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const onDone = useCallback(() => setReady(true), [])
   const page = useCaseRoute()
-  const about = page === 'about'
-  const caseSlug = about ? null : page
+  const caseSlug = page === 'about' ? null : page
   const caseIndex = caseSlug ? C.work.caseStudies.projects.findIndex((p) => p.slug === caseSlug) : -1
   // fetch the case study pages quietly once the home page has settled, so opening one is instant
   useEffect(() => {
@@ -2054,7 +2053,7 @@ export default function App() {
   }, [ready])
   // the page behind overscroll matches the page: paper at home, ink on the project pages
   useEffect(() => {
-    document.body.style.backgroundColor = caseSlug ? '#0d0d0d' : '#0a0a0a'
+    document.body.style.backgroundColor = caseSlug ? '#0d0d0d' : '#161616'
   }, [caseSlug])
   return (
     <MotionConfig reducedMotion="user">
@@ -2064,7 +2063,7 @@ export default function App() {
         <Cursor />
         <ScrollProgress />
         <Header onCase={Boolean(caseSlug)} />
-        <main key={page ?? 'home'} className={caseSlug ? 'bg-ink text-white' : 'bg-sand text-char'}>
+        <main key={caseSlug ?? 'home'} className={caseSlug ? 'bg-ink text-white' : 'bg-sand text-char'}>
           {caseSlug && showcases[caseSlug] ? (
             <Suspense fallback={<div className="min-h-screen" />}>
               <Showcase sc={showcases[caseSlug]} />
@@ -2073,21 +2072,24 @@ export default function App() {
             <Suspense fallback={<div className="min-h-screen" />}>
               <CaseStudy study={caseStudies[caseSlug]} index={caseIndex} total={C.work.caseStudies.projects.length} />
             </Suspense>
-          ) : about ? (
+          ) : (
             <>
-              <H.Hero />
-              <H.Clients />
-              <H.Approach />
+              <div className="normal-case">
+                <S.StudioHero />
+                <S.ProcessLog />
+                <S.Tagline />
+                <S.WorkCards />
+              </div>
               <H.ClientWork />
               <H.Career />
               <H.Campaign />
-              <H.Services />
+              <div className="normal-case">
+                <S.ServiceTabs />
+              </div>
               <H.Education />
               <H.Playground />
               <H.Contact />
             </>
-          ) : (
-            <WorkStage />
           )}
         </main>
         {caseSlug && <FloatingBack key={`back-${caseSlug}`} />}
