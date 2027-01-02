@@ -306,14 +306,13 @@ export const betterPlace = {
   },
   wireframes: {
     heading: 'final designs',
-    sub: 'the low-fi wireframes taken to final screens — and one screen the flow needed that the wireframes didn’t have yet. switch to “wireframe” to compare.',
+    sub: 'the low-fi wireframes taken to final screens. switch to “wireframe” to compare.',
     note: 'the ngo, its event and the people on these screens are sample content, written for the designs.',
     items: [
       { screen: 'home', wire: 'bp-wire-2.jpg', title: 'home', body: 'recommendations sorted by level, with the monthly goal up top — the wireframe’s feed, with a reason to come back.' },
       { screen: 'ngo', wire: 'bp-wire-3.jpg', title: 'ngo page', body: 'a video from the team, reviews, friends going, and the same seven details on every ngo.' },
       { screen: 'confirm', wire: 'bp-wire-4.jpg', title: 're-confirm', body: 'one last look at the role, date, time and place before you sign up.' },
       { screen: 'done', wire: 'bp-wire-5.jpg', title: 'you’re in', body: 'the date lands in your calendar with a reminder a day before — the fix for “event in 10 minutes! oh no”.' },
-      { screen: 'rewards', title: 'your impact', body: 'level, monthly goal, badges, the ngo’s thank-you and friends — the account dashboard from the flow.' },
     ],
   },
   moreScreens: {

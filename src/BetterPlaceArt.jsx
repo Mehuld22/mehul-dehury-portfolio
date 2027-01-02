@@ -1412,7 +1412,7 @@ export function FinalScreens({ study }) {
           </button>
         ))}
       </div>
-      <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-5">
+      <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 xl:grid-cols-4">
         {f.items.map((it, i) => (
           <li key={it.screen}>
             <FadeUp delay={(i % 5) * 0.06}>
