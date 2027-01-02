@@ -466,78 +466,191 @@ function Glance({ study, onJump, firstKey }) {
 const PROCESS_ICON = { search: Search, target: Target, lightbulb: Lightbulb, pen: PenTool, flask: FlaskConical, quote: MessageSquareQuote }
 
 /** The design process as one row of stages: icon, what I did there, and the sections that tell it. */
+/**
+ * The design process as a stepper: the stages run down one side as a timeline, and the chosen one
+ * opens large beside it with what was done and where to read about it. It steps on by itself while
+ * on screen; hover, click or the arrow keys take over.
+ */
 function Process({ study, onJump, labelOf }) {
   const stages = study.process
-  const cols = { 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' }[stages.length] ?? 'lg:grid-cols-5'
+  const coreAt = Math.max(0, stages.findIndex((s) => s.core))
+  const [at, setAt] = useState(coreAt)
+  const [hold, setHold] = useState(false)
+  const ref = useRef(null)
+  const inView = useInView(ref, { amount: 0.4 })
+  const reduce = useReducedMotion()
+  const playing = inView && !hold && !reduce
+  useEffect(() => {
+    if (!playing) return
+    const t = setTimeout(() => setAt((a) => (a + 1) % stages.length), 5200)
+    return () => clearTimeout(t)
+  }, [playing, at, stages.length])
+  const list = useRef(null)
+  // on phones the stages are a sideways row: keep the chosen one in view
+  useEffect(() => {
+    const el = list.current
+    const li = el?.children[at]
+    if (!el || !li || el.scrollWidth <= el.clientWidth) return
+    el.scrollTo({ left: li.offsetLeft - 20, behavior: 'smooth' })
+  }, [at])
+  const s = stages[at]
+  const Icon = PROCESS_ICON[s.icon] ?? Compass
+  const keys = s.keys.filter((k) => study[k])
+  const core = stages[coreAt]
+  const pick = (i) => {
+    setAt(i)
+    setHold(true)
+  }
+  const onKey = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); pick((at + 1) % stages.length) }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); pick((at - 1 + stages.length) % stages.length) }
+  }
   return (
-    <section className="relative px-5 pb-24 md:px-8 md:pb-36">
+    <section ref={ref} className="relative px-5 pb-24 md:px-8 md:pb-36">
       <div className="mx-auto max-w-6xl">
         <Eyebrow icon={Workflow}>design process</Eyebrow>
-        <h2 className="mt-5 max-w-4xl font-display text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.08]">
-          {stages.map((s, i) => (
-            <span key={s.stage}>
-              {i > 0 && <span className="text-white/30"> → </span>}
-              <span style={s.core ? { color: 'var(--tint)' } : undefined}>{s.title ?? s.stage}</span>
-            </span>
-          ))}
+        <h2 className="mt-5 max-w-3xl font-display text-[clamp(2rem,4vw,3.4rem)] leading-[1.02] tracking-[-0.035em]">
+          {stages.length} stages. the heart of it: <span style={{ color: 'var(--tint)' }}>{core.title ?? core.stage}</span>.
         </h2>
-        <ol className={clsx('relative mt-12 grid gap-4 sm:grid-cols-2', cols)}>
-          {/* the thread that joins the stages on wide screens */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute left-8 right-8 top-[2.625rem] hidden h-px lg:block"
-            style={{ background: `linear-gradient(90deg, ${study.tint}, ${study.tint}33)` }}
-          />
-          {stages.map((s, i) => {
-            const Icon = PROCESS_ICON[s.icon] ?? Compass
-            const keys = s.keys.filter((k) => study[k])
-            return (
-              <FadeUp key={s.stage} delay={i * 0.07} className="h-full min-w-0">
-                <li
-                  className={clsx('relative flex h-full flex-col rounded-2xl border p-5', s.core ? 'border-transparent' : 'border-white/10 bg-ink-3')}
-                  style={s.core ? { background: `linear-gradient(160deg, ${study.tint}30, ${study.tint}0d 70%), var(--color-ink-3)`, boxShadow: `inset 0 0 0 1px ${study.tint}80` } : undefined}
-                >
-                  <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-5">
-                    <span
-                      className="relative grid size-11 shrink-0 place-items-center rounded-full"
-                      style={{ background: `color-mix(in srgb, ${study.tint} 18%, var(--color-ink-3))`, boxShadow: `inset 0 0 0 1px ${study.tint}66` }}
-                    >
-                      <Icon aria-hidden className="size-5" style={{ color: 'var(--tint)' }} strokeWidth={1.75} />
+
+        <div
+          className="mt-10 grid gap-5 md:mt-14 lg:grid-cols-[minmax(0,19rem)_1fr] lg:gap-8"
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
+          onPointerLeave={() => setHold(false)}
+        >
+          {/* the timeline */}
+          <ol
+            ref={list}
+            role="tablist"
+            aria-label="design process stages"
+            onKeyDown={onKey}
+            className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+          >
+            {stages.map((st, i) => {
+              const on = i === at
+              return (
+                <li key={st.stage} className="relative shrink-0 snap-start lg:shrink">
+                  {/* the thread between stages */}
+                  {i < stages.length - 1 && (
+                    <span aria-hidden className="absolute left-[1.35rem] top-11 hidden h-[calc(100%-2.75rem+0.25rem)] w-px bg-white/15 lg:block">
+                      <motion.span
+                        className="absolute inset-x-0 top-0 block"
+                        style={{ background: 'var(--tint)' }}
+                        initial={false}
+                        animate={{ height: i < at ? '100%' : '0%' }}
+                        transition={{ duration: 0.5 }}
+                      />
                     </span>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[11.5px] uppercase tracking-[0.2em]" style={{ color: 'var(--tint)' }}>
-                        {String(i + 1).padStart(2, '0')} · {s.stage}
-                      </p>
-                      <h3 className="mt-1 font-display text-2xl leading-tight">{s.title ?? s.stage}</h3>
-                    </div>
-                  </div>
-                  {s.core && (
-                    <p className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-black" style={{ background: 'var(--tint)' }}>
-                      <Sparkles aria-hidden className="size-3" strokeWidth={2} />
-                      core of this study
-                    </p>
                   )}
-                  <p className={clsx('text-sm leading-relaxed', s.core ? 'mt-3 text-white/85' : 'mt-3 text-white/70')}>{s.did}</p>
-                  {keys.length > 0 && (
-                    <ul className="mt-auto flex flex-wrap gap-1.5 pt-5">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => pick(i)}
+                    onMouseEnter={() => setAt(i)}
+                    className={clsx(
+                      'group flex w-full items-center gap-3 rounded-full py-2 pl-2 pr-4 text-left transition-colors duration-300 lg:rounded-2xl lg:py-3 lg:pr-3',
+                      on ? 'bg-ink-3' : 'hover:bg-white/[0.04]',
+                    )}
+                    style={on ? { boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--tint) 45%, transparent)' } : undefined}
+                  >
+                    <span
+                      className="relative grid size-8 shrink-0 place-items-center rounded-full font-mono text-[12px] transition-colors duration-300 lg:size-9"
+                      style={
+                        on || i < at
+                          ? { background: 'var(--tint)', color: '#fff' }
+                          : { boxShadow: 'inset 0 0 0 1px rgba(127,127,127,.35)' }
+                      }
+                    >
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-white/55">{st.stage}</span>
+                      <span className={clsx('block whitespace-nowrap font-display text-[17px] leading-tight lg:whitespace-normal lg:text-lg', on ? 'text-white' : 'text-white/70')}>
+                        {st.title ?? st.stage}
+                      </span>
+                    </span>
+                    {st.core && (
+                      <Sparkles aria-hidden className="ml-auto size-3.5 shrink-0" style={{ color: 'var(--tint)' }} strokeWidth={2} />
+                    )}
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+
+          {/* the chosen stage */}
+          <div
+            role="tabpanel"
+            className="relative min-h-[23rem] overflow-hidden rounded-3xl border border-white/10 p-6 md:min-h-[26rem] md:p-10"
+            style={{ background: `radial-gradient(120% 90% at 100% 0%, ${study.tint}26, transparent 60%), var(--color-ink-3)` }}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={at}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="relative flex h-full flex-col"
+              >
+                {/* the big stage number sits behind */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -right-2 -top-8 select-none font-display text-[clamp(8rem,18vw,14rem)] font-medium leading-none tracking-[-0.06em] md:-top-12"
+                  style={{ color: 'transparent', WebkitTextStroke: `1.5px color-mix(in srgb, ${study.tint} 40%, transparent)` }}
+                >
+                  {String(at + 1).padStart(2, '0')}
+                </span>
+                <span
+                  className="relative grid size-14 place-items-center rounded-2xl md:size-16"
+                  style={{ background: 'var(--tint)' }}
+                >
+                  <Icon aria-hidden className="size-7 text-white md:size-8" strokeWidth={1.6} />
+                </span>
+                <p className="relative mt-6 font-mono text-[12px] uppercase tracking-[0.2em]" style={{ color: 'var(--tint)' }}>
+                  step {String(at + 1).padStart(2, '0')} of {String(stages.length).padStart(2, '0')} · {s.stage}
+                  {s.core && ' · core of this study'}
+                </p>
+                <h3 className="relative mt-2 font-display text-[clamp(2.2rem,5vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white">
+                  {s.title ?? s.stage}
+                </h3>
+                <p className="relative mt-5 max-w-[38ch] text-[clamp(1.05rem,1.6vw,1.3rem)] leading-[1.5] text-white/75">{s.did}</p>
+                {keys.length > 0 && (
+                  <div className="relative mt-auto pt-8">
+                    <p className="font-mono text-[11.5px] text-white/50">read more in</p>
+                    <ul className="mt-2.5 flex flex-wrap gap-2">
                       {keys.map((k) => (
                         <li key={k}>
                           <button
                             type="button"
                             onClick={() => onJump(k)}
-                            className="whitespace-nowrap rounded-full border border-white/12 px-2.5 py-1 text-[11px] text-white/60 transition-colors duration-300 hover:border-white/40 hover:text-white"
+                            className="group/chip inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-[13px] text-white/75 transition-colors duration-300 hover:text-white"
+                            style={{ '--tw-ring-color': 'var(--tint)' }}
                           >
                             {labelOf(k)}
+                            <ArrowUpRight aria-hidden className="size-3.5 transition-transform duration-300 group-hover/chip:-translate-y-0.5 group-hover/chip:translate-x-0.5" />
                           </button>
                         </li>
                       ))}
                     </ul>
-                  )}
-                </li>
-              </FadeUp>
-            )
-          })}
-        </ol>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+            {/* time until the next stage */}
+            <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10">
+              <motion.span
+                key={`${at}-${playing}`}
+                className="absolute inset-y-0 left-0 block"
+                style={{ background: 'var(--tint)' }}
+                initial={{ width: '0%' }}
+                animate={{ width: playing ? '100%' : '0%' }}
+                transition={{ duration: playing ? 5.2 : 0.2, ease: 'linear' }}
+              />
+            </span>
+          </div>
+        </div>
       </div>
     </section>
   )

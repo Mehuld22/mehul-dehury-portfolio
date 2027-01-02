@@ -209,3 +209,12 @@ html.has-custom-cursor * {
 @media (prefers-reduced-motion: reduce) {
   .logo-drift > div { animation: none !important; }
 }
+
+/* ---------- coca-cola fizz ---------- */
+@keyframes fizz {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translateY(-260px) scale(1.1); opacity: 0; }
+}
+.fizz { animation: fizz 4s ease-in infinite; }
+@media (prefers-reduced-motion: reduce) { .fizz { animation: none; opacity: 0; } }

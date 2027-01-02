@@ -1318,7 +1318,7 @@ export function Services() {
 
 const COKE = '#a3121a'
 
-function CountTo({ to, className }) {
+function CountTo({ to, className, style }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, amount: 0.6 })
   const [n, setN] = useState(0)
@@ -1328,7 +1328,7 @@ function CountTo({ to, className }) {
     return () => c.stop()
   }, [inView, to])
   return (
-    <span ref={ref} className={className}>
+    <span ref={ref} className={className} style={style}>
       {n}
     </span>
   )
@@ -1380,9 +1380,122 @@ function PosterWall({ items, onOpen }) {
   )
 }
 
+/** The brand's sweep of ribbon behind the band, drawn in as it comes into view. */
+function Ribbon() {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, amount: 0.2 })
+  return (
+    <svg ref={ref} aria-hidden viewBox="0 0 1440 600" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-[6%] h-[46%] w-full">
+      <path d="M-40 420 C 260 180, 520 520, 820 330 S 1260 120, 1480 260" fill="none" stroke="white" strokeOpacity="0.1" strokeWidth="90" strokeLinecap="round" />
+      <motion.path
+        d="M-40 470 C 260 230, 520 570, 820 380 S 1260 170, 1480 310"
+        fill="none"
+        stroke="white"
+        strokeOpacity="0.55"
+        strokeWidth="3"
+        strokeLinecap="round"
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: inView ? 1 : 0 }}
+        transition={{ duration: 2.2, ease: EASE_OUT }}
+      />
+    </svg>
+  )
+}
+
+/** The headline number set in a crown cap, with fizz rising behind it. */
+function BottleCap({ value, label }) {
+  const teeth = 21
+  const pts = []
+  for (let k = 0; k < teeth * 2; k++) {
+    const r = k % 2 ? 188 : 200
+    const t = (k / (teeth * 2)) * Math.PI * 2
+    pts.push(`${(200 + r * Math.cos(t)).toFixed(1)},${(200 + r * Math.sin(t)).toFixed(1)}`)
+  }
+  return (
+    <div className="relative mx-auto w-[min(78vw,400px)] md:ml-auto md:mr-0">
+      {/* fizz */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-6 -top-10 bottom-0">
+        {Array.from({ length: 14 }, (_, k) => (
+          <span
+            key={k}
+            className="fizz absolute bottom-0 rounded-full border border-white/60"
+            style={{ left: `${(k * 37) % 100}%`, width: 6 + ((k * 5) % 12), height: 6 + ((k * 5) % 12), animationDelay: `${(k * 0.53) % 4}s`, animationDuration: `${3.2 + ((k * 7) % 10) / 4}s` }}
+          />
+        ))}
+      </div>
+      <motion.div
+        className="relative"
+        initial={{ rotate: -40, scale: 0.85, opacity: 0 }}
+        whileInView={{ rotate: 0, scale: 1, opacity: 1 }}
+        viewport={{ once: true, amount: 0.5 }}
+        transition={{ type: 'spring', stiffness: 90, damping: 14 }}
+      >
+        <svg viewBox="0 0 400 400" className="block w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]">
+          <polygon points={pts.join(' ')} fill="#fff" />
+          <circle cx="200" cy="200" r="160" fill="none" stroke={COKE} strokeOpacity="0.18" strokeWidth="2" />
+          <circle cx="200" cy="200" r="150" fill="none" stroke={COKE} strokeOpacity="0.12" strokeWidth="1" strokeDasharray="3 6" />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <CountTo to={value} className="block font-display text-[clamp(5.5rem,13vw,9.5rem)] font-medium leading-[0.8] tracking-[-0.07em] tabular-nums" style={{ color: COKE }} />
+          <p className="mt-3 max-w-[16ch] font-mono text-[12px] leading-snug text-black/65">{label}</p>
+        </div>
+      </motion.div>
+    </div>
+  )
+}
+
+/** One campaign phase: what it was for on the left, the pieces made for it on the right. */
+function PhaseRow({ phase, n, items, onOpen }) {
+  return (
+    <li className="grid gap-5 border-t border-white/25 py-8 md:grid-cols-[17rem_minmax(0,1fr)] md:gap-10 md:py-10">
+      <div>
+        <div className="flex items-center gap-3 font-mono text-[12px] text-white/70">
+          <span className="grid size-7 place-items-center rounded-full bg-white font-medium" style={{ color: COKE }}>{n}</span>
+          <span>phase {String(n).padStart(2, '0')} · {String(items.length).padStart(2, '0')} pieces</span>
+        </div>
+        <h4 className="mt-4 font-display text-[clamp(1.6rem,2.4vw,2.2rem)] font-medium leading-none tracking-[-0.04em] text-white">{phase.label}</h4>
+        <p className="mt-3 max-w-[30ch] font-mono text-[12.5px] leading-[1.7] text-white/75">{phase.note}</p>
+      </div>
+      <ul className="-mx-5 flex snap-x gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+        {items.map((it, k) => (
+          <motion.li
+            key={it.src}
+            className="shrink-0 snap-start"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, delay: k * 0.06, ease: EASE_OUT }}
+          >
+            <button
+              type="button"
+              onClick={() => onOpen(it.i)}
+              data-cursor="view"
+              data-cursor-label="view"
+              aria-label={`${it.title} — ${it.kind}, open larger`}
+              className="group block text-left"
+            >
+              <span
+                className="relative block h-[230px] overflow-hidden rounded-lg bg-black/30 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.8)] ring-1 ring-white/15 transition-transform duration-500 group-hover:-translate-y-1.5 md:h-[270px]"
+                style={{ aspectRatio: `${it.w} / ${it.h}`, maxWidth: '78vw' }}
+              >
+                <img src={thumb(it.src)} alt={`${it.title} — ${it.kind}`} loading="lazy" decoding="async" className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
+                {it.motion && (
+                  <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[11px] text-white">
+                    <span className="size-1.5 animate-pulse rounded-full bg-ember" /> animated
+                  </span>
+                )}
+              </span>
+              <span className="mt-3 block max-w-[220px] font-mono text-[11.5px] leading-snug text-white/70">{it.kind}</span>
+            </button>
+          </motion.li>
+        ))}
+      </ul>
+    </li>
+  )
+}
+
 export function Campaign() {
   const E = C.experience
-  const wide = useWide()
   const flat = E.phases.flatMap((p) => p.items.map((it) => ({ ...it, phase: p.label })))
   const items = flat.map((it, i) => ({ ...it, i }))
   const [open, setOpen] = useState(-1)
@@ -1404,12 +1517,9 @@ export function Campaign() {
   }, [open, flat.length])
   return (
     <section id="experience" aria-label="Recent experience" className="relative scroll-mt-0 overflow-hidden px-5 py-24 text-white md:px-10 md:py-32" style={{ background: COKE }}>
-      {/* a faint ribbon of light across the band, the one curve in an otherwise square page */}
-      <svg aria-hidden viewBox="0 0 1440 400" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-[34%] h-[38%] w-full opacity-[0.13]">
-        <path d="M0 250 C 240 120, 480 360, 760 220 S 1200 80, 1440 180" fill="none" stroke="white" strokeWidth="38" strokeLinecap="round" />
-      </svg>
+      <Ribbon />
       <div className="relative mx-auto max-w-[1400px]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/25 pb-5 font-mono text-[12.5px] text-white/70">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/25 pb-5 font-mono text-[12.5px] text-white/75">
           <span className="flex items-center gap-2">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-60" />
@@ -1420,56 +1530,40 @@ export function Campaign() {
           <span>udaipur — coca-cola all hands — 2026</span>
         </div>
 
-        <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-[1.25fr_1fr] md:items-end md:gap-16">
+        {/* who, what, and the one number */}
+        <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-[1.3fr_1fr] md:items-center md:gap-16">
           <div>
-            <p className="font-mono text-[12.5px] text-white/60">{E.lead}</p>
+            <p className="font-mono text-[12.5px] text-white/65">{E.lead}</p>
             <h2 className="mt-3 font-display text-[clamp(2.4rem,5.4vw,5.2rem)] font-medium leading-[0.95] tracking-[-0.05em] text-white">{E.role}</h2>
-            <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-[1.75] text-white/80">{E.body}</p>
+            <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-[1.75] text-white/85">{E.body}</p>
           </div>
-          {/* the one number that sums it up */}
-          <div className="md:text-right">
-            <CountTo to={E.designed} className="block font-display text-[clamp(7rem,17vw,15rem)] font-medium leading-[0.78] tracking-[-0.07em] text-white tabular-nums" />
-            <p className="mt-4 font-mono text-[12.5px] text-white/70 md:ml-auto md:max-w-[26ch]">creatives made for the campaign</p>
-          </div>
+          <BottleCap value={E.designed} label="creatives made for the campaign" />
         </div>
 
-        {/* the campaign as it ran: three phases on a line */}
-        <ol className="mt-16 grid gap-px overflow-hidden rounded-xl border border-white/20 bg-white/20 md:mt-20 md:grid-cols-3">
+        {/* the facts on a white label, read in one line */}
+        <div className="mt-14 grid grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] md:mt-20 md:grid-cols-[auto_repeat(4,minmax(0,1fr))]">
+          <div className="col-span-2 flex items-center gap-4 bg-[#1a0606] px-5 py-5 md:col-span-1 md:px-7">
+            <img src={img('coca-cola-gameplan.svg')} alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate" width={412} height={219} loading="lazy" className="h-auto w-[120px] md:w-[136px]" />
+            <span className="font-mono text-[11.5px] leading-snug text-white/70 md:hidden">the gameplan campaign</span>
+          </div>
+          {E.stats.map((st, k) => (
+            <div key={st.label} className={clsx('px-5 py-5 md:px-7 md:py-6', k % 2 && 'border-l border-black/10', k > 1 && 'border-t border-black/10 md:border-t-0', 'md:border-l md:border-black/10')}>
+              <dd className="font-display text-[clamp(2rem,3.4vw,2.8rem)] font-medium leading-none tracking-[-0.045em] tabular-nums" style={{ color: COKE }}>{st.value}</dd>
+              <dt className="mt-2 max-w-[20ch] font-mono text-[11.5px] leading-snug text-black/65">{st.label}</dt>
+            </div>
+          ))}
+        </div>
+
+        {/* the campaign as it ran: each phase with the work made for it */}
+        <div className="mt-16 flex flex-wrap items-end justify-between gap-4 md:mt-24">
+          <h3 className="font-display text-[clamp(1.8rem,3.2vw,2.8rem)] font-medium leading-none tracking-[-0.045em] text-white">the campaign, phase by phase</h3>
+          <p className="font-mono text-[12px] text-white/65">{flat.length} finals · tap any to see it full size</p>
+        </div>
+        <ol className="mt-8 border-b border-white/25">
           {E.phases.map((p, i) => (
-            <li key={p.id} className="relative p-5 md:p-7" style={{ background: COKE }}>
-              <div className="flex items-center justify-between font-mono text-[12px] text-white/60">
-                <span>phase {String(i + 1).padStart(2, '0')}</span>
-                <span>{String(p.items.length).padStart(2, '0')} pieces</span>
-              </div>
-              <h3 className="mt-4 font-display text-[clamp(1.5rem,2.2vw,2rem)] font-medium leading-none tracking-[-0.04em] text-white">{p.label}</h3>
-              <p className="mt-3 font-mono text-[12.5px] leading-[1.7] text-white/70">{p.note}</p>
-            </li>
+            <PhaseRow key={p.id} phase={p} n={i + 1} items={items.filter((it) => it.phase === p.label)} onOpen={setOpen} />
           ))}
         </ol>
-
-        <div className="mt-16 flex flex-wrap items-end justify-between gap-6 md:mt-20">
-          <div className="flex items-center gap-5">
-            <span className="rounded-lg bg-[#1a0606] px-5 py-4 ring-1 ring-white/10">
-              <img src={img('coca-cola-gameplan.svg')} alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate" width={412} height={219} loading="lazy" className="h-auto w-[130px] md:w-[150px]" />
-            </span>
-            <p className="max-w-[24ch] font-mono text-[12.5px] leading-[1.7] text-white/70">the gameplan campaign, as employees saw it — {flat.length} finals below.</p>
-          </div>
-          <dl className="flex flex-wrap gap-x-10 gap-y-4">
-            {E.stats
-              .filter((st) => !st.label.startsWith('finals'))
-              .map((st) => (
-                <div key={st.label}>
-                  <dd className="font-display text-[2.2rem] font-medium leading-none tracking-[-0.04em] text-white">{st.value}</dd>
-                  <dt className="mt-1.5 max-w-[18ch] font-mono text-[11.5px] leading-snug text-white/60">{st.label}</dt>
-                </div>
-              ))}
-          </dl>
-        </div>
-
-        <div className="mt-12">
-          {wide ? <PosterWall items={items} onOpen={setOpen} /> : <PosterSwipe items={items} onOpen={setOpen} />}
-        </div>
-        <p className="mt-6 hidden font-mono text-[12px] text-white/55 md:block">tap any poster to see it full size.</p>
       </div>
 
       <AnimatePresence>
