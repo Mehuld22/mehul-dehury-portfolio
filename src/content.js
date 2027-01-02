@@ -259,7 +259,7 @@ export const career = {
   roles: [
     {
       company: 'Higlent Ventures',
-      logo: 'logo-higlent.svg',
+      logo: 'logo-higlent.png',
       full: true,
       fit: '#24352e',
       tone: '#24463a',
