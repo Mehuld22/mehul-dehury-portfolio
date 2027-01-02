@@ -1387,17 +1387,6 @@ function Ribbon() {
   return (
     <svg ref={ref} aria-hidden viewBox="0 0 1440 600" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-[6%] h-[46%] w-full">
       <path d="M-40 420 C 260 180, 520 520, 820 330 S 1260 120, 1480 260" fill="none" stroke="white" strokeOpacity="0.1" strokeWidth="90" strokeLinecap="round" />
-      <motion.path
-        d="M-40 470 C 260 230, 520 570, 820 380 S 1260 170, 1480 310"
-        fill="none"
-        stroke="white"
-        strokeOpacity="0.55"
-        strokeWidth="3"
-        strokeLinecap="round"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: inView ? 1 : 0 }}
-        transition={{ duration: 2.2, ease: EASE_OUT }}
-      />
     </svg>
   )
 }
@@ -1412,23 +1401,13 @@ function BottleCap({ value, label }) {
     pts.push(`${(200 + r * Math.cos(t)).toFixed(1)},${(200 + r * Math.sin(t)).toFixed(1)}`)
   }
   return (
-    <div className="relative mx-auto w-[min(78vw,400px)] md:ml-auto md:mr-0">
-      {/* fizz */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-6 -top-10 bottom-0">
-        {Array.from({ length: 14 }, (_, k) => (
-          <span
-            key={k}
-            className="fizz absolute bottom-0 rounded-full border border-white/60"
-            style={{ left: `${(k * 37) % 100}%`, width: 6 + ((k * 5) % 12), height: 6 + ((k * 5) % 12), animationDelay: `${(k * 0.53) % 4}s`, animationDuration: `${3.2 + ((k * 7) % 10) / 4}s` }}
-          />
-        ))}
-      </div>
+    <div className="relative mx-auto w-[min(64vw,300px)] md:ml-auto md:mr-0">
       <motion.div
         className="relative"
-        initial={{ rotate: -40, scale: 0.85, opacity: 0 }}
-        whileInView={{ rotate: 0, scale: 1, opacity: 1 }}
+        initial={{ scale: 0.92, opacity: 0 }}
+        whileInView={{ scale: 1, opacity: 1 }}
         viewport={{ once: true, amount: 0.5 }}
-        transition={{ type: 'spring', stiffness: 90, damping: 14 }}
+        transition={{ duration: 0.7, ease: EASE_OUT }}
       >
         <svg viewBox="0 0 400 400" className="block w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]">
           <polygon points={pts.join(' ')} fill="#fff" />
@@ -1436,61 +1415,48 @@ function BottleCap({ value, label }) {
           <circle cx="200" cy="200" r="150" fill="none" stroke={COKE} strokeOpacity="0.12" strokeWidth="1" strokeDasharray="3 6" />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <CountTo to={value} className="block font-display text-[clamp(5.5rem,13vw,9.5rem)] font-medium leading-[0.8] tracking-[-0.07em] tabular-nums" style={{ color: COKE }} />
-          <p className="mt-3 max-w-[16ch] font-mono text-[12px] leading-snug text-black/65">{label}</p>
+          <CountTo to={value} className="block font-display text-[clamp(4.2rem,9vw,7rem)] font-medium leading-[0.8] tracking-[-0.07em] tabular-nums" style={{ color: COKE }} />
+          <p className="mt-2.5 max-w-[19ch] font-mono text-[11.5px] leading-snug text-black/65">{label}</p>
         </div>
       </motion.div>
     </div>
   )
 }
 
-/** One campaign phase: what it was for on the left, the pieces made for it on the right. */
-function PhaseRow({ phase, n, items, onOpen }) {
+/** One campaign phase: its lead poster, what the phase was for, and how many pieces it held. */
+function PhaseCard({ phase, n, items, onOpen }) {
+  const lead = items.find((it) => it.highlight) ?? items[0]
   return (
-    <li className="grid gap-5 border-t border-white/25 py-8 md:grid-cols-[17rem_minmax(0,1fr)] md:gap-10 md:py-10">
-      <div>
-        <div className="flex items-center gap-3 font-mono text-[12px] text-white/70">
-          <span className="grid size-7 place-items-center rounded-full bg-white font-medium" style={{ color: COKE }}>{n}</span>
-          <span>phase {String(n).padStart(2, '0')} · {String(items.length).padStart(2, '0')} pieces</span>
-        </div>
-        <h4 className="mt-4 font-display text-[clamp(1.6rem,2.4vw,2.2rem)] font-medium leading-none tracking-[-0.04em] text-white">{phase.label}</h4>
-        <p className="mt-3 max-w-[30ch] font-mono text-[12.5px] leading-[1.7] text-white/75">{phase.note}</p>
-      </div>
-      <ul className="-mx-5 flex snap-x gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-        {items.map((it, k) => (
-          <motion.li
-            key={it.src}
-            className="shrink-0 snap-start"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.5, delay: k * 0.06, ease: EASE_OUT }}
-          >
-            <button
-              type="button"
-              onClick={() => onOpen(it.i)}
-              data-cursor="view"
-              data-cursor-label="view"
-              aria-label={`${it.title} — ${it.kind}, open larger`}
-              className="group block text-left"
-            >
-              <span
-                className="relative block h-[230px] overflow-hidden rounded-lg bg-black/30 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.8)] ring-1 ring-white/15 transition-transform duration-500 group-hover:-translate-y-1.5 md:h-[270px]"
-                style={{ aspectRatio: `${it.w} / ${it.h}`, maxWidth: '78vw' }}
-              >
-                <img src={thumb(it.src)} alt={`${it.title} — ${it.kind}`} loading="lazy" decoding="async" className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
-                {it.motion && (
-                  <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[11px] text-white">
-                    <span className="size-1.5 animate-pulse rounded-full bg-ember" /> animated
-                  </span>
-                )}
-              </span>
-              <span className="mt-3 block max-w-[220px] font-mono text-[11.5px] leading-snug text-white/70">{it.kind}</span>
-            </button>
-          </motion.li>
-        ))}
-      </ul>
-    </li>
+    <motion.li
+      className="flex flex-col"
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.6, delay: n * 0.08, ease: EASE_OUT }}
+    >
+      <button
+        type="button"
+        onClick={() => onOpen(lead.i)}
+        data-cursor="view"
+        data-cursor-label="view"
+        aria-label={`${phase.label}: ${lead.title}, open larger`}
+        className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-black/30 ring-1 ring-white/15"
+      >
+        <img src={thumb(lead.src)} alt={`${lead.title} — ${lead.kind}`} loading="lazy" decoding="async" className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
+        <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" />
+        <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 font-mono text-[11.5px]" style={{ color: COKE }}>
+          {items.length} {items.length === 1 ? 'piece' : 'pieces'} →
+        </span>
+        {lead.motion && (
+          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[11px] text-white">
+            <span className="size-1.5 animate-pulse rounded-full bg-ember" /> animated
+          </span>
+        )}
+      </button>
+      <p className="mt-5 font-mono text-[12px] text-white/70">phase {String(n).padStart(2, '0')}</p>
+      <h4 className="mt-1.5 font-display text-[clamp(1.5rem,2vw,1.9rem)] font-medium leading-none tracking-[-0.04em] text-white">{phase.label}</h4>
+      <p className="mt-2.5 max-w-[34ch] font-mono text-[12.5px] leading-[1.7] text-white/75">{phase.note}</p>
+    </motion.li>
   )
 }
 
@@ -1527,41 +1493,40 @@ export function Campaign() {
             </span>
             now playing · experience
           </span>
-          <span>udaipur — coca-cola all hands — 2026</span>
+          <span className="flex items-center gap-3">
+            <img src={img('coca-cola-gameplan.svg')} alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate" width={412} height={219} loading="lazy" className="hidden h-auto w-[72px] rounded bg-[#1a0606] px-2 py-1.5 sm:block" />
+            udaipur — coca-cola all hands — 2026
+          </span>
         </div>
 
         {/* who, what, and the one number */}
         <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-[1.3fr_1fr] md:items-center md:gap-16">
           <div>
             <p className="font-mono text-[12.5px] text-white/65">{E.lead}</p>
-            <h2 className="mt-3 font-display text-[clamp(2.4rem,5.4vw,5.2rem)] font-medium leading-[0.95] tracking-[-0.05em] text-white">{E.role}</h2>
+            <h2 className="mt-3 max-w-[16ch] font-display text-[clamp(2.1rem,4.2vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white">{E.role}</h2>
             <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-[1.75] text-white/85">{E.body}</p>
           </div>
           <BottleCap value={E.designed} label="creatives made for the campaign" />
         </div>
 
         {/* the facts on a white label, read in one line */}
-        <div className="mt-14 grid grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] md:mt-20 md:grid-cols-[auto_repeat(4,minmax(0,1fr))]">
-          <div className="col-span-2 flex items-center gap-4 bg-[#1a0606] px-5 py-5 md:col-span-1 md:px-7">
-            <img src={img('coca-cola-gameplan.svg')} alt="Coca-Cola India & Southwest Asia — Gameplan: ignite, adapt, celebrate" width={412} height={219} loading="lazy" className="h-auto w-[120px] md:w-[136px]" />
-            <span className="font-mono text-[11.5px] leading-snug text-white/70 md:hidden">the gameplan campaign</span>
-          </div>
+        <dl className="mt-14 grid grid-cols-2 overflow-hidden rounded-2xl bg-white md:mt-16 md:grid-cols-4">
           {E.stats.map((st, k) => (
-            <div key={st.label} className={clsx('px-5 py-5 md:px-7 md:py-6', k % 2 && 'border-l border-black/10', k > 1 && 'border-t border-black/10 md:border-t-0', 'md:border-l md:border-black/10')}>
-              <dd className="font-display text-[clamp(2rem,3.4vw,2.8rem)] font-medium leading-none tracking-[-0.045em] tabular-nums" style={{ color: COKE }}>{st.value}</dd>
+            <div key={st.label} className={clsx('px-5 py-5 md:px-7 md:py-6', k % 2 && 'border-l border-black/10', k > 1 && 'border-t border-black/10 md:border-t-0', k > 0 && 'md:border-l')}>
+              <dd className="font-display text-[clamp(1.8rem,3vw,2.5rem)] font-medium leading-none tracking-[-0.045em] tabular-nums" style={{ color: COKE }}>{st.value}</dd>
               <dt className="mt-2 max-w-[20ch] font-mono text-[11.5px] leading-snug text-black/65">{st.label}</dt>
             </div>
           ))}
-        </div>
+        </dl>
 
         {/* the campaign as it ran: each phase with the work made for it */}
         <div className="mt-16 flex flex-wrap items-end justify-between gap-4 md:mt-24">
-          <h3 className="font-display text-[clamp(1.8rem,3.2vw,2.8rem)] font-medium leading-none tracking-[-0.045em] text-white">the campaign, phase by phase</h3>
-          <p className="font-mono text-[12px] text-white/65">{flat.length} finals · tap any to see it full size</p>
+          <h3 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-medium leading-none tracking-[-0.045em] text-white">three phases, {flat.length} finals</h3>
+          <p className="font-mono text-[12px] text-white/70">tap a poster to flip through the phase</p>
         </div>
-        <ol className="mt-8 border-b border-white/25">
+        <ol className="mt-8 grid gap-5 md:grid-cols-3 md:gap-6">
           {E.phases.map((p, i) => (
-            <PhaseRow key={p.id} phase={p} n={i + 1} items={items.filter((it) => it.phase === p.label)} onOpen={setOpen} />
+            <PhaseCard key={p.id} phase={p} n={i + 1} items={items.filter((it) => it.phase === p.label)} onOpen={setOpen} />
           ))}
         </ol>
       </div>
