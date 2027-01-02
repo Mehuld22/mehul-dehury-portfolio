@@ -2353,6 +2353,7 @@ function RoleCard({ r, on, className }) {
         {r.link && (
           <a
             href={r.link.href}
+            {...(r.link.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
             onClick={(e) => {
               if (r.link.href.startsWith('#') && !r.link.href.startsWith('#/')) {
                 e.preventDefault()
@@ -2361,7 +2362,7 @@ function RoleCard({ r, on, className }) {
             }}
             className="inline-flex items-center gap-1.5 border-b border-char/40 pb-0.5 font-mono text-[12.5px] text-char hover:border-ember hover:text-ember"
           >
-            {r.link.label} <ArrowRight className="size-3.5" />
+            {r.link.label} {r.link.href.startsWith('http') ? <ArrowUpRight className="size-3.5" /> : <ArrowRight className="size-3.5" />}
           </a>
         )}
       </div>
