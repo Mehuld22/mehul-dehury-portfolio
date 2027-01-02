@@ -107,7 +107,73 @@ export function Ecosystem() {
         </div>
 
         {/* phones: one card per brand, swiped through, each saying how the work came in */}
-        <PhoneSwipe label="clients" tone="#e03c24" className="mt-9" cardClass="w-[74%]">
+        <PhoneSwipe
+          label="clients"
+          tone="#e03c24"
+          className="mt-9"
+          cardClass="w-[74%]"
+          focus
+          auto={3400}
+          header={(at) => {
+            const b = brands[at]
+            const g = groups.find((x) => x.name === b.channel)
+            const Wire = ({ delay }) => (
+              <span className="relative mx-1 h-px flex-1 bg-[#e03c24]/40">
+                {!reduce && (
+                  <motion.span
+                    key={`${at}-${delay}`}
+                    className="absolute -top-[3px] size-[7px] rounded-full bg-[#e03c24]"
+                    initial={{ left: '0%', opacity: 0 }}
+                    animate={{ left: ['0%', '100%'], opacity: [0, 1, 1, 0] }}
+                    transition={{ duration: 1.1, delay, repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' }}
+                  />
+                )}
+              </span>
+            )
+            return (
+              <div className="relative mb-5 overflow-hidden rounded-2xl border border-char/12 bg-[#f6f4ef] px-3 py-4">
+                <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70 [background-image:radial-gradient(rgba(20,20,20,0.09)_1px,transparent_1px)] [background-size:18px_18px]" />
+                <div className="relative flex justify-between px-1 font-mono text-[10.5px] text-char/45">
+                  <span>designer</span>
+                  <span>through</span>
+                  <span>for</span>
+                </div>
+                <div className="relative mt-2.5 flex items-center">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-char font-logo text-[14px] text-sand shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)]">MD</span>
+                  <Wire delay={0} />
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={b.channel}
+                      className="shrink-0 rounded-full bg-char px-3 py-2 text-center"
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.85 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <span className="block text-[12.5px] font-medium leading-none !text-sand">{b.channel}</span>
+                      <span className="mt-1 block font-mono text-[10px] leading-none text-[#e03c24]">{g?.year || '—'}</span>
+                    </motion.span>
+                  </AnimatePresence>
+                  <Wire delay={0.55} />
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={b.name}
+                      className="grid h-11 w-[74px] shrink-0 place-items-center rounded-xl border border-[#e03c24] bg-white shadow-[0_10px_24px_-14px_rgba(224,60,36,0.8)]"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <span className="origin-center scale-[0.62] brightness-0 opacity-85">
+                        <Logo logo={b} />
+                      </span>
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
+              </div>
+            )
+          }}
+        >
           {brands.map((b) => {
             const g = groups.find((x) => x.name === b.channel)
             return (

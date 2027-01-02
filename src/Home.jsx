@@ -1267,32 +1267,54 @@ function ClientCard({ p, i }) {
  * Phones only: a row of cards you swipe through, snapping one at a time, with the next card peeking
  * in, dots you can tap and a counter. Desktop never renders it.
  */
-export function PhoneSwipe({ children, label, tone = '#141414', className, cardClass = 'w-[84%]', dark = false }) {
+export function PhoneSwipe({ children, label, tone = '#141414', className, cardClass = 'w-[84%]', dark = false, focus = false, onChange, apiRef, header, auto = 0 }) {
   const row = useRef(null)
+  const box = useRef(null)
   const items = Children.toArray(children)
   const [at, setAt] = useState(0)
+  const [touched, setTouched] = useState(false)
+  const inView = useInView(box, { amount: 0.5 })
+  const reduce = useReducedMotion()
   const onScroll = () => {
     const el = row.current
     if (!el) return
     const w = el.firstElementChild?.getBoundingClientRect().width || el.clientWidth
-    setAt(Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / (w + 12)))))
+    const i = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / (w + 12))))
+    if (i !== at) {
+      setAt(i)
+      onChange?.(i)
+    }
   }
   const go = (i) => {
     const el = row.current
     const card = el?.children[i]
     if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 20, behavior: 'smooth' })
   }
+  if (apiRef) apiRef.current = { go: (i) => (setTouched(true), go(i)) }
+  // moves on by itself while on screen, until someone touches it
+  useEffect(() => {
+    if (!auto || !inView || touched || reduce) return
+    const t = setTimeout(() => go((at + 1) % items.length), auto)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, inView, touched, reduce, at])
   return (
-    <div className={clsx('min-w-0 md:hidden', className)}>
+    <div ref={box} className={clsx('min-w-0 md:hidden', className)}>
+      {header?.(at, (i) => (setTouched(true), go(i)))}
       <div
         ref={row}
         onScroll={onScroll}
+        onTouchStart={() => setTouched(true)}
         role="region"
         aria-label={label}
-        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((c, i) => (
-          <div key={i} className={clsx('shrink-0 snap-start', cardClass)}>
+          <div
+            key={i}
+            className={clsx('shrink-0 snap-start transition-[transform,opacity] duration-500 ease-out', cardClass)}
+            style={focus ? { transform: i === at ? 'none' : 'scale(0.93)', opacity: i === at ? 1 : 0.55, transformOrigin: i < at ? 'right center' : 'left center' } : undefined}
+          >
             {c}
           </div>
         ))}
@@ -1300,14 +1322,19 @@ export function PhoneSwipe({ children, label, tone = '#141414', className, cardC
       <div className="mt-5 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           {items.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`go to ${i + 1}`}
-              onClick={() => go(i)}
-              className="grid h-6 place-items-center"
-            >
-              <span className="block h-1.5 rounded-full transition-all duration-300" style={{ width: i === at ? 22 : 6, background: i === at ? tone : dark ? 'rgba(255,255,255,0.35)' : 'rgba(20,20,20,0.2)' }} />
+            <button key={i} type="button" aria-label={`go to ${i + 1}`} onClick={() => (setTouched(true), go(i))} className="grid h-6 place-items-center">
+              <span className="block h-1.5 overflow-hidden rounded-full transition-all duration-300" style={{ width: i === at ? 22 : 6, background: dark ? 'rgba(255,255,255,0.35)' : 'rgba(20,20,20,0.2)' }}>
+                {i === at && (
+                  <motion.span
+                    key={`${at}-${touched}`}
+                    className="block h-full rounded-full"
+                    style={{ background: tone }}
+                    initial={{ width: auto && !touched && !reduce ? '0%' : '100%' }}
+                    animate={{ width: '100%' }}
+                    transition={{ duration: auto && !touched && !reduce ? auto / 1000 : 0, ease: 'linear' }}
+                  />
+                )}
+              </span>
             </button>
           ))}
         </div>
@@ -2422,7 +2449,61 @@ export function Career() {
         </div>
 
         {/* the roles, on a line that fills as you read down */}
-        <PhoneSwipe label="roles" tone="#e03c24" cardClass="w-[88%]">
+        <PhoneSwipe
+          label="roles"
+          tone="#e03c24"
+          cardClass="w-[88%]"
+          focus
+          header={(at, jump) => (
+            <div className="relative mb-5 overflow-hidden rounded-2xl border border-char/12 bg-[#f6f4ef] p-4">
+              <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(20,20,20,0.08)_1px,transparent_1px)] [background-size:18px_18px]" />
+              <div className="relative flex items-center justify-between">
+                <span className="flex items-center gap-2 font-mono text-[11px] text-char/55">
+                  <span className="size-2 animate-pulse rounded-full" style={{ background: roles[at].tone }} />
+                  {roles[at].now ? 'now' : roles[at].dates}
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-char/45">
+                  {String(at + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+                </span>
+              </div>
+              {/* the years, each role a bar; the one on screen lights up, tap one to go there */}
+              <div className="relative mt-3 flex justify-between font-mono text-[10.5px] text-char/40">
+                {[2022, 2023, 2024, 2025, 2026].map((y) => (
+                  <span key={y}>{String(y).slice(2)}</span>
+                ))}
+              </div>
+              <ul className="relative mt-2 space-y-1.5">
+                {roles.map((r, i) => (
+                  <li key={r.company}>
+                    <button type="button" onClick={() => jump(i)} aria-label={`go to ${r.company}`} className="relative block h-3.5 w-full rounded-full bg-char/[0.06]">
+                      <motion.span
+                        className="absolute inset-y-0 rounded-full"
+                        style={{ left: `${(r.start / span) * 100}%`, width: `${Math.max(3, ((r.end - r.start + 1) / span) * 100)}%`, background: r.tone }}
+                        animate={{ opacity: i === at ? 1 : 0.28 }}
+                        transition={{ duration: 0.3 }}
+                      />
+                      {i === at && (
+                        <motion.span layoutId="role-pin" className="absolute -top-0.5 size-[18px] rounded-full border-2 bg-white shadow" style={{ borderColor: r.tone, left: `calc(${(r.start / span) * 100}% - 9px)` }} />
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={at}
+                  className="relative mt-3 truncate text-[14px] font-medium tracking-[-0.02em] text-char"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  {roles[at].company.toLowerCase()} <span className="font-mono text-[11.5px] font-normal text-char/50">· {roles[at].place}</span>
+                </motion.p>
+              </AnimatePresence>
+            </div>
+          )}
+        >
           {roles.map((r) => (
             <RoleCard key={r.company} r={r} on />
           ))}
