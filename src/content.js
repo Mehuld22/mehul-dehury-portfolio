@@ -246,10 +246,10 @@ export const contact = {
 
 export const nav = [
   { label: 'work', href: '#work' },
-  { label: 'experience', href: '#career' },
-  { label: 'coca-cola', href: '#experience' },
-  { label: 'services', href: '#services' },
-  { label: 'contact', href: '#contact' },
+  { label: 'about', href: '#/about' },
+  { label: 'experience', href: '#/about/career' },
+  { label: 'services', href: '#/about/services' },
+  { label: 'contact', href: '#/about/contact' },
 ]
 
 /* experience, from linkedin (and the resume where linkedin is cut short): start/end are months counted from jan 2022 (0) */

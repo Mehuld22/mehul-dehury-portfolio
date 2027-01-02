@@ -14,7 +14,7 @@ import { DeviceStage, Logo, thumb } from './App.jsx'
 import { INDIA, INDIA_PATH } from './indiaShape.js'
 import AnchorGame from './Game.jsx'
 
-export const SAND = '#161616'
+export const SAND = '#0a0a0a'
 export const CHAR = '#ece9e2'
 
 const pillDark =
