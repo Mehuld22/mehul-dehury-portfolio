@@ -491,7 +491,7 @@ function Process({ study, onJump, labelOf }) {
     const el = list.current
     const li = el?.children[at]
     if (!el || !li || el.scrollWidth <= el.clientWidth) return
-    el.scrollTo({ left: li.offsetLeft - 20, behavior: 'smooth' })
+    el.scrollTo({ left: el.scrollLeft + li.getBoundingClientRect().left - el.getBoundingClientRect().left - 20, behavior: 'smooth' })
   }, [at])
   const s = stages[at]
   const Icon = PROCESS_ICON[s.icon] ?? Compass
@@ -514,7 +514,7 @@ function Process({ study, onJump, labelOf }) {
         </h2>
 
         <div
-          className="mt-10 grid gap-5 md:mt-14 lg:grid-cols-[minmax(0,19rem)_1fr] lg:gap-8"
+          className="mt-8 grid gap-4 md:mt-14 md:gap-5 lg:grid-cols-[minmax(0,19rem)_1fr] lg:gap-8"
           onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
           onPointerLeave={() => setHold(false)}
         >
@@ -524,7 +524,7 @@ function Process({ study, onJump, labelOf }) {
             role="tablist"
             aria-label="design process stages"
             onKeyDown={onKey}
-            className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+            className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {stages.map((st, i) => {
               const on = i === at
@@ -549,13 +549,13 @@ function Process({ study, onJump, labelOf }) {
                     onClick={() => pick(i)}
                     onMouseEnter={() => setAt(i)}
                     className={clsx(
-                      'group flex w-full items-center gap-3 rounded-full py-2 pl-2 pr-4 text-left transition-colors duration-300 lg:rounded-2xl lg:py-3 lg:pr-3',
+                      'group flex w-full items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-left transition-colors duration-300 lg:gap-3 lg:rounded-2xl lg:py-3 lg:pl-2 lg:pr-3',
                       on ? 'bg-ink-3' : 'hover:bg-white/[0.04]',
                     )}
                     style={on ? { boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--tint) 45%, transparent)' } : undefined}
                   >
                     <span
-                      className="relative grid size-8 shrink-0 place-items-center rounded-full font-mono text-[12px] transition-colors duration-300 lg:size-9"
+                      className="relative grid size-7 shrink-0 place-items-center rounded-full font-mono text-[11px] transition-colors duration-300 lg:size-9 lg:text-[12px]"
                       style={
                         on || i < at
                           ? { background: 'var(--tint)', color: '#fff' }
@@ -565,13 +565,13 @@ function Process({ study, onJump, labelOf }) {
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-white/55">{st.stage}</span>
-                      <span className={clsx('block whitespace-nowrap font-display text-[17px] leading-tight lg:whitespace-normal lg:text-lg', on ? 'text-white' : 'text-white/70')}>
+                      <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] text-white/55 lg:block">{st.stage}</span>
+                      <span className={clsx('block whitespace-nowrap font-display text-[15px] leading-tight lg:whitespace-normal lg:text-lg', on ? 'text-white' : 'text-white/70')}>
                         {st.title ?? st.stage}
                       </span>
                     </span>
                     {st.core && (
-                      <Sparkles aria-hidden className="ml-auto size-3.5 shrink-0" style={{ color: 'var(--tint)' }} strokeWidth={2} />
+                      <Sparkles aria-hidden className="ml-auto hidden size-3.5 shrink-0 lg:block" style={{ color: 'var(--tint)' }} strokeWidth={2} />
                     )}
                   </button>
                 </li>
@@ -582,7 +582,7 @@ function Process({ study, onJump, labelOf }) {
           {/* the chosen stage */}
           <div
             role="tabpanel"
-            className="relative min-h-[23rem] overflow-hidden rounded-3xl border border-white/10 p-6 md:min-h-[26rem] md:p-10"
+            className="relative overflow-hidden rounded-2xl border border-white/10 p-5 md:min-h-[26rem] md:rounded-3xl md:p-10"
             style={{ background: `radial-gradient(120% 90% at 100% 0%, ${study.tint}26, transparent 60%), var(--color-ink-3)` }}
           >
             <AnimatePresence mode="wait">
@@ -597,27 +597,27 @@ function Process({ study, onJump, labelOf }) {
                 {/* the big stage number sits behind */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute -right-2 -top-8 select-none font-display text-[clamp(8rem,18vw,14rem)] font-medium leading-none tracking-[-0.06em] md:-top-12"
+                  className="pointer-events-none absolute -right-1 -top-5 select-none font-display text-[6.5rem] md:-right-2 md:text-[clamp(8rem,18vw,14rem)] font-medium leading-none tracking-[-0.06em] md:-top-12"
                   style={{ color: 'transparent', WebkitTextStroke: `1.5px color-mix(in srgb, ${study.tint} 40%, transparent)` }}
                 >
                   {String(at + 1).padStart(2, '0')}
                 </span>
                 <span
-                  className="relative grid size-14 place-items-center rounded-2xl md:size-16"
+                  className="relative grid size-11 place-items-center rounded-xl md:size-16 md:rounded-2xl"
                   style={{ background: 'var(--tint)' }}
                 >
-                  <Icon aria-hidden className="size-7 text-white md:size-8" strokeWidth={1.6} />
+                  <Icon aria-hidden className="size-5 text-white md:size-8" strokeWidth={1.6} />
                 </span>
-                <p className="relative mt-6 font-mono text-[12px] uppercase tracking-[0.2em]" style={{ color: 'var(--tint)' }}>
+                <p className="relative mt-5 font-mono text-[11px] uppercase tracking-[0.16em] md:mt-6 md:text-[12px] md:tracking-[0.2em]" style={{ color: 'var(--tint)' }}>
                   step {String(at + 1).padStart(2, '0')} of {String(stages.length).padStart(2, '0')} · {s.stage}
                   {s.core && ' · core of this study'}
                 </p>
-                <h3 className="relative mt-2 font-display text-[clamp(2.2rem,5vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white">
+                <h3 className="relative mt-2 font-display text-[clamp(1.9rem,5vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white">
                   {s.title ?? s.stage}
                 </h3>
-                <p className="relative mt-5 max-w-[38ch] text-[clamp(1.05rem,1.6vw,1.3rem)] leading-[1.5] text-white/75">{s.did}</p>
+                <p className="relative mt-3 max-w-[38ch] text-[clamp(1rem,1.6vw,1.3rem)] leading-[1.55] text-white/75 md:mt-5">{s.did}</p>
                 {keys.length > 0 && (
-                  <div className="relative mt-auto pt-8">
+                  <div className="relative mt-auto pt-6 md:pt-8">
                     <p className="font-mono text-[11.5px] text-white/50">read more in</p>
                     <ul className="mt-2.5 flex flex-wrap gap-2">
                       {keys.map((k) => (
@@ -625,7 +625,7 @@ function Process({ study, onJump, labelOf }) {
                           <button
                             type="button"
                             onClick={() => onJump(k)}
-                            className="group/chip inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-[13px] text-white/75 transition-colors duration-300 hover:text-white"
+                            className="group/chip inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] px-3 py-1.5 text-[12.5px] md:px-3.5 md:text-[13px] text-white/75 transition-colors duration-300 hover:text-white"
                             style={{ '--tw-ring-color': 'var(--tint)' }}
                           >
                             {labelOf(k)}
