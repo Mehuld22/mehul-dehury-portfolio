@@ -560,7 +560,7 @@ export function Hero() {
           ))}
         </h1>
         <motion.div
-          className="pointer-events-auto mt-8 grid gap-7 border-t border-char/25 pt-6 md:mt-10 md:grid-cols-[minmax(0,26rem)_1fr] md:items-end md:gap-10"
+          className="pointer-events-auto mt-8 grid gap-7 border-t border-char/25 pt-6 md:mt-10 md:border-t-0 md:grid-cols-[minmax(0,26rem)_1fr] md:items-end md:gap-10"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.9 }}
