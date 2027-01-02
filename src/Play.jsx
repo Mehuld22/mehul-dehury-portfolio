@@ -34,7 +34,7 @@ export function MapPlaces() {
     const measure = () => {
       const w = el.clientWidth
       const h = el.clientHeight
-      const b = { x: w * 0.55, y: h * 0.1, w: w * 0.42, h: h * 0.84 }
+      const b = { x: w * 0.55, y: h * 0.13, w: w * 0.42, h: h * 0.62 }
       const s = Math.min(b.w / INDIA.w, b.h / INDIA.h)
       setBox({ s, ox: b.x + (b.w - INDIA.w * s) / 2, oy: b.y + (b.h - INDIA.h * s) / 2 })
     }
@@ -123,7 +123,7 @@ export function MapPlaces() {
         })}
       {box && ready && !open && (
         <motion.p
-          className="absolute bottom-[7%] right-[6%] font-mono text-[11.5px] text-char/50"
+          className="absolute right-[4%] top-[13%] font-mono text-[11.5px] text-char/50"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}

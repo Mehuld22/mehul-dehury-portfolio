@@ -111,7 +111,7 @@ function DotIndia({ className }) {
       const t = (now - start) / 1000
       const wide = w >= 768
       // where the map sits: the right of the hero on wide screens, above the headline on phones
-      const box = wide ? { x: w * 0.55, y: h * 0.1, w: w * 0.42, h: h * 0.84 } : { x: w * 0.14, y: h * 0.09, w: w * 0.72, h: h * 0.29 }
+      const box = wide ? { x: w * 0.55, y: h * 0.13, w: w * 0.42, h: h * 0.62 } : { x: w * 0.14, y: h * 0.09, w: w * 0.72, h: h * 0.29 }
       const s = Math.min(box.w / INDIA.w, box.h / INDIA.h)
       const ox = box.x + (box.w - INDIA.w * s) / 2
       const oy = box.y + (box.h - INDIA.h * s) / 2
@@ -548,7 +548,7 @@ export function Hero() {
           {words.map((w, i) => (
             <Fragment key={i}>
               {/* the extra room below keeps the tails of g, p and y from being clipped */}
-              <span className="-mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-top">
+              <span className="-mx-[0.08em] -mb-[0.14em] inline-block overflow-hidden px-[0.08em] pb-[0.14em] align-top">
                 <motion.span
                   className="inline-block"
                   initial={{ y: '110%' }}
