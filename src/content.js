@@ -41,8 +41,8 @@ export const experience = {
   lead: 'worked as the',
   role: 'head – communication design (perfect pitch)',
   body: 'for the coca-cola all hands meet 2026 in udaipur, overseeing the project’s design and communication requirements from concept to execution.',
-  // every file made for the campaign in drive: options, iterations and finals
-  designed: 164,
+  // creatives delivered for the campaign, as on linkedin
+  designed: 162,
   stats: [
     { value: '03', label: 'campaign phases' },
     { value: '11', label: 'finals shown here' },

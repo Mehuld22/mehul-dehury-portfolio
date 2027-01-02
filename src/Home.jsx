@@ -1301,7 +1301,7 @@ export function Campaign() {
           {/* the one number that sums it up */}
           <div className="md:text-right">
             <CountTo to={E.designed} className="block font-display text-[clamp(7rem,17vw,15rem)] font-medium leading-[0.78] tracking-[-0.07em] text-white tabular-nums" />
-            <p className="mt-4 font-mono text-[12.5px] text-white/70 md:ml-auto md:max-w-[26ch]">graphics designed — options, iterations &amp; finals</p>
+            <p className="mt-4 font-mono text-[12.5px] text-white/70 md:ml-auto md:max-w-[26ch]">creatives made for the campaign</p>
           </div>
         </div>
 

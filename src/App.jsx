@@ -628,7 +628,7 @@ function Experience() {
                 {/* the headline number, under the story it belongs to */}
                 <div className="mt-auto flex items-end gap-4 pt-10">
                   <span className="font-display font-medium tracking-[-0.04em] text-[clamp(3.2rem,6vw,4.8rem)] leading-[0.85] text-ember">{C.experience.designed}</span>
-                  <span className="max-w-[22ch] pb-1 font-mono text-[12.5px] leading-relaxed text-white/60">graphics designed — options, iterations &amp; finals</span>
+                  <span className="max-w-[22ch] pb-1 font-mono text-[12.5px] leading-relaxed text-white/60">creatives made for the campaign</span>
                 </div>
               </div>
               {/* the campaign's lockup, on its own plate */}
