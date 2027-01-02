@@ -270,7 +270,7 @@ export const career = {
       end: 60,
       place: 'bangalore · remote',
       kind: 'freelance',
-      summary: 'freelance design consulting for higlent ventures llp, working remotely. i designed and built their whole website, higlent.com, on my own.',
+      summary: 'freelance design consulting for higlent ventures llp, working remotely. designed and built their website, higlent.com, end to end.',
       points: [],
       tags: ['design consulting', 'web design', 'website build', 'remote'],
       link: { label: 'visit higlent.com', href: 'https://higlent.com/' },
