@@ -38,6 +38,7 @@ import { caseStudies } from './caseStudies.js'
 import { DELHI_PATH, INDIA, INDIA_PATH, STATES_PATH } from './indiaShape.js'
 import PillPit from './PillPit.jsx'
 import * as H from './Home.jsx'
+import { WorkStage } from './WorkStage.jsx'
 
 // smaller copies of the images the home page shows at card size; the full ones still open in the viewer
 const THUMBS = new Set(['binge.png', 'coke/app-download.jpg', 'coke/emcee.jpg', 'coke/face-off-results.jpg', 'coke/kakkar-teaser.jpg', 'coke/know-before.jpg', 'coke/lineup.jpg', 'coke/manganiyar.jpg', 'coke/speakers-day1.jpg', 'coke/speakers-day2.jpg', 'ullu-home.jpg', 'verdis.png', 'wp-home.png', 'wp-product.png', 'wp-welcome.png'])
@@ -60,7 +61,7 @@ function Header({ onCase }) {
   })
 
   const go = (href) => (e) => {
-    if (onCase) return
+    if (onCase || (typeof href === 'string' && (href.startsWith('#/') || !document.querySelector(href)))) return
     e.preventDefault()
     scrollToTarget(href)
   }
@@ -1861,7 +1862,7 @@ function WorkIndex({ onCase, compact, className }) {
 function Footer({ onCase }) {
   const wide = H.useWide()
   const home = (href) => (onCase ? `#${href.slice(1)}` : href)
-  const jump = (href) => (onCase ? undefined : (e) => (e.preventDefault(), scrollToTarget(href)))
+  const jump = (href) => (onCase || href.startsWith('#/') || !document.querySelector(href) ? undefined : (e) => (e.preventDefault(), scrollToTarget(href)))
   const ext = { target: '_blank', rel: 'noreferrer' }
   const links = [
     ...C.nav.map((n) => ({ label: n.label, href: home(n.href), onClick: jump(n.href) })),
@@ -1869,7 +1870,7 @@ function Footer({ onCase }) {
   ]
 
   return (
-    <footer className="bg-char">
+    <footer className="keep-ink bg-char">
       {onCase && (
         <div className="border-t border-white/10 px-5 pb-10 pt-20 md:px-10 md:pt-28">
           <WorkIndex onCase className="mx-auto max-w-7xl" />
@@ -1962,7 +1963,11 @@ const caseSlugFromHash = () => {
   return m && (caseStudies[m[1]] || showcases[m[1]]) ? m[1] : null
 }
 
-/** Tiny hash router: `#/work/<slug>` shows a case study, any other hash is the home page (and scrolls to that section). */
+// `#/about` (or `#/about/<section>`) is the about page; the section part scrolls to that id
+const aboutSection = () => window.location.hash.match(/^#\/about(?:\/([\w-]+))?/)
+const pageFromHash = () => caseSlugFromHash() ?? (aboutSection() ? 'about' : null)
+
+/** Tiny hash router: `#/work/<slug>` shows a case study, `#/about` the about page, any other hash is the work stage. */
 // where the visitor was on the home page when they opened a project, so going back lands them there again
 const homeSpot = { y: 0, hash: '' }
 // the pages visited on this site, so back never leaves it
@@ -1996,12 +2001,12 @@ function FloatingBack() {
 }
 
 function useCaseRoute() {
-  const [slug, setSlug] = useState(caseSlugFromHash)
+  const [slug, setSlug] = useState(pageFromHash)
   const pendingAnchor = useRef(null)
   const current = useRef(slug)
   useEffect(() => {
     const onHash = (e) => {
-      const next = caseSlugFromHash()
+      const next = pageFromHash()
       const hash = window.location.hash
       const prev = current.current
       if (trail.length > 1 && trail[trail.length - 2] === hash) trail.pop()
@@ -2011,7 +2016,8 @@ function useCaseRoute() {
         homeSpot.hash = e.oldURL ? new URL(e.oldURL).hash : ''
       }
       const backHome = prev && !next && (hash === homeSpot.hash || (!hash && !homeSpot.hash))
-      pendingAnchor.current = next ? 'top' : backHome ? homeSpot.y : hash && hash !== '#top' ? hash : 'top'
+      const sub = next === 'about' ? aboutSection()?.[1] : null
+      pendingAnchor.current = sub ? `#${sub}` : next ? 'top' : backHome ? homeSpot.y : hash && hash !== '#top' ? hash : 'top'
       current.current = next
       setSlug(next)
     }
@@ -2024,8 +2030,8 @@ function useCaseRoute() {
     pendingAnchor.current = null
     // wait a frame so the new page is laid out before jumping
     requestAnimationFrame(() => jumpTo(target === 'top' ? 0 : target))
-    // the home page grows as its images load, so settle the restored spot once more
-    if (typeof target === 'number') setTimeout(() => jumpTo(target), 350)
+    // the page grows as its images load, so settle the restored spot once more
+    if (target !== 'top') setTimeout(() => jumpTo(target), 350)
   }, [slug])
   return slug
 }
@@ -2033,7 +2039,9 @@ function useCaseRoute() {
 export default function App() {
   const [ready, setReady] = useState(false)
   const onDone = useCallback(() => setReady(true), [])
-  const caseSlug = useCaseRoute()
+  const page = useCaseRoute()
+  const about = page === 'about'
+  const caseSlug = about ? null : page
   const caseIndex = caseSlug ? C.work.caseStudies.projects.findIndex((p) => p.slug === caseSlug) : -1
   // fetch the case study pages quietly once the home page has settled, so opening one is instant
   useEffect(() => {
@@ -2046,7 +2054,7 @@ export default function App() {
   }, [ready])
   // the page behind overscroll matches the page: paper at home, ink on the project pages
   useEffect(() => {
-    document.body.style.backgroundColor = caseSlug ? '#0d0d0d' : H.SAND
+    document.body.style.backgroundColor = caseSlug ? '#0d0d0d' : '#0a0a0a'
   }, [caseSlug])
   return (
     <MotionConfig reducedMotion="user">
@@ -2056,7 +2064,7 @@ export default function App() {
         <Cursor />
         <ScrollProgress />
         <Header onCase={Boolean(caseSlug)} />
-        <main key={caseSlug ?? 'home'} className={caseSlug ? 'bg-ink text-white' : 'bg-sand text-char'}>
+        <main key={page ?? 'home'} className={caseSlug ? 'bg-ink text-white' : 'bg-sand text-char'}>
           {caseSlug && showcases[caseSlug] ? (
             <Suspense fallback={<div className="min-h-screen" />}>
               <Showcase sc={showcases[caseSlug]} />
@@ -2065,12 +2073,11 @@ export default function App() {
             <Suspense fallback={<div className="min-h-screen" />}>
               <CaseStudy study={caseStudies[caseSlug]} index={caseIndex} total={C.work.caseStudies.projects.length} />
             </Suspense>
-          ) : (
+          ) : about ? (
             <>
               <H.Hero />
               <H.Clients />
               <H.Approach />
-              <H.CaseStudies />
               <H.ClientWork />
               <H.Career />
               <H.Campaign />
@@ -2079,6 +2086,8 @@ export default function App() {
               <H.Playground />
               <H.Contact />
             </>
+          ) : (
+            <WorkStage />
           )}
         </main>
         {caseSlug && <FloatingBack key={`back-${caseSlug}`} />}

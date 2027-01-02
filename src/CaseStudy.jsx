@@ -2623,7 +2623,6 @@ export default function CaseStudy({ study, index, total }) {
   )
   const jump = (key) => scrollToTarget(document.getElementById(`cs-${key}`), HEADER_OFFSET)
   const t = study.theme ?? { ink: '#0d0d0d', ink2: '#121212', ink3: '#171717', line: study.tint }
-  const accent = deepTone(study.tint, 0.3)
   // the dark sheets (screens, the demo, chapter breaks) keep the project's own night palette;
   // everything else sits on the home page's paper, with the project colour deepened for contrast
   const themeVars = {
@@ -2632,18 +2631,15 @@ export default function CaseStudy({ study, index, total }) {
     '--dark-ink3': t.ink3,
     '--dark-lamp': study.tint,
     '--dark-pattern': patternFor(study.slug, t.line),
-    '--color-ink': '#eeece6',
-    '--color-ink-2': '#e8e5dd',
-    '--color-ink-3': '#e1ddd3',
-    '--color-white': '#141414',
-    '--color-black': '#eeece6',
-    '--color-frost': '#141414',
-    '--color-lamp': accent,
-    '--tint': accent,
-    '--pattern': patternFor(study.slug, `${accent}`),
+    '--color-ink': t.ink,
+    '--color-ink-2': t.ink2,
+    '--color-ink-3': t.ink3,
+    '--color-lamp': study.tint,
+    '--tint': study.tint,
+    '--pattern': patternFor(study.slug, t.line),
   }
   return (
-    <div className="study-theme paper-body" style={themeVars}>
+    <div className="study-theme bg-ink text-white" style={themeVars}>
       <CaseHero study={study} index={index} total={total} />
       {study.glance && (
         <div id="cs-glance">

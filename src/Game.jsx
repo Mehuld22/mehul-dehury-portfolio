@@ -7,10 +7,10 @@ import { useReducedMotion } from 'framer-motion'
  * Original art and rules of thumb: paper, frames, an ember node. Best score stays on this device.
  */
 
-const INK = '#141414'
+const INK = '#ece9e2'
 /** a tiny haptic tick, only once the visitor has touched the page */
 const buzz = (p) => navigator.userActivation?.hasBeenActive && navigator.vibrate?.(p)
-const PAPER = '#eeece6'
+const PAPER = '#111111'
 const EMBER = '#e03c24'
 const BEST_KEY = 'md-anchor-best'
 
@@ -146,11 +146,11 @@ export default function AnchorGame() {
         ctx.fillStyle = '#fbfaf7'
         roundRect(x, y, ww, hh, r)
         ctx.fill()
-        ctx.strokeStyle = 'rgba(20,20,20,0.22)'
+        ctx.strokeStyle = 'rgba(236,233,226,0.22)'
         ctx.lineWidth = 1
         ctx.stroke()
         // a few wireframe lines inside, so each frame reads as a screen
-        ctx.fillStyle = 'rgba(20,20,20,0.08)'
+        ctx.fillStyle = 'rgba(236,233,226,0.08)'
         const inner = x + 10 * unit()
         const iw = ww - 20 * unit()
         for (let ly = y + 18 * unit(); ly < y + hh - 14 * unit(); ly += 18 * unit()) {
@@ -160,7 +160,7 @@ export default function AnchorGame() {
       }
       // the frame's name tag, figma-style, just above the gap's lower frame
       ctx.font = `500 ${Math.round(10.5 * unit())}px "Geist Mono", ui-monospace, monospace`
-      ctx.fillStyle = 'rgba(20,20,20,0.45)'
+      ctx.fillStyle = 'rgba(236,233,226,0.45)'
       ctx.textAlign = 'left'
       ctx.fillText(`frame ${String(f.n).padStart(2, '0')}`, f.x + 2, f.top + f.gap - 6 * unit())
     }
@@ -236,7 +236,7 @@ export default function AnchorGame() {
       ctx.fillStyle = PAPER
       ctx.fillRect(-20, 0, w + 40, h)
       // the canvas grid, drifting with play
-      ctx.fillStyle = 'rgba(20,20,20,0.13)'
+      ctx.fillStyle = 'rgba(236,233,226,0.13)'
       const cell = 24 * u
       const off = (g.state === 'play' ? (now / 1000) * speed() * 0.35 : 0) % cell
       for (let gx = -off; gx < w; gx += cell) for (let gy = cell / 2; gy < h; gy += cell) ctx.fillRect(gx, gy, 1.2, 1.2)
@@ -264,11 +264,11 @@ export default function AnchorGame() {
       if (g.state !== 'ready') {
         ctx.font = `500 ${Math.round(88 * u)}px Satoshi, system-ui, sans-serif`
         ctx.textAlign = 'right'
-        ctx.fillStyle = 'rgba(20,20,20,0.9)'
+        ctx.fillStyle = 'rgba(236,233,226,0.9)'
         ctx.fillText(String(g.score).padStart(2, '0'), w - 18 * u, 86 * u)
       }
       if (g.state === 'over') {
-        ctx.fillStyle = 'rgba(20,20,20,0.55)'
+        ctx.fillStyle = 'rgba(236,233,226,0.55)'
         ctx.fillRect(0, 0, w, h)
         ctx.textAlign = 'center'
         ctx.fillStyle = PAPER

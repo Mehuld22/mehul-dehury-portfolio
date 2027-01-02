@@ -14,8 +14,8 @@ import { DeviceStage, Logo, thumb } from './App.jsx'
 import { INDIA, INDIA_PATH } from './indiaShape.js'
 import AnchorGame from './Game.jsx'
 
-export const SAND = '#eeece6'
-export const CHAR = '#141414'
+export const SAND = '#0a0a0a'
+export const CHAR = '#ece9e2'
 
 const pillDark =
   'group inline-flex h-11 items-center gap-2 rounded-full bg-char px-5 font-mono text-[13px] text-sand transition-colors hover:bg-ember'
@@ -161,7 +161,7 @@ function DotIndia({ className }) {
             sy += (dy / d) * f
           }
         }
-        ctx.fillStyle = p.red ? `rgba(224,60,36,${Math.min(1, a + 0.15)})` : `rgba(20,20,20,${a})`
+        ctx.fillStyle = p.red ? `rgba(224,60,36,${Math.min(1, a + 0.15)})` : `rgba(236,233,226,${a})`
         ctx.fillRect(sx - sz / 2, sy - sz / 2, sz, sz)
       }
       // new delhi, once the map has formed
@@ -182,7 +182,7 @@ function DotIndia({ className }) {
         ctx.fill()
         // a leader line out to the right, then the label on a paper chip so the dots don't crowd it
         const lx = dx + (wide ? 64 : 44)
-        ctx.strokeStyle = 'rgba(20,20,20,0.5)'
+        ctx.strokeStyle = 'rgba(236,233,226,0.5)'
         ctx.beginPath()
         ctx.moveTo(dx + 8, dy)
         ctx.lineTo(lx, dy)
@@ -193,11 +193,11 @@ function DotIndia({ className }) {
         const tw = Math.max(ctx.measureText('new delhi').width, ctx.measureText(time).width)
         ctx.fillStyle = 'rgba(238,236,230,0.94)'
         ctx.fillRect(lx + 2, dy - 17, tw + 16, 36)
-        ctx.strokeStyle = 'rgba(20,20,20,0.18)'
+        ctx.strokeStyle = 'rgba(236,233,226,0.18)'
         ctx.strokeRect(lx + 2.5, dy - 16.5, tw + 15, 35)
-        ctx.fillStyle = 'rgba(20,20,20,0.9)'
+        ctx.fillStyle = 'rgba(236,233,226,0.9)'
         ctx.fillText('new delhi', lx + 10, dy - 3)
-        ctx.fillStyle = 'rgba(20,20,20,0.5)'
+        ctx.fillStyle = 'rgba(236,233,226,0.5)'
         ctx.fillText(time, lx + 10, dy + 12)
         ctx.globalAlpha = 1
       }
@@ -379,7 +379,7 @@ function PhoneIndia({ className }) {
         const lift = Math.min(1, Math.hypot(d.x, d.y) / 40)
         const sz = dot * (0.85 + d.z * 0.25) * (1 + lift * 0.4)
         const a = d.live ? 0.5 + d.z * 0.3 : 0
-        ctx.fillStyle = d.red || lift > 0.9 ? `rgba(224,60,36,${Math.min(1, a + 0.15)})` : `rgba(20,20,20,${a})`
+        ctx.fillStyle = d.red || lift > 0.9 ? `rgba(224,60,36,${Math.min(1, a + 0.15)})` : `rgba(236,233,226,${a})`
         ctx.fillRect(sx - sz / 2, sy - sz / 2, sz, sz)
       }
       for (let i = shocks.length - 1; i >= 0; i--) {
@@ -409,7 +409,7 @@ function PhoneIndia({ className }) {
         ctx.arc(px, py, 5.5, 0, Math.PI * 2)
         ctx.fill()
         const lx = px + 40
-        ctx.strokeStyle = 'rgba(20,20,20,0.5)'
+        ctx.strokeStyle = 'rgba(236,233,226,0.5)'
         ctx.beginPath()
         ctx.moveTo(px + 9, py)
         ctx.lineTo(lx, py)
@@ -422,11 +422,11 @@ function PhoneIndia({ className }) {
         const tw = Math.max(ctx.measureText(top).width, ctx.measureText(bottom).width)
         ctx.fillStyle = greet ? 'rgba(224,60,36,0.96)' : 'rgba(238,236,230,0.94)'
         ctx.fillRect(lx + 2, py - 17, tw + 16, 36)
-        ctx.strokeStyle = 'rgba(20,20,20,0.18)'
+        ctx.strokeStyle = 'rgba(236,233,226,0.18)'
         ctx.strokeRect(lx + 2.5, py - 16.5, tw + 15, 35)
-        ctx.fillStyle = greet ? '#fff' : 'rgba(20,20,20,0.9)'
+        ctx.fillStyle = greet ? '#fff' : 'rgba(236,233,226,0.9)'
         ctx.fillText(top, lx + 10, py - 3)
-        ctx.fillStyle = greet ? 'rgba(255,255,255,0.8)' : 'rgba(20,20,20,0.5)'
+        ctx.fillStyle = greet ? 'rgba(255,255,255,0.8)' : 'rgba(236,233,226,0.5)'
         ctx.fillText(bottom, lx + 10, py + 12)
         ctx.globalAlpha = 1
       }
@@ -660,7 +660,7 @@ function FlipTile({ logo, i }) {
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-label={`${logo.name}: what i did there`}
-              className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-char/12 bg-[#f6f4ef] p-4 text-left [backface-visibility:hidden] md:p-5">
+              className="absolute inset-0 flex flex-col justify-between keep-ink rounded-2xl border border-char/12 bg-[#f6f4ef] p-4 text-left [backface-visibility:hidden] md:p-5">
               <span className="flex items-center justify-between font-mono text-[11.5px] text-char/40">
                 {String(i + 1).padStart(2, '0')}
                 <span aria-hidden className="text-base leading-none text-char/30">↻</span>
@@ -693,7 +693,7 @@ function FlipTile({ logo, i }) {
 /* ============================== statement ============================== */
 
 function Word({ children, progress, range }) {
-  const color = useTransform(progress, range, ['rgba(20,20,20,0.16)', 'rgba(20,20,20,1)'])
+  const color = useTransform(progress, range, ['rgba(236,233,226,0.16)', 'rgba(236,233,226,1)'])
   return <motion.span style={{ color }}>{children}</motion.span>
 }
 
@@ -1077,7 +1077,7 @@ export function ClientWork() {
               >
                 <span
                   className="block h-1.5 rounded-full transition-all duration-300"
-                  style={{ width: k === cur ? 28 : 8, background: k === cur ? p.tint : 'rgba(20,20,20,.25)' }}
+                  style={{ width: k === cur ? 28 : 8, background: k === cur ? p.tint : 'rgba(236,233,226,.25)' }}
                 />
               </button>
             ))}
@@ -1231,7 +1231,7 @@ function ClientCard({ p, i }) {
 
 /* ============================== services ============================== */
 
-const SERVICE_TONES = ['#e03024', '#141414', '#2f5d50', '#c98a2b']
+const SERVICE_TONES = ['#e03024', '#3a3a3a', '#2f5d50', '#c98a2b']
 
 /** Services as a switchboard: one row open at a time, flooding with its own colour. */
 export function Services() {
@@ -1650,7 +1650,7 @@ export function Contact() {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, amount: 0.4 })
   return (
-    <section id="contact" className="scroll-mt-0 bg-char px-5 py-24 text-sand md:px-10 md:py-36">
+    <section id="contact" className="keep-ink scroll-mt-0 bg-char px-5 py-24 text-sand md:px-10 md:py-36">
       <div ref={ref} className="mx-auto grid max-w-[1400px] gap-12 md:grid-cols-[1.4fr_1fr] md:items-end">
         <h2 className="font-display text-[clamp(3rem,7.6vw,7.6rem)] font-medium leading-[0.9] tracking-[-0.055em] text-sand">
           {['let’s build better,', 'together.'].map((line, i) => (
@@ -1712,7 +1712,7 @@ export function MobileMenu({ open, onClose, onCase }) {
   }, [open, onClose])
   const go = (href) => (e) => {
     onClose()
-    if (onCase) return
+    if (onCase || (typeof href === 'string' && (href.startsWith('#/') || !document.querySelector(href)))) return
     e.preventDefault()
     setTimeout(() => scrollToTarget(href), 380)
   }
