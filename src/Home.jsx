@@ -1,6 +1,6 @@
 /* The home page: warm paper, big grotesk type and monospace text, with each case study
    given a full screen in its own deep colour. */
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Children, Fragment, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, PenTool, Rocket, SearchCheck, Sparkles } from 'lucide-react'
 
@@ -1263,6 +1263,62 @@ function ClientCard({ p, i }) {
   )
 }
 
+/**
+ * Phones only: a row of cards you swipe through, snapping one at a time, with the next card peeking
+ * in, dots you can tap and a counter. Desktop never renders it.
+ */
+function PhoneSwipe({ children, label, tone = '#141414', className, cardClass = 'w-[84%]' }) {
+  const row = useRef(null)
+  const items = Children.toArray(children)
+  const [at, setAt] = useState(0)
+  const onScroll = () => {
+    const el = row.current
+    if (!el) return
+    const w = el.firstElementChild?.getBoundingClientRect().width || el.clientWidth
+    setAt(Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / (w + 12)))))
+  }
+  const go = (i) => {
+    const el = row.current
+    const card = el?.children[i]
+    if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 20, behavior: 'smooth' })
+  }
+  return (
+    <div className={clsx('md:hidden', className)}>
+      <div
+        ref={row}
+        onScroll={onScroll}
+        role="region"
+        aria-label={label}
+        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {items.map((c, i) => (
+          <div key={i} className={clsx('shrink-0 snap-start', cardClass)}>
+            {c}
+          </div>
+        ))}
+      </div>
+      <div className="mt-5 flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          {items.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`go to ${i + 1}`}
+              onClick={() => go(i)}
+              className="grid h-6 place-items-center"
+            >
+              <span className="block h-1.5 rounded-full transition-all duration-300" style={{ width: i === at ? 22 : 6, background: i === at ? tone : 'rgba(20,20,20,0.2)' }} />
+            </button>
+          ))}
+        </div>
+        <span className="font-mono text-[12px] tabular-nums text-char/55">
+          {String(at + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')} · swipe
+        </span>
+      </div>
+    </div>
+  )
+}
+
 /* ============================== services ============================== */
 
 const SERVICE_TONES = ['#e03024', '#141414', '#2f5d50', '#c98a2b']
@@ -1281,7 +1337,28 @@ export function Services() {
             className="max-w-md font-display text-[clamp(1.2rem,1.7vw,1.5rem)] leading-snug tracking-[-0.02em]"
           />
         </div>
-        <ul className="mt-14 border-t border-char md:mt-20">
+        <PhoneSwipe label="services" className="mt-12">
+          {items.map((s, i) => {
+            const Icon = SERVICE_ICONS[s.icon] ?? PenTool
+            const tone = SERVICE_TONES[i % SERVICE_TONES.length]
+            return (
+              <article key={s.title} className="relative flex min-h-[300px] flex-col overflow-hidden rounded-[22px] p-6 text-[#fff]" style={{ background: tone }}>
+                <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 font-display text-[9rem] font-medium leading-none tracking-[-0.06em] text-[#ffffff1a]">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="grid size-12 place-items-center rounded-full border border-[#ffffff59]">
+                  <Icon className="size-5" strokeWidth={1.6} />
+                </span>
+                <h3 className="mt-auto pt-10 font-display text-[2.3rem] font-medium leading-[0.95] tracking-[-0.05em]" style={{ color: '#fff' }}>{s.title}</h3>
+                <p className="mt-3 font-mono text-[13px] leading-[1.7] text-[#ffffffd9]">{s.line}</p>
+                <p className="mt-5 font-mono text-[11.5px] text-[#ffffff99]">
+                  service {String(i + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+                </p>
+              </article>
+            )
+          })}
+        </PhoneSwipe>
+        <ul className="mt-14 hidden border-t border-char md:mt-20 md:block">
           {items.map((s, i) => {
             const Icon = SERVICE_ICONS[s.icon] ?? PenTool
             const on = open === i
@@ -1795,7 +1872,12 @@ export function Education() {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-5 md:mt-14 md:grid-cols-2 md:gap-6">
+        <PhoneSwipe label="degrees" className="mt-10" tone="#e03c24" cardClass="w-[86%]">
+          {list.map((e, i) => (
+            <DegreeCard key={e.school} e={e} i={i} now={Number(e.years.split('–')[1]) >= thisYear} />
+          ))}
+        </PhoneSwipe>
+        <div className="mt-14 hidden gap-6 md:grid md:grid-cols-2">
           {list.map((e, i) => (
             <DegreeCard key={e.school} e={e} i={i} now={Number(e.years.split('–')[1]) >= thisYear} />
           ))}
@@ -1805,7 +1887,20 @@ export function Education() {
           <h3 className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-medium leading-none tracking-[-0.04em] text-char">certifications</h3>
           <span className={label}>{String(C.certifications.length).padStart(2, '0')} · 2022 – 2024</span>
         </div>
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <PhoneSwipe label="certifications" className="mt-8" cardClass="w-[78%]">
+          {C.certifications.map((c) => (
+            <div key={c.title} className="flex h-full min-h-[150px] flex-col rounded-2xl border border-char/10 bg-[#f6f4ef] p-5">
+              <span className="grid size-12 place-items-center rounded-xl bg-white ring-1 ring-char/10">
+                {c.logo && <img src={img(c.logo)} alt="" loading="lazy" className="max-h-7 max-w-8 object-contain" />}
+              </span>
+              <span className="mt-auto block pt-5 text-[15.5px] leading-snug tracking-[-0.01em] text-char">{c.title}</span>
+              <span className="mt-1.5 block font-mono text-[11.5px] text-char/55">
+                {c.issuer} · {c.date}
+              </span>
+            </div>
+          ))}
+        </PhoneSwipe>
+        <ul className="mt-8 hidden gap-3 md:grid md:grid-cols-2 lg:grid-cols-3">
           {C.certifications.map((c, k) => (
             <motion.li
               key={c.title}
