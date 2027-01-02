@@ -556,7 +556,9 @@ export function BottleStage() {
         <motion.div className="absolute bottom-[7vh] left-1/2 h-[64vh] -translate-x-1/2" style={{ rotate: tilt, scale: pop, transformOrigin: '50% 90%' }}>
           {/* fizz rising off the top of the glass */}
           <div className="absolute left-1/2 top-[4%] h-0 w-0">{open && <Fizz />}</div>
-          <img src={img('coke/glass.png')} alt="" draggable={false} className="relative h-full w-auto max-w-none drop-shadow-[0_40px_50px_rgba(0,0,0,0.35)]" />
+          {/* a soft contact shadow so the glass stands on something */}
+          <span aria-hidden className="absolute -bottom-[1.5%] left-1/2 h-[5%] w-[80%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
+          <img src={img('coke/glass.png')} alt="" draggable={false} className="relative h-full w-auto max-w-none drop-shadow-[0_24px_30px_rgba(60,0,0,0.35)]" />
         </motion.div>
         {facts.map((f, k) => (
           <Pour key={f.id} progress={scrollYProgress} range={[0.12 + k * step, 0.12 + k * step + 0.14]} slot={SLOTS[k]} neck={NECK}>
@@ -578,7 +580,8 @@ export function BottleStack() {
         <div className="absolute left-1/2 top-[6%] h-0 w-0">
           <Fizz n={10} />
         </div>
-        <img src={img('coke/glass.png')} alt="" loading="lazy" className="relative h-full w-auto drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]" />
+        <span aria-hidden className="absolute -bottom-1 left-1/2 h-4 w-[80%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
+        <img src={img('coke/glass.png')} alt="" loading="lazy" className="relative h-full w-auto drop-shadow-[0_20px_26px_rgba(60,0,0,0.35)]" />
       </div>
       <ul className="mt-6 flex flex-col items-center gap-3">
         {facts.map((f, k) => (
