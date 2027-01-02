@@ -10,9 +10,8 @@
   --color-paper: #f3efe7;
   --color-lamp: #f6a53a;
   --color-ember: #e03024;
-  /* dark site: what used to be paper is now near-black, and ink is bone */
-  --color-sand: #0a0a0a;
-  --color-char: #ece9e2;
+  --color-sand: #eeece6;
+  --color-char: #141414;
   --font-display: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-logo: 'Danfo', 'Satoshi', serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -103,12 +102,7 @@ html.has-custom-cursor * {
   margin: 0 -0.06em -0.18em 0;
 }
 .on-paper .text-shimmer {
-  background-image: linear-gradient(100deg, #ece9e2 0%, #ece9e2 35%, #e03024 50%, #ece9e2 65%, #ece9e2 100%);
-}
-/* bits that must stay dark-on-light (the footer curtain, the contact band) keep the old pair */
-.keep-ink {
-  --color-sand: #eeece6;
-  --color-char: #141414;
+  background-image: linear-gradient(100deg, #0d0d0d 0%, #0d0d0d 35%, #e03024 50%, #0d0d0d 65%, #0d0d0d 100%);
 }
 @keyframes shimmer {
   0% { background-position: 120% 0 }
