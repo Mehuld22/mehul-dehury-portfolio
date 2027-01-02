@@ -604,9 +604,9 @@ function Process({ study, onJump, labelOf }) {
                 </span>
                 <span
                   className="relative grid size-11 place-items-center rounded-xl md:size-16 md:rounded-2xl"
-                  style={{ background: 'var(--tint)' }}
+                  style={{ background: 'var(--tint)', boxShadow: '0 10px 24px -10px var(--tint)' }}
                 >
-                  <Icon aria-hidden className="size-5 text-white md:size-8" strokeWidth={1.6} />
+                  <Icon aria-hidden className="size-5 md:size-8" style={{ color: '#fff' }} strokeWidth={2} />
                 </span>
                 <p className="relative mt-5 font-mono text-[11px] uppercase tracking-[0.16em] md:mt-6 md:text-[12px] md:tracking-[0.2em]" style={{ color: 'var(--tint)' }}>
                   step {String(at + 1).padStart(2, '0')} of {String(stages.length).padStart(2, '0')} · {s.stage}
