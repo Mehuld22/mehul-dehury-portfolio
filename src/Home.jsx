@@ -1949,120 +1949,179 @@ function CoMark({ r, className }) {
 
 export function Career() {
   const roles = C.career.roles
-  const [open, setOpen] = useState(0)
   const n = roles.length
+  const [active, setActive] = useState(0)
+  const list = useRef(null)
+  const cards = useRef([])
+  const { scrollYProgress } = useScroll({ target: list, offset: ['start 70%', 'end 60%'] })
+  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 26 })
+  // the role nearest the middle of the screen is the one the side panel follows
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(Number(e.target.dataset.i))),
+      { rootMargin: '-45% 0px -45% 0px' },
+    )
+    cards.current.forEach((c) => c && io.observe(c))
+    return () => io.disconnect()
+  }, [])
+  const cur = roles[active]
+  const span = 60 // months from jan 2022 to the end of 2026
+  const go = (i) => {
+    const el = cards.current[i]
+    if (el) scrollToTarget(el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3)
+  }
   return (
     <section id="career" className="on-paper scroll-mt-20 bg-sand px-5 py-24 text-char md:px-10 md:py-36">
-      <div className="mx-auto max-w-[1400px] border-t border-char/20 pt-10">
-        <div className="grid gap-8 md:grid-cols-2 md:items-end">
-          <RevealWords as="h2" text={C.career.heading} className="font-display text-[clamp(3rem,7vw,7rem)] font-medium leading-[0.9] tracking-[-0.055em] text-char" />
-          <div className="flex items-end justify-between gap-6 md:justify-end md:gap-12">
-            <p className="max-w-[30ch] font-mono text-[12.5px] leading-[1.7] text-char/60">{n} teams since 2022, newest first. open a role for what i did there.</p>
-            <p className="shrink-0 font-display text-[clamp(3rem,5vw,4.6rem)] font-medium leading-none tracking-[-0.05em] text-char">{String(n).padStart(2, '0')}</p>
+      <div className="mx-auto grid max-w-[1400px] gap-12 border-t border-char/20 pt-10 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] md:gap-16">
+        {/* the side panel: heading, where you are now, and the years at a glance */}
+        <div className="md:sticky md:top-28 md:self-start">
+          <RevealWords as="h2" text={C.career.heading} className="font-display text-[clamp(3rem,6vw,6rem)] font-medium leading-[0.9] tracking-[-0.055em] text-char" />
+          <p className="mt-5 max-w-[34ch] font-mono text-[12.5px] leading-[1.7] text-char/60">
+            {String(n).padStart(2, '0')} teams since 2022 — product, campaigns, teaching and consulting. newest first.
+          </p>
+
+          <div className="mt-8 hidden rounded-2xl border border-char/12 bg-[#f6f4ef] p-5 md:block">
+            <p className="flex items-center gap-2 font-mono text-[11.5px] text-char/50">
+              <span className="size-2 animate-pulse rounded-full" style={{ background: roles[0].tone }} /> now
+            </p>
+            <p className="mt-1.5 text-[17px] font-medium leading-snug tracking-[-0.02em] text-char">
+              {roles[0].role} · {roles[0].company.toLowerCase()}
+            </p>
+
+            {/* the years, with each role as a bar; the one you're reading lights up */}
+            <div className="mt-6 border-t border-char/12 pt-5">
+              <div className="flex justify-between font-mono text-[11px] text-char/45">
+                {[2022, 2023, 2024, 2025, 2026].map((y) => (
+                  <span key={y}>{y}</span>
+                ))}
+              </div>
+              <ul className="mt-3 space-y-2">
+                {roles.map((r, i) => {
+                  const on = i === active
+                  return (
+                    <li key={r.company}>
+                      <button type="button" onClick={() => go(i)} className="group flex w-full items-center gap-3 text-left" aria-label={`jump to ${r.company}`}>
+                        <span className="relative h-2 flex-1 rounded-full bg-char/8">
+                          <motion.span
+                            className="absolute inset-y-0 rounded-full"
+                            style={{ left: `${(r.start / span) * 100}%`, width: `${Math.max(2.5, ((r.end - r.start + 1) / span) * 100)}%`, background: r.tone }}
+                            animate={{ opacity: on ? 1 : 0.3, scaleY: on ? 1.5 : 1 }}
+                            transition={{ duration: 0.3 }}
+                          />
+                        </span>
+                        <span className={clsx('w-[7.5rem] shrink-0 truncate font-mono text-[11.5px] transition-colors', on ? 'text-char' : 'text-char/45 group-hover:text-char/75')}>
+                          {r.company.toLowerCase()}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+
+            {/* the role being read */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active}
+                className="mt-6 flex items-center gap-3 border-t border-char/12 pt-5"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.25 }}
+              >
+                <CoMark r={cur} className="h-10 w-20" />
+                <span className="min-w-0">
+                  <span className="block font-mono text-[11px] text-char/45">
+                    reading {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+                  </span>
+                  <span className="block truncate text-[15px] font-medium tracking-[-0.02em] text-char">{cur.company.toLowerCase()}</span>
+                </span>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
-        <ul className="mt-14 border-t border-char md:mt-20">
+
+        {/* the roles, on a line that fills as you read down */}
+        <ol ref={list} className="relative">
+          <span aria-hidden className="absolute bottom-6 left-[19px] top-6 w-px bg-char/15 md:left-[23px]" />
+          <motion.span aria-hidden className="absolute bottom-6 left-[19px] top-6 w-px origin-top bg-char md:left-[23px]" style={{ scaleY: fill }} />
           {roles.map((r, i) => {
-            const on = open === i
+            const on = i === active
             return (
-              <li key={r.company} className="relative border-b border-char/25">
-                <motion.span
+              <li key={r.company} ref={(el) => (cards.current[i] = el)} data-i={i} className="relative pb-6 pl-12 last:pb-0 md:pb-8 md:pl-16">
+                {/* the node on the line */}
+                <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-y-0 left-0 w-1 origin-top"
-                  style={{ background: r.tone }}
-                  initial={false}
-                  animate={{ scaleY: on ? 1 : 0 }}
-                  transition={{ duration: 0.45, ease: EASE_OUT }}
-                />
-                <button
-                  type="button"
-                  aria-expanded={on}
-                  onClick={() => setOpen(on ? -1 : i)}
-                  className="group grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 px-1 py-5 text-left md:grid-cols-[2.5rem_auto_1fr_auto_auto] md:gap-8 md:px-4 md:py-7"
+                  className="absolute left-[12px] top-9 grid size-[15px] place-items-center rounded-full border-2 bg-sand transition-transform duration-300 md:left-4"
+                  style={{ borderColor: r.tone, transform: on ? 'scale(1.25)' : 'scale(1)' }}
                 >
-                  <span className="hidden font-mono text-[12.5px] tabular-nums text-char/45 md:block">{String(i + 1).padStart(2, '0')}</span>
-                  <CoMark r={r} className="h-11 w-[5.5rem] md:h-14 md:w-28" />
-                  <span className="min-w-0">
-                    <span className={clsx('block font-display text-[clamp(1.5rem,3.2vw,2.8rem)] font-medium leading-none tracking-[-0.045em] transition-colors duration-300', on ? 'text-char' : 'text-char/75 group-hover:text-char')}>
-                      {r.company.toLowerCase()}
-                    </span>
-                    <span className="mt-1.5 block truncate font-mono text-[12px] text-char/55 md:hidden">{yearsOf(r)} · {r.kind}</span>
-                  </span>
-                  <span className="hidden max-w-[26ch] truncate font-mono text-[12.5px] text-char/60 md:block">{r.role}</span>
-                  <span className="flex items-center gap-3 md:gap-5">
-                    <span className="hidden font-mono text-[12.5px] tabular-nums text-char/55 md:flex md:items-center md:gap-2">
-                      {r.now && <span className="size-2 animate-pulse rounded-full" style={{ background: r.tone }} />}
-                      {yearsOf(r)}
-                    </span>
-                    <motion.span
-                      className="grid size-9 place-items-center rounded-full border border-char/25 md:size-11"
-                      animate={{ rotate: on ? 45 : 0 }}
-                      transition={{ duration: 0.4, ease: EASE_OUT }}
-                    >
-                      <span aria-hidden className="text-lg leading-none">+</span>
-                    </motion.span>
-                  </span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {on && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.45, ease: EASE_OUT }}
-                      className="overflow-hidden"
-                    >
-                      <div className="grid gap-8 px-1 pb-9 md:grid-cols-[2.5rem_7rem_1fr_1fr] md:gap-8 md:px-4 md:pb-12">
-                        <span className="hidden md:block" />
-                        <span className="hidden md:block" />
-                        <div>
-                          <p className="font-mono text-[12.5px]" style={{ color: r.tone }}>{r.role}</p>
-                          <p className="mt-1 font-mono text-[12px] text-char/55">{r.dates} · {r.place} · {r.kind}</p>
-                          <p className="mt-5 max-w-[50ch] text-[15px] leading-relaxed text-char/80 md:text-base">{r.summary}</p>
-                          {r.extra && <p className="mt-4 max-w-[50ch] text-[14px] leading-relaxed text-char/65">{r.extra}</p>}
-                          <div className="mt-6 flex flex-wrap items-center gap-2">
-                            {r.tags.map((t) => (
-                              <span key={t} className="rounded-full border border-char/15 px-3 py-1.5 font-mono text-[12px] text-char/70">{t}</span>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="flex flex-col gap-6">
-                          {r.points.length > 0 && (
-                            <ul className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-char/15 pt-5 md:border-t-0 md:pt-0">
-                              {r.points.map((p) => (
-                                <li key={p.text}>
-                                  <span className="block font-display text-[2.6rem] font-medium leading-none tracking-[-0.045em] text-char">
-                                    <CountTo to={p.n} />
-                                    {p.suffix}
-                                  </span>
-                                  <span className="mt-2 block max-w-[26ch] text-[13px] leading-snug text-char/65">{p.text}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                          {r.link && (
-                            <a
-                              href={r.link.href}
-                              onClick={(e) => {
-                                if (r.link.href.startsWith('#') && !r.link.href.startsWith('#/')) {
-                                  e.preventDefault()
-                                  scrollToTarget(r.link.href)
-                                }
-                              }}
-                              className={clsx(pillLine(false), 'w-fit')}
-                            >
-                              <RollText text={r.link.label} /> <ArrowRight className="size-3.5" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </motion.div>
+                  {on && <span className="size-[5px] rounded-full" style={{ background: r.tone }} />}
+                </span>
+                <motion.article
+                  className={clsx('rounded-2xl border bg-[#f6f4ef] p-5 transition-[border-color,box-shadow] duration-500 md:p-7', on ? 'border-char/25 shadow-[0_24px_50px_-30px_rgba(0,0,0,0.35)]' : 'border-char/10')}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.6, ease: EASE_OUT }}
+                >
+                  <header className="flex flex-wrap items-start gap-4 md:flex-nowrap md:gap-5">
+                    <CoMark r={r} className="h-12 w-24 md:h-14 md:w-28" />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-display text-[clamp(1.6rem,2.6vw,2.3rem)] font-medium leading-none tracking-[-0.045em] text-char">{r.company.toLowerCase()}</h3>
+                      <p className="mt-2 font-mono text-[12.5px] leading-snug" style={{ color: r.tone }}>{r.role}</p>
+                    </div>
+                    <div className="flex w-full flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-[11.5px] md:w-auto md:flex-col md:flex-nowrap md:items-end md:gap-1.5">
+                      <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-char/15 bg-white px-2.5 py-1 text-char/75">
+                        {r.now && <span className="size-1.5 animate-pulse rounded-full" style={{ background: r.tone }} />}
+                        {r.dates}
+                      </span>
+                      <span className="text-char/50">{r.place} · {r.kind}</span>
+                    </div>
+                  </header>
+
+                  <p className="mt-5 max-w-[62ch] text-[15px] leading-relaxed text-char/80">{r.summary}</p>
+                  {r.extra && <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-char/60">{r.extra}</p>}
+
+                  {r.points.length > 0 && (
+                    <ul className="mt-6 grid gap-5 border-t border-char/12 pt-5 sm:grid-cols-2">
+                      {r.points.map((pt) => (
+                        <li key={pt.text} className="flex items-start gap-4">
+                          <span className="shrink-0 font-display text-[2.4rem] font-medium leading-none tracking-[-0.045em] text-char">
+                            <CountTo to={pt.n} />
+                            {pt.suffix}
+                          </span>
+                          <span className="pt-1 text-[13px] leading-snug text-char/65">{pt.text}</span>
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                </AnimatePresence>
+
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap gap-2">
+                      {r.tags.map((t) => (
+                        <span key={t} className="rounded-full border border-char/15 px-3 py-1.5 font-mono text-[11.5px] text-char/70">{t}</span>
+                      ))}
+                    </div>
+                    {r.link && (
+                      <a
+                        href={r.link.href}
+                        onClick={(e) => {
+                          if (r.link.href.startsWith('#') && !r.link.href.startsWith('#/')) {
+                            e.preventDefault()
+                            scrollToTarget(r.link.href)
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 border-b border-char/40 pb-0.5 font-mono text-[12.5px] text-char hover:border-ember hover:text-ember"
+                      >
+                        {r.link.label} <ArrowRight className="size-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </motion.article>
               </li>
             )
           })}
-        </ul>
+        </ol>
       </div>
     </section>
   )
