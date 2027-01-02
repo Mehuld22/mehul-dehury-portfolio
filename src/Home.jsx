@@ -1,6 +1,6 @@
 /* The home page: warm paper, big grotesk type and monospace text, with each case study
    given a full screen in its own deep colour. */
-import { Children, Fragment, useEffect, useRef, useState } from 'react'
+import { Children, Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, PenTool, Rocket, SearchCheck, Sparkles } from 'lucide-react'
 
@@ -1267,7 +1267,7 @@ function ClientCard({ p, i }) {
  * Phones only: a row of cards you swipe through, snapping one at a time, with the next card peeking
  * in, dots you can tap and a counter. Desktop never renders it.
  */
-export function PhoneSwipe({ children, label, tone = '#141414', className, cardClass = 'w-[84%]', dark = false, focus = false, onChange, apiRef, header, auto = 0 }) {
+export function PhoneSwipe({ children, label, tone = '#141414', className, cardClass = 'w-[84%]', dark = false, focus = false, onChange, apiRef, header, auto = 0, fit = false }) {
   const row = useRef(null)
   const box = useRef(null)
   const items = Children.toArray(children)
@@ -1275,6 +1275,19 @@ export function PhoneSwipe({ children, label, tone = '#141414', className, cardC
   const [touched, setTouched] = useState(false)
   const inView = useInView(box, { amount: 0.5 })
   const reduce = useReducedMotion()
+  // fit: the row takes the height of the card on screen, so a short card leaves no gap under it
+  const [rowH, setRowH] = useState(null)
+  useLayoutEffect(() => {
+    if (!fit) return
+    const el = row.current
+    const card = el?.children[at]?.firstElementChild
+    if (!card) return
+    const measure = () => setRowH(card.offsetHeight + 36)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(card)
+    return () => ro.disconnect()
+  }, [fit, at])
   const onScroll = () => {
     const el = row.current
     if (!el) return
@@ -1307,7 +1320,8 @@ export function PhoneSwipe({ children, label, tone = '#141414', className, cardC
         onTouchStart={() => setTouched(true)}
         role="region"
         aria-label={label}
-        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={clsx('-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', fit && 'items-start overflow-y-hidden transition-[height] duration-500 ease-out')}
+        style={fit && rowH ? { height: rowH } : undefined}
       >
         {items.map((c, i) => (
           <div
@@ -1570,6 +1584,7 @@ function BottleCap({ value, label }) {
 function PhaseDeck({ phase, n, items, onOpen }) {
   const [fan, setFan] = useState(false)
   const reduce = useReducedMotion()
+  const wide = useWide()
   const k = items.length
   const mid = (k - 1) / 2
   const lead = items.find((it) => it.highlight) ?? items[0]
@@ -1590,9 +1605,9 @@ function PhaseDeck({ phase, n, items, onOpen }) {
       >
         {order.map((it, i) => {
           const d = i - mid
-          const spread = Math.min(64, 250 / Math.max(1, k - 1))
+          const spread = wide ? Math.min(64, 250 / Math.max(1, k - 1)) : Math.min(30, 110 / Math.max(1, k - 1))
           const at = fan
-            ? { x: d * spread, y: Math.abs(d) * 10 - 6, rotate: d * 7, scale: 0.86 }
+            ? { x: d * spread, y: Math.abs(d) * (wide ? 10 : 6) - 6, rotate: d * (wide ? 7 : 5), scale: wide ? 0.86 : 0.8 }
             : { x: (i - (k - 1)) * 4, y: (i - (k - 1)) * -3, rotate: i === k - 1 ? 0 : ((i * 5) % 9) - 4, scale: 1 }
           return (
             <motion.button
@@ -2454,6 +2469,7 @@ export function Career() {
           tone="#e03c24"
           cardClass="w-[88%]"
           focus
+          fit
           header={(at, jump) => (
             <div className="relative mb-5 overflow-hidden rounded-2xl border border-char/12 bg-[#f6f4ef] p-4">
               <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(20,20,20,0.08)_1px,transparent_1px)] [background-size:18px_18px]" />
