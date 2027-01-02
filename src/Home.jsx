@@ -7,11 +7,12 @@ import { ArrowRight, ArrowUpRight, PenTool, Rocket, SearchCheck, Sparkles } from
 const SERVICE_ICONS = { strategy: Rocket, interface: PenTool, branding: Sparkles, research: SearchCheck }
 import clsx from 'clsx'
 import * as C from './content.js'
-import { EASE_OUT, FadeUp, RollText, img, scrollToTarget, setScrollLocked } from './motion.jsx'
+import { EASE_OUT, FadeUp, RevealWords, RollText, img, scrollToTarget, setScrollLocked } from './motion.jsx'
 import { caseStudies } from './caseStudies.js'
 import { showcases } from './showcases.js'
 import { DeviceStage, Logo, thumb } from './App.jsx'
 import { INDIA, INDIA_PATH } from './indiaShape.js'
+import { MapPlaces } from './Play.jsx'
 import AnchorGame from './Game.jsx'
 
 export const SAND = '#eeece6'
@@ -537,6 +538,7 @@ export function Hero() {
   return (
     <section id="top" className="on-paper relative min-h-[100svh] overflow-hidden bg-sand text-char">
       {wide ? <DotIndia className="absolute inset-0 size-full" /> : <PhoneIndia className="absolute inset-x-0 top-0 h-[46svh] w-full" />}
+      {wide && <MapPlaces />}
       <div className="pointer-events-none relative mx-auto flex min-h-[100svh] max-w-[1400px] flex-col justify-end px-5 pb-10 pt-[46svh] md:px-10 md:pb-14 md:pt-32">
         <motion.p className={clsx(label, 'pointer-events-auto')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
           (mehul dehury) — product &amp; communication designer
@@ -602,9 +604,7 @@ export function Clients() {
     <section aria-label="Clients" className="on-paper bg-sand px-5 py-20 text-char md:px-10 md:py-28">
       <div className="mx-auto max-w-[1400px]">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <h2 className="max-w-[18ch] font-display text-[clamp(1.9rem,3.6vw,3.2rem)] font-medium leading-[1.02] tracking-[-0.04em] text-char">
-            {C.clients.heading}
-          </h2>
+          <RevealWords as="h2" text={C.clients.heading} className="max-w-[18ch] font-display text-[clamp(1.9rem,3.6vw,3.2rem)] font-medium leading-[1.02] tracking-[-0.04em] text-char" />
           <p className={label}>clients · {String(C.clients.logos.length).padStart(2, '0')}</p>
         </div>
         <div role="list" className="mt-10 grid grid-cols-2 gap-2.5 md:mt-12 md:grid-cols-3 md:gap-4">
@@ -1017,7 +1017,7 @@ export function CaseStudies() {
     <section id="work" className="scroll-mt-0">
       <div className="on-paper bg-sand px-5 pb-16 pt-4 text-char md:px-10 md:pb-20">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-6 border-t border-char/20 pt-8 md:flex-row md:items-end md:justify-between">
-          <h2 className="font-display text-[clamp(3rem,8vw,8rem)] font-medium leading-[0.9] tracking-[-0.055em] text-char">selected work</h2>
+          <RevealWords as="h2" text="selected work" className="font-display text-[clamp(3rem,8vw,8rem)] font-medium leading-[0.9] tracking-[-0.055em] text-char" />
           <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
       </div>
@@ -1050,7 +1050,7 @@ export function ClientWork() {
     <section id={group.id} className="on-paper scroll-mt-20 bg-sand px-5 py-24 text-char md:px-10 md:py-32">
       <div className="mx-auto max-w-[1400px]">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 className="font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-medium leading-none tracking-[-0.045em] text-char">{group.heading}</h2>
+          <RevealWords as="h2" text={group.heading} className="font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-medium leading-none tracking-[-0.045em] text-char" />
           <p className="max-w-sm font-mono text-[13px] leading-[1.7] text-char/65">{group.sub}</p>
         </div>
         <div
@@ -1241,7 +1241,7 @@ export function Services() {
     <section id="services" className="on-paper scroll-mt-20 bg-sand px-5 py-24 text-char md:px-10 md:py-36">
       <div className="mx-auto max-w-[1400px] border-t border-char/20 pt-10">
         <div className="grid gap-8 md:grid-cols-2 md:items-end">
-          <h2 className="font-display text-[clamp(3rem,7vw,7rem)] font-medium leading-[0.9] tracking-[-0.055em] text-char">what i do</h2>
+          <RevealWords as="h2" text="what i do" className="font-display text-[clamp(3rem,7vw,7rem)] font-medium leading-[0.9] tracking-[-0.055em] text-char" />
           <InkWords
             text={`${C.services.sub} four services, one aim: people understand the product and want to use it.`}
             className="max-w-md font-display text-[clamp(1.2rem,1.7vw,1.5rem)] leading-snug tracking-[-0.02em]"
@@ -1596,7 +1596,7 @@ export function Education() {
   return (
     <section id="education" className="on-paper scroll-mt-20 bg-sand px-5 pb-24 text-char md:px-10 md:pb-32">
       <div className="mx-auto max-w-[1400px] border-t border-char/20 pt-10">
-        <h2 className="font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-medium leading-none tracking-[-0.045em] text-char">{C.educationHeading}</h2>
+        <RevealWords as="h2" text={C.educationHeading} className="font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-medium leading-none tracking-[-0.045em] text-char" />
         <div className="mt-10 grid gap-6 md:grid-cols-[1fr_22rem] md:gap-12">
           <ul className="border-t border-char/40">
             {C.education.map((e, i) => (
@@ -1966,7 +1966,7 @@ export function Career() {
     <section id="career" className="on-paper scroll-mt-20 bg-sand px-5 py-24 text-char md:px-10 md:py-36">
       <div className="mx-auto max-w-[1400px] border-t border-char/20 pt-10">
         <div className="grid gap-8 md:grid-cols-2 md:items-end">
-          <h2 className="font-display text-[clamp(3rem,7vw,7rem)] font-medium leading-[0.9] tracking-[-0.055em] text-char">{C.career.heading}</h2>
+          <RevealWords as="h2" text={C.career.heading} className="font-display text-[clamp(3rem,7vw,7rem)] font-medium leading-[0.9] tracking-[-0.055em] text-char" />
           <div className="flex items-end justify-between gap-6 md:justify-end md:gap-12">
             <p className="max-w-[30ch] font-mono text-[12.5px] leading-[1.7] text-char/60">{n} teams since 2022, newest first. open a role for what i did there.</p>
             <p className="shrink-0 font-display text-[clamp(3rem,5vw,4.6rem)] font-medium leading-none tracking-[-0.05em] text-char">{String(n).padStart(2, '0')}</p>
@@ -2088,9 +2088,7 @@ export function Playground() {
         <div className="grid gap-6 border-t border-char/20 pt-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <p className={label}>(take a break)</p>
-            <h2 className="mt-5 font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium leading-[0.95] tracking-[-0.05em] text-char">
-              anchor point
-            </h2>
+            <RevealWords as="h2" text="anchor point" className="mt-5 font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium leading-[0.95] tracking-[-0.05em] text-char" />
             <p className="mt-5 max-w-[46ch] font-mono text-[13px] leading-relaxed text-char/60">
               a tiny game. you’re the pen tool’s anchor — tap, click or press space to keep it flying between the frames.
             </p>

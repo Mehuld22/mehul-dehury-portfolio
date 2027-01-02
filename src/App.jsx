@@ -38,6 +38,7 @@ import { caseStudies } from './caseStudies.js'
 import { DELHI_PATH, INDIA, INDIA_PATH, STATES_PATH } from './indiaShape.js'
 import PillPit from './PillPit.jsx'
 import * as H from './Home.jsx'
+import { Burst, EasterEgg, SectionRail } from './Play.jsx'
 
 // smaller copies of the images the home page shows at card size; the full ones still open in the viewer
 const THUMBS = new Set(['binge.png', 'coke/app-download.jpg', 'coke/emcee.jpg', 'coke/face-off-results.jpg', 'coke/kakkar-teaser.jpg', 'coke/know-before.jpg', 'coke/lineup.jpg', 'coke/manganiyar.jpg', 'coke/speakers-day1.jpg', 'coke/speakers-day2.jpg', 'ullu-home.jpg', 'verdis.png', 'wp-home.png', 'wp-product.png', 'wp-welcome.png'])
@@ -52,6 +53,8 @@ function Header({ onCase }) {
   const closeMenu = useCallback(() => setMenu(false), [])
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  // clicking the logo at the top of the page makes it do a little flip and throw confetti
+  const [pops, setPops] = useState([])
 
   useMotionValueEvent(scrollY, 'change', (v) => {
     const prev = scrollY.getPrevious() ?? 0
@@ -77,10 +80,23 @@ function Header({ onCase }) {
           href="#top"
           aria-label="Mehul Dehury — back to top"
           className="grid size-11 place-items-center rounded-full bg-char font-logo text-[17px] leading-none text-sand ring-1 ring-white/10"
-          onClick={go(0)}
+          onClick={(e) => {
+            if (!onCase && window.scrollY < 80) {
+              e.preventDefault()
+              const b = e.currentTarget.getBoundingClientRect()
+              const id = Date.now()
+              setPops((p) => [...p.slice(-2), { id, x: b.left + b.width / 2, y: b.top + b.height / 2 }])
+              setTimeout(() => setPops((p) => p.filter((q) => q.id !== id)), 1800)
+              return
+            }
+            go(0)(e)
+          }}
         >
-          <LogoMark />
+          <LogoMark spin={pops.length ? pops[pops.length - 1].id : 0} />
         </a>
+        {pops.map((p) => (
+          <Burst key={p.id} x={p.x} y={p.y} n={18} />
+        ))}
         <div className="flex items-center gap-2">
           <nav aria-label="Sections" className="hidden items-center gap-0.5 rounded-full bg-sand/75 p-1 ring-1 ring-black/5 backdrop-blur-md md:flex">
             {C.nav.map((item) => (
@@ -123,9 +139,16 @@ function Header({ onCase }) {
 }
 
 // The original "MD" wordmark, set in Danfo.
-function LogoMark() {
+function LogoMark({ spin }) {
   return (
-    <motion.span className="inline-block" whileHover={{ rotate: -10, scale: 1.12 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }}>
+    <motion.span
+      key={spin}
+      className="inline-block"
+      initial={spin ? { rotate: -360, scale: 0.6 } : false}
+      animate={{ rotate: 0, scale: 1 }}
+      whileHover={{ rotate: -10, scale: 1.12 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+    >
       MD
     </motion.span>
   )
@@ -2082,6 +2105,8 @@ export default function App() {
           )}
         </main>
         {caseSlug && <FloatingBack key={`back-${caseSlug}`} />}
+        {!caseSlug && <SectionRail />}
+        <EasterEgg />
         <Footer onCase={Boolean(caseSlug)} />
       </ReadyContext.Provider>
     </MotionConfig>
