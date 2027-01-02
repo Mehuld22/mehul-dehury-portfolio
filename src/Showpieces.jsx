@@ -5,7 +5,7 @@ import clsx from 'clsx'
 import * as C from './content.js'
 import { EASE_OUT, RevealWords, img } from './motion.jsx'
 import { showcases } from './showcases.js'
-import { Logo } from './App.jsx'
+import { Logo, logoSize } from './App.jsx'
 import { deepTone, PhoneSwipe } from './Home.jsx'
 
 /* ============================== clients as an ecosystem ============================== */
@@ -158,15 +158,23 @@ export function Ecosystem() {
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={b.name}
-                      className="grid h-11 w-[74px] shrink-0 place-items-center rounded-xl border border-[#e03c24] bg-white shadow-[0_10px_24px_-14px_rgba(224,60,36,0.8)]"
+                      className="grid h-11 w-[74px] shrink-0 place-items-center overflow-hidden rounded-xl border border-[#e03c24] bg-white px-2 shadow-[0_10px_24px_-14px_rgba(224,60,36,0.8)]"
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <span className="origin-center scale-[0.62] brightness-0 opacity-85">
-                        <Logo logo={b} />
-                      </span>
+                      {(() => {
+                        const { w, h } = logoSize(b)
+                        const k = Math.min(56 / w, 24 / h)
+                        return (
+                          <span className="relative block brightness-0 opacity-85" style={{ width: w * k, height: h * k }}>
+                            <span className="absolute left-0 top-0 origin-top-left" style={{ transform: `scale(${k})` }}>
+                              <Logo logo={b} />
+                            </span>
+                          </span>
+                        )
+                      })()}
                     </motion.span>
                   </AnimatePresence>
                 </div>

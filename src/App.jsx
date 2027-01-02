@@ -469,7 +469,7 @@ function Corners() {
 // Optical sizing: every mark gets about the same visual weight — wider and lighter marks get more
 // room, dense ones a little less — so the row reads as even rather than as equal heights.
 const LOGO_WEIGHT = 1400
-function logoSize({ aspect = 1, density = 0.4 }) {
+export function logoSize({ aspect = 1, density = 0.4 }) {
   const h = Math.min(50, Math.sqrt(LOGO_WEIGHT / (aspect * Math.sqrt(density))))
   return { w: Math.round(h * aspect), h: Math.round(h) }
 }
