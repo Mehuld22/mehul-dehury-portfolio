@@ -88,7 +88,7 @@ const WP_INK = '#2b1d17'
 const ACTS = {
   woodpickers: [
     [],
-    [{ k: 'type', label: 'search for beech', r: [20.6, 27.7, 54.6, 3.7], text: 'Beech', bg: '#ffffff', fs: 4.2, pad: 1, color: WP_INK, font: 'Satoshi, Inter, sans-serif' }],
+    [{ k: 'type', label: 'search for beech', r: [20.2, 27.0, 57.6, 4.4], text: 'Beech', bg: '#ffffff', fs: 4.2, pad: 1, color: WP_INK, font: 'Satoshi, Inter, sans-serif' }],
     [{ k: 'press', label: 'pick american beech', r: [10, 49.6, 80, 9.7], radius: '3cqw' }],
     [{ k: 'heart', label: 'save it to your wishlist', c: [84.4, 10.7], size: 5.2, toast: 'Added to your wishlist' }],
     [{ k: 'ring', label: 'make it kiln-dried', r: [35.8, 51.6, 22, 3.8], radius: '999px', color: '#5a2a1d' }],

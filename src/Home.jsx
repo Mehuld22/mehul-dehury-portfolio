@@ -749,8 +749,8 @@ function ProjectPanel({ project, index, total }) {
   const words = `${project.title} · `.repeat(3)
   return (
     <div ref={ref} className="relative h-[165vh] md:h-[190vh]" style={{ background: bg }}>
-      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden">
-        <p className="relative z-10 mx-auto w-full max-w-[1400px] px-5 pt-24 font-mono text-[12.5px] text-white/55 md:px-10 md:pt-28">
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden pt-14 md:justify-start md:pt-0">
+        <p className="relative z-10 mx-auto w-full max-w-[1400px] px-5 font-mono text-[12.5px] text-white/55 md:px-10 md:pt-28">
           selected work · {index + 1} / {total}
         </p>
         <motion.p
@@ -765,12 +765,12 @@ function ProjectPanel({ project, index, total }) {
           data-cursor="view"
           data-cursor-label="view"
           aria-label={`${project.title} — read the case study`}
-          className="group relative z-10 mx-auto mt-6 block w-[min(90vw,calc((100svh-340px)*0.8))] overflow-hidden sm:w-[min(880px,90vw,calc((100svh-330px)*1.6))] rounded-2xl shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
+          className="group relative z-10 mx-auto mt-4 block w-[min(90vw,calc(100svh-360px))] overflow-hidden md:mt-6 sm:w-[min(880px,90vw,calc((100svh-330px)*1.6))] rounded-2xl shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] ring-1 ring-white/10"
           style={{ scale, rotate, background: deep(project.tint, 0.11) }}
         >
-          <DeviceStage project={project} theme={study?.theme} className="aspect-[4/5] sm:aspect-[16/10]" />
+          <DeviceStage project={project} theme={study?.theme} className="aspect-square sm:aspect-[16/10]" />
         </motion.a>
-        <div className="relative z-10 mx-auto mt-auto flex w-full max-w-[1400px] flex-col gap-5 px-5 pb-8 md:flex-row md:items-end md:justify-between md:px-10 md:pb-10">
+        <div className="relative z-10 mx-auto mt-10 flex w-full max-w-[1400px] flex-col gap-5 px-5 md:mt-auto md:flex-row md:items-end md:justify-between md:px-10 md:pb-10">
           <div className="max-w-2xl">
             <h3 className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-medium leading-none tracking-[-0.04em] text-white">{project.title}</h3>
             <p className="mt-3 font-mono text-[12.5px] text-white/60">
