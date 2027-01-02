@@ -314,7 +314,8 @@ function PhoneIndia({ className }) {
       h = cv.clientHeight
       cv.width = w * dpr
       cv.height = h * dpr
-      const box = { x: w * 0.08, y: h * 0.075, w: w * 0.84, h: h * 0.3 }
+      // the canvas is only the top 46svh of the hero, so the map can never run into the text below it
+      const box = { x: w * 0.08, y: h * 0.163, w: w * 0.84, h: h * 0.652 }
       const s = Math.min(box.w / INDIA.w, box.h / INDIA.h)
       geo = { s, ox: box.x + (box.w - INDIA.w * s) / 2, oy: box.y + (box.h - INDIA.h * s) / 2 }
       // before they fall, every dot waits somewhere above the screen
@@ -535,7 +536,7 @@ export function Hero() {
   const words = title.split(' ')
   return (
     <section id="top" className="on-paper relative min-h-[100svh] overflow-hidden bg-sand text-char">
-      {wide ? <DotIndia className="absolute inset-0 size-full" /> : <PhoneIndia className="absolute inset-0 size-full" />}
+      {wide ? <DotIndia className="absolute inset-0 size-full" /> : <PhoneIndia className="absolute inset-x-0 top-0 h-[46svh] w-full" />}
       <div className="pointer-events-none relative mx-auto flex min-h-[100svh] max-w-[1400px] flex-col justify-end px-5 pb-10 pt-[46svh] md:px-10 md:pb-14 md:pt-32">
         <motion.p className={clsx(label, 'pointer-events-auto')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
           (mehul dehury) — product &amp; communication designer
