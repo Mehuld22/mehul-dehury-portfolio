@@ -1271,6 +1271,20 @@ export function PhoneSwipe({ children, label, tone = '#141414', className, cardC
   const row = useRef(null)
   const box = useRef(null)
   const items = Children.toArray(children)
+  // cards sit centred, with the same peek of their neighbours on both sides
+  const share = parseFloat(cardClass.match(/w-\[([\d.]+)%\]/)?.[1] ?? '84') / 100
+  const [rw, setRw] = useState(0)
+  useLayoutEffect(() => {
+    const el = row.current
+    if (!el) return
+    const m = () => setRw(el.clientWidth)
+    m()
+    const ro = new ResizeObserver(m)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const cardW = rw ? Math.round(rw * share) : `${share * 100}%`
+  const edge = rw ? Math.round((rw - rw * share) / 2) : 20
   const [at, setAt] = useState(0)
   const [touched, setTouched] = useState(false)
   const inView = useInView(box, { amount: 0.5 })
@@ -1291,8 +1305,13 @@ export function PhoneSwipe({ children, label, tone = '#141414', className, cardC
   const onScroll = () => {
     const el = row.current
     if (!el) return
-    const w = el.firstElementChild?.getBoundingClientRect().width || el.clientWidth
-    const i = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / (w + 12))))
+    const mid = el.scrollLeft + el.clientWidth / 2
+    let i = 0
+    let best = Infinity
+    ;[...el.children].forEach((c, k) => {
+      const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid)
+      if (d < best) (best = d), (i = k)
+    })
     if (i !== at) {
       setAt(i)
       onChange?.(i)
@@ -1301,7 +1320,7 @@ export function PhoneSwipe({ children, label, tone = '#141414', className, cardC
   const go = (i) => {
     const el = row.current
     const card = el?.children[i]
-    if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 20, behavior: 'smooth' })
+    if (card) el.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - el.clientWidth / 2, behavior: 'smooth' })
   }
   if (apiRef) apiRef.current = { go: (i) => (setTouched(true), go(i)) }
   // moves on by itself while on screen, until someone touches it
@@ -1320,14 +1339,14 @@ export function PhoneSwipe({ children, label, tone = '#141414', className, cardC
         onTouchStart={() => setTouched(true)}
         role="region"
         aria-label={label}
-        className={clsx('-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', fit && 'items-start overflow-y-hidden transition-[height] duration-500 ease-out')}
-        style={fit && rowH ? { height: rowH } : undefined}
+        className={clsx('relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', fit && 'items-start overflow-y-hidden transition-[height] duration-500 ease-out')}
+        style={{ paddingInline: edge, ...(fit && rowH ? { height: rowH } : {}) }}
       >
         {items.map((c, i) => (
           <div
             key={i}
-            className={clsx('shrink-0 snap-start transition-[transform,opacity] duration-500 ease-out', cardClass)}
-            style={focus ? { transform: i === at ? 'none' : 'scale(0.93)', opacity: i === at ? 1 : 0.55, transformOrigin: i < at ? 'right center' : 'left center' } : undefined}
+            className="shrink-0 snap-center transition-[transform,opacity] duration-500 ease-out"
+            style={{ width: cardW, ...(focus ? { transform: i === at ? 'none' : 'scale(0.94)', opacity: i === at ? 1 : 0.5, transformOrigin: i < at ? 'right top' : 'left top' } : {}) }}
           >
             {c}
           </div>
@@ -2303,11 +2322,11 @@ function CoMark({ r, className }) {
 }
 
 /** One role as a card: logo, company, role, dates and place, what happened, the numbers and tags. */
-function RoleCard({ r, on, className }) {
+function RoleCard({ r, on, className, still = false }) {
   return (
     <motion.article
       className={clsx(className, 'rounded-2xl border bg-[#f6f4ef] p-5 transition-[border-color,box-shadow] duration-500 md:p-7', on ? 'border-char/25 shadow-[0_24px_50px_-30px_rgba(0,0,0,0.35)]' : 'border-char/10')}
-      initial={{ opacity: 0, y: 24 }}
+      initial={still ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.6, ease: EASE_OUT }}
@@ -2522,7 +2541,7 @@ export function Career() {
           )}
         >
           {roles.map((r) => (
-            <RoleCard key={r.company} r={r} on />
+            <RoleCard key={r.company} r={r} on still />
           ))}
         </PhoneSwipe>
         <ol ref={list} className="relative hidden md:block">
