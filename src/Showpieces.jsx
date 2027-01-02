@@ -6,7 +6,7 @@ import * as C from './content.js'
 import { EASE_OUT, RevealWords, img } from './motion.jsx'
 import { showcases } from './showcases.js'
 import { Logo } from './App.jsx'
-import { deepTone } from './Home.jsx'
+import { deepTone, PhoneSwipe } from './Home.jsx'
 
 /* ============================== clients as an ecosystem ============================== */
 
@@ -106,9 +106,37 @@ export function Ecosystem() {
           </dl>
         </div>
 
+        {/* phones: one card per brand, swiped through, each saying how the work came in */}
+        <PhoneSwipe label="clients" tone="#e03c24" className="mt-9" cardClass="w-[74%]">
+          {brands.map((b) => {
+            const g = groups.find((x) => x.name === b.channel)
+            return (
+              <article key={b.name} className="flex h-full flex-col overflow-hidden rounded-[22px] border border-char/12 bg-[#f6f4ef]">
+                <div className="grid h-[150px] place-items-center border-b border-char/10 bg-white">
+                  <span className="scale-125 brightness-0 opacity-85">
+                    <Logo logo={b} />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="flex items-center justify-between gap-3 font-mono text-[11.5px] text-char/50">
+                    <span>via {b.channel}</span>
+                    <span>{g?.year || '—'}</span>
+                  </p>
+                  <p className="mt-2.5 text-[15.5px] leading-snug tracking-[-0.015em] text-char">{b.note}</p>
+                  {b.href && (
+                    <a href={b.href} className="mt-auto inline-flex w-fit items-center gap-1.5 border-b border-char/40 pb-0.5 pt-4 font-mono text-[12.5px] text-char">
+                      see the work <ArrowUpRight className="size-3.5" />
+                    </a>
+                  )}
+                </div>
+              </article>
+            )
+          })}
+        </PhoneSwipe>
+
         <div
           ref={box}
-          className="relative mt-10 overflow-hidden rounded-[24px] border border-char/12 bg-[#f6f4ef] md:mt-12"
+          className="relative mt-10 hidden overflow-hidden rounded-[24px] border border-char/12 bg-[#f6f4ef] md:mt-12 md:block"
           onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
           onPointerLeave={() => setHold(false)}
         >
