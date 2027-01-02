@@ -69,7 +69,7 @@ const INK = '#1d1b33'
 const MUTED = '#6d6a85'
 const BG = '#f5f4fb'
 const PINK = '#f29bb9'
-const MINT = '#4fc3a1'
+const MINT = '#17705a'
 const SUN = '#f6b93b'
 
 /* ============================== phone shell ============================== */
@@ -152,7 +152,7 @@ function TabBar({ active }) {
   return (
     <div className="absolute inset-x-0 bottom-0 flex h-[74px] items-start justify-around border-t border-[#e7e5f2] bg-white px-[10px] pt-[10px]">
       {NAV.map(([k, I]) => (
-        <span key={k} className="flex w-[64px] flex-col items-center gap-[4px] text-[10.5px] font-medium" style={{ color: k === active ? INDIGO : '#9b98b2' }}>
+        <span key={k} className="flex w-[64px] flex-col items-center gap-[4px] text-[10.5px] font-medium" style={{ color: k === active ? INDIGO : '#6b6887' }}>
           <I className="size-[21px]" strokeWidth={k === active ? 2.3 : 1.9} fill={k === active ? `${INDIGO}22` : 'none'} />
           {k[0].toUpperCase() + k.slice(1)}
         </span>
@@ -164,8 +164,8 @@ function TabBar({ active }) {
 
 // Illustrated covers for causes, instead of photographs.
 const ILLOS = {
-  read: { icon: BookOpen, from: '#ffd6e3', to: '#ffb38a', ink: '#c2456f', tag: 'education' },
-  green: { icon: Leaf, from: '#c9f2e1', to: '#7fd6b4', ink: '#1f8a68', tag: 'environment' },
+  read: { icon: BookOpen, from: '#ffd6e3', to: '#ffb38a', ink: '#a3325a', tag: 'education' },
+  green: { icon: Leaf, from: '#c9f2e1', to: '#7fd6b4', ink: '#17705a', tag: 'environment' },
   food: { icon: Soup, from: '#fff0c2', to: '#ffc861', ink: '#b5761a', tag: 'hunger' },
   paws: { icon: PawPrint, from: '#dfe3ff', to: '#a9b1ff', ink: '#4049b2', tag: 'animals' },
   care: { icon: HeartHandshake, from: '#f4d9ff', to: '#d39bf2', ink: '#8a3db3', tag: 'elder care' },
@@ -253,7 +253,7 @@ function HomeScreen() {
         </div>
 
         <div className="mt-[16px] flex gap-[10px]">
-          <span className="flex h-[46px] flex-1 items-center gap-[10px] rounded-[14px] bg-white px-[14px] text-[13.5px] shadow-[0_2px_8px_rgba(29,27,51,0.05)]" style={{ color: '#9b98b2' }}>
+          <span className="flex h-[46px] flex-1 items-center gap-[10px] rounded-[14px] bg-white px-[14px] text-[13.5px] shadow-[0_2px_8px_rgba(29,27,51,0.05)]" style={{ color: '#6b6887' }}>
             <Search className="size-[17px]" /> Causes, NGOs or places
           </span>
           <span className="grid size-[46px] place-items-center rounded-[14px] bg-white shadow-[0_2px_8px_rgba(29,27,51,0.05)]">
@@ -296,7 +296,7 @@ function HomeScreen() {
         <div className="mt-[14px] overflow-hidden rounded-[18px] bg-white shadow-[0_2px_10px_rgba(29,27,51,0.06)]">
           <Illo kind="read" className="h-[96px]" />
           <div className="p-[13px]">
-            <p className="text-[11px] font-semibold tracking-[0.02em]" style={{ color: '#c2456f' }}>
+            <p className="text-[11px] font-semibold tracking-[0.02em]" style={{ color: '#a3325a' }}>
               Education · community
             </p>
             <p className="mt-[3px] text-[16px] font-bold">Weekend reading circle</p>
@@ -345,7 +345,7 @@ function NgoPage({ dim }) {
         </span>
       </div>
       <div className="-mt-[14px] relative rounded-t-[22px] bg-white px-[20px] pt-[18px]">
-        <span className="rounded-full px-[10px] py-[4px] text-[11px] font-semibold" style={{ background: '#ffe3ec', color: '#c2456f' }}>
+        <span className="rounded-full px-[10px] py-[4px] text-[11px] font-semibold" style={{ background: '#ffe3ec', color: '#a3325a' }}>
           Education · community
         </span>
         <p className="mt-[10px] text-[22px] font-bold leading-tight">Weekend reading circle</p>
@@ -447,7 +447,7 @@ function DoneScreen() {
         <p className="mt-[4px] text-[13px]" style={{ color: MUTED }}>
           Weekend reading circle · reading buddy
         </p>
-        <p className="mx-auto mt-[10px] flex w-fit items-center gap-[6px] rounded-full px-[12px] py-[5px] text-[12px] font-semibold" style={{ background: '#fff4da', color: '#a86a06' }}>
+        <p className="mx-auto mt-[10px] flex w-fit items-center gap-[6px] rounded-full px-[12px] py-[5px] text-[12px] font-semibold" style={{ background: '#fff4da', color: '#875300' }}>
           <Flame className="size-[13px]" /> +30 points when you check in
         </p>
       </div>
@@ -461,7 +461,7 @@ function DoneScreen() {
         </div>
         <div className="mt-[10px] grid grid-cols-7 gap-y-[6px] text-center text-[12px]">
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-            <span key={i} className="text-[10.5px] font-semibold" style={{ color: '#9b98b2' }}>
+            <span key={i} className="text-[10.5px] font-semibold" style={{ color: '#6b6887' }}>
               {d}
             </span>
           ))}
@@ -474,7 +474,7 @@ function DoneScreen() {
               className={clsx('mx-auto grid size-[28px] place-items-center rounded-full', d === 14 || d === 15 ? 'font-bold text-white' : '')}
               style={{
                 background: d === 14 || d === 15 ? INDIGO : d === 13 ? '#ffe3ec' : undefined,
-                color: d === 14 || d === 15 ? '#fff' : d === 13 ? '#c2456f' : undefined,
+                color: d === 14 || d === 15 ? '#fff' : d === 13 ? '#a3325a' : undefined,
               }}
             >
               {d}
@@ -624,11 +624,11 @@ const Field = ({ label, value, icon: I, masked, focus }) => (
       className="mt-[6px] flex h-[48px] items-center gap-[10px] rounded-[14px] bg-white px-[14px] text-[14px]"
       style={{ boxShadow: focus ? `inset 0 0 0 2px ${INDIGO}` : 'inset 0 0 0 1px #e4e2ee' }}
     >
-      {I && <I className="size-[17px]" style={{ color: '#9b98b2' }} />}
+      {I && <I className="size-[17px]" style={{ color: '#6b6887' }} />}
       <span className="flex-1" style={{ letterSpacing: masked ? '3px' : undefined }}>
         {value}
       </span>
-      {masked && <Eye className="size-[17px]" style={{ color: '#9b98b2' }} />}
+      {masked && <Eye className="size-[17px]" style={{ color: '#6b6887' }} />}
     </div>
   </div>
 )
@@ -713,7 +713,7 @@ function SignupScreen() {
           </span>
           Continue with Google
         </span>
-        <p className="my-[14px] flex items-center gap-[10px] text-[12px]" style={{ color: '#9b98b2' }}>
+        <p className="my-[14px] flex items-center gap-[10px] text-[12px]" style={{ color: '#6b6887' }}>
           <span className="h-px flex-1 bg-[#e4e2ee]" /> Or with email <span className="h-px flex-1 bg-[#e4e2ee]" />
         </p>
         <Field label="Full name" value="Riya Sharma" />
@@ -840,7 +840,7 @@ function AvatarScreen() {
             </span>
           ))}
         </div>
-        <p className="mt-[16px] flex items-center gap-[6px] text-[12px]" style={{ color: '#9b98b2' }}>
+        <p className="mt-[16px] flex items-center gap-[6px] text-[12px]" style={{ color: '#6b6887' }}>
           <Lock className="size-[13px]" /> Hats and badges unlock at level 2
         </p>
       </div>
@@ -937,7 +937,7 @@ function FriendsScreen() {
       <StatusBar />
       <Title sub="See where your friends are going, and go together.">Volunteer with friends</Title>
       <div className="px-[20px]">
-        <span className="mt-[16px] flex h-[46px] items-center gap-[10px] rounded-[14px] px-[14px] text-[13.5px]" style={{ background: BG, color: '#9b98b2' }}>
+        <span className="mt-[16px] flex h-[46px] items-center gap-[10px] rounded-[14px] px-[14px] text-[13.5px]" style={{ background: BG, color: '#6b6887' }}>
           <Search className="size-[17px]" /> Search by name or number
         </span>
         <ul className="mt-[8px]">
@@ -954,7 +954,7 @@ function FriendsScreen() {
               </div>
               <span
                 className="flex items-center gap-[5px] rounded-full px-[12px] py-[7px] text-[12px] font-semibold"
-                style={added ? { background: '#e6f7f1', color: '#1f8a68' } : { background: INDIGO, color: '#fff' }}
+                style={added ? { background: '#e6f7f1', color: '#17705a' } : { background: INDIGO, color: '#fff' }}
               >
                 {added ? <Check className="size-[13px]" strokeWidth={3} /> : <UserPlus className="size-[13px]" />}
                 {added ? 'Added' : 'Add'}
@@ -1006,7 +1006,7 @@ function SavedScreen() {
                   <CalendarDays className="size-[13px]" style={{ color: INDIGO }} /> {d}
                 </p>
               </div>
-              <span className="h-fit rounded-full px-[9px] py-[3px] text-[10.5px] font-bold" style={{ background: when === 'In 3 days' ? '#ffe3ec' : '#e6f7f1', color: when === 'In 3 days' ? '#c2456f' : '#1f8a68' }}>
+              <span className="h-fit rounded-full px-[9px] py-[3px] text-[10.5px] font-bold" style={{ background: when === 'In 3 days' ? '#ffe3ec' : '#e6f7f1', color: when === 'In 3 days' ? '#a3325a' : '#17705a' }}>
                 {when}
               </span>
             </div>
@@ -1044,7 +1044,7 @@ function HelpScreen() {
       </p>
       <div className="mx-[20px] mt-[16px] rounded-[20px] p-[16px]" style={{ background: BG }}>
         <p className="flex items-center gap-[8px] text-[14.5px] font-bold">
-          <Gift className="size-[18px]" style={{ color: '#c2456f' }} /> Donate
+          <Gift className="size-[18px]" style={{ color: '#a3325a' }} /> Donate
         </p>
         <div className="mt-[12px] grid grid-cols-4 gap-[8px] text-center text-[13px] font-bold">
           {['₹100', '₹250', '₹500', 'Other'].map((a, i) => (
@@ -1103,7 +1103,7 @@ function ChatListScreen() {
             <Pencil className="size-[17px]" />
           </span>
         </div>
-        <span className="mt-[12px] flex h-[44px] items-center gap-[10px] rounded-[14px] bg-white px-[14px] text-[13.5px]" style={{ color: '#9b98b2' }}>
+        <span className="mt-[12px] flex h-[44px] items-center gap-[10px] rounded-[14px] bg-white px-[14px] text-[13.5px]" style={{ color: '#6b6887' }}>
           <Search className="size-[17px]" /> Search chats
         </span>
         <div className="mt-[12px] flex gap-[8px]">
@@ -1128,7 +1128,7 @@ function ChatListScreen() {
                 </p>
               </div>
               <div className="flex flex-col items-end gap-[5px]">
-                <span className="text-[11px]" style={{ color: '#9b98b2' }}>
+                <span className="text-[11px]" style={{ color: '#6b6887' }}>
                   {t}
                 </span>
                 {u > 0 && (
@@ -1180,7 +1180,7 @@ function EventChatScreen() {
         <CalendarDays className="size-[19px]" style={{ color: INDIGO }} />
       </div>
       <div className="mx-[16px] mt-[12px] flex items-start gap-[10px] rounded-[14px] p-[11px] text-[12.5px] leading-snug" style={{ background: '#fff4da' }}>
-        <Pin className="mt-[2px] size-[14px] shrink-0" style={{ color: '#a86a06' }} />
+        <Pin className="mt-[2px] size-[14px] shrink-0" style={{ color: '#875300' }} />
         <p>
           <span className="font-bold">Pustak Ghar:</span> Bring a book you loved as a kid. We start at 10 sharp — see you there!
         </p>
@@ -1198,8 +1198,8 @@ function EventChatScreen() {
         </Msg>
       </div>
       <div className="absolute inset-x-0 bottom-0 flex items-center gap-[10px] border-t border-[#e7e5f2] bg-white px-[16px] pb-[26px] pt-[10px]">
-        <Paperclip className="size-[20px]" style={{ color: '#9b98b2' }} />
-        <span className="flex h-[42px] flex-1 items-center rounded-full px-[14px] text-[13.5px]" style={{ background: BG, color: '#9b98b2' }}>
+        <Paperclip className="size-[20px]" style={{ color: '#6b6887' }} />
+        <span className="flex h-[42px] flex-1 items-center rounded-full px-[14px] text-[13.5px]" style={{ background: BG, color: '#6b6887' }}>
           Message the group
         </span>
         <span className="grid size-[42px] place-items-center rounded-full" style={{ background: INDIGO }}>
@@ -1228,10 +1228,10 @@ function EventDayScreen() {
         <circle cx="95" cy="470" r="11" fill={INDIGO} stroke="#fff" strokeWidth="4" />
       </svg>
       <div className="absolute left-[233px] top-[120px] flex flex-col items-center">
-        <span className="grid size-[42px] place-items-center rounded-full border-[3px] border-white shadow-[0_6px_16px_rgba(0,0,0,0.2)]" style={{ background: '#c2456f' }}>
+        <span className="grid size-[42px] place-items-center rounded-full border-[3px] border-white shadow-[0_6px_16px_rgba(0,0,0,0.2)]" style={{ background: '#a3325a' }}>
           <BookOpen className="size-[19px] text-white" />
         </span>
-        <span className="-mt-[4px] size-[10px] rotate-45 bg-[#c2456f]" />
+        <span className="-mt-[4px] size-[10px] rotate-45 bg-[#a3325a]" />
       </div>
       <div className="relative">
         <StatusBar />
@@ -1254,7 +1254,7 @@ function EventDayScreen() {
         <span className="mx-auto block h-[5px] w-[40px] rounded-full bg-[#dcdaea]" />
         <div className="mt-[14px] flex items-center justify-between">
           <div>
-            <p className="text-[12px] font-semibold" style={{ color: '#c2456f' }}>
+            <p className="text-[12px] font-semibold" style={{ color: '#a3325a' }}>
               Today · 10 am
             </p>
             <p className="text-[18px] font-bold">Weekend reading circle</p>
@@ -1406,14 +1406,14 @@ export function FinalScreens({ study }) {
             type="button"
             onClick={() => setView(v)}
             className={clsx('rounded-full px-4 py-1.5 transition-colors', view === v ? 'text-black' : 'text-white/65 hover:text-white')}
-            style={view === v ? { background: study.tint } : undefined}
+            style={view === v ? { background: 'var(--tint)' } : undefined}
           >
             {v}
           </button>
         ))}
       </div>
-      <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 xl:grid-cols-4">
-        {f.items.map((it, i) => (
+      <ul className={clsx('mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6', view === 'final' ? 'md:grid-cols-3 xl:grid-cols-5' : 'xl:grid-cols-4')}>
+        {f.items.filter((it) => view === 'final' || !it.finalOnly).map((it, i) => (
           <li key={it.screen}>
             <FadeUp delay={(i % 5) * 0.06}>
               <div className="relative mx-auto max-w-[240px]">
@@ -1432,7 +1432,7 @@ export function FinalScreens({ study }) {
                 )}
               </div>
               <div className="mt-6">
-                <p className="font-mono text-[12.5px]" style={{ color: study.tint }}>
+                <p className="font-mono text-[12.5px]" style={{ color: 'var(--tint)' }}>
                   {String(i + 1).padStart(2, '0')}
                 </p>
                 <h3 className="mt-1 font-display text-xl">{it.title}</h3>
@@ -1458,7 +1458,7 @@ export function FlowScreens({ study }) {
           <FadeUp>
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-white/10 pt-6">
               <p className="flex items-center gap-3 font-display text-2xl">
-                <span className="font-mono text-[12.5px]" style={{ color: study.tint }}>
+                <span className="font-mono text-[12.5px]" style={{ color: 'var(--tint)' }}>
                   {String(gi + 1).padStart(2, '0')}
                 </span>
                 {g.title}
@@ -1474,7 +1474,7 @@ export function FlowScreens({ study }) {
                   <h3 className="mt-5 font-display text-lg">{it.title}</h3>
                   <p className="mt-1 text-[13px] leading-relaxed text-white/65">{it.body}</p>
                   {it.from && (
-                    <p className="mt-2 font-mono text-[11.5px]" style={{ color: study.tint }}>
+                    <p className="mt-2 font-mono text-[11.5px]" style={{ color: 'var(--tint)' }}>
                       ↳ {it.from}
                     </p>
                   )}
@@ -1521,13 +1521,13 @@ function NgoMap({ map, tint }) {
         ))}
       </div>
       <div className="relative order-1 grid place-items-center py-2 md:order-2 md:py-0">
-        <span aria-hidden className="absolute left-0 top-1/4 hidden h-1/2 w-px md:block" style={{ background: `${tint}80` }} />
-        <span aria-hidden className="absolute right-0 top-1/4 hidden h-1/2 w-px md:block" style={{ background: `${tint}80` }} />
-        <span aria-hidden className="absolute inset-x-0 top-1/2 hidden h-px md:block" style={{ background: `${tint}80` }} />
-        <span aria-hidden className="absolute left-0 top-1/4 hidden h-px w-3 md:block" style={{ background: `${tint}80` }} />
-        <span aria-hidden className="absolute bottom-1/4 left-0 hidden h-px w-3 md:block" style={{ background: `${tint}80` }} />
-        <span aria-hidden className="absolute right-0 top-1/4 hidden h-px w-3 md:block" style={{ background: `${tint}80` }} />
-        <span aria-hidden className="absolute bottom-1/4 right-0 hidden h-px w-3 md:block" style={{ background: `${tint}80` }} />
+        <span aria-hidden className="absolute left-0 top-1/4 hidden h-1/2 w-px md:block" style={{ background: `color-mix(in srgb, ${tint} 50%, transparent)` }} />
+        <span aria-hidden className="absolute right-0 top-1/4 hidden h-1/2 w-px md:block" style={{ background: `color-mix(in srgb, ${tint} 50%, transparent)` }} />
+        <span aria-hidden className="absolute inset-x-0 top-1/2 hidden h-px md:block" style={{ background: `color-mix(in srgb, ${tint} 50%, transparent)` }} />
+        <span aria-hidden className="absolute left-0 top-1/4 hidden h-px w-3 md:block" style={{ background: `color-mix(in srgb, ${tint} 50%, transparent)` }} />
+        <span aria-hidden className="absolute bottom-1/4 left-0 hidden h-px w-3 md:block" style={{ background: `color-mix(in srgb, ${tint} 50%, transparent)` }} />
+        <span aria-hidden className="absolute right-0 top-1/4 hidden h-px w-3 md:block" style={{ background: `color-mix(in srgb, ${tint} 50%, transparent)` }} />
+        <span aria-hidden className="absolute bottom-1/4 right-0 hidden h-px w-3 md:block" style={{ background: `color-mix(in srgb, ${tint} 50%, transparent)` }} />
         <span className="relative grid size-20 place-items-center rounded-full font-display text-2xl text-black" style={{ background: tint }}>
           {map.center}
         </span>
@@ -1616,8 +1616,8 @@ function Stickies({ boards }) {
 export function ResearchBoards({ study }) {
   const b = study.boards
   const blocks = [
-    ['ngo research', <NgoMap key="m" map={b.ngoMap} tint={study.tint} />],
-    ['the questions', <QuestionTree key="q" groups={b.questions} tint={study.tint} />],
+    ['ngo research', <NgoMap key="m" map={b.ngoMap} tint="var(--tint)" />],
+    ['the questions', <QuestionTree key="q" groups={b.questions} tint="var(--tint)" />],
     ['what we heard', <Stickies key="s" boards={b.stickies} />],
   ]
   return (
@@ -1625,7 +1625,7 @@ export function ResearchBoards({ study }) {
       {blocks.map(([t, el], i) => (
         <FadeUp key={t} amount={0.1}>
           <p className="mb-5 flex items-center gap-3 font-mono text-[12.5px] text-white/55">
-            <span style={{ color: study.tint }}>{String(i + 1).padStart(2, '0')}</span>
+            <span style={{ color: 'var(--tint)' }}>{String(i + 1).padStart(2, '0')}</span>
             {t}
           </p>
           {el}
@@ -1679,12 +1679,12 @@ function JourneyBoard({ board, tint }) {
                         const mood = typeof x === 'string' ? 0 : x.m
                         const style =
                           k === 'actions'
-                            ? { background: `${c.phase.color}33`, color: '#fff' }
+                            ? { background: `${c.phase.color}33`, color: 'var(--color-white)' }
                             : k === 'thoughts'
                               ? { background: mood > 0 ? '#9be2a3' : '#f58ba0', color: '#1d1b33' }
                               : k === 'opps'
-                                ? { background: 'transparent', color: tint, boxShadow: `inset 0 0 0 1px ${tint}66` }
-                                : { background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)' }
+                                ? { background: 'transparent', color: tint, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${tint} 40%, transparent)` }
+                                : { background: 'color-mix(in srgb, var(--color-white) 6%, transparent)', color: 'color-mix(in srgb, var(--color-white) 85%, transparent)' }
                         return (
                           <span key={t} className="block rounded-md px-2.5 py-2" style={style}>
                             {t}
@@ -1712,7 +1712,7 @@ export function JourneyBoards({ study }) {
         <FadeUp key={b.title} amount={0.1}>
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
             <p className="flex items-center gap-3 font-mono text-[12.5px] text-white/55">
-              <span style={{ color: study.tint }}>{String(i + 1).padStart(2, '0')}</span>
+              <span style={{ color: 'var(--tint)' }}>{String(i + 1).padStart(2, '0')}</span>
               {b.title}
             </p>
             <p className="flex items-center gap-4 font-mono text-[11.5px] text-white/50">
@@ -1725,7 +1725,7 @@ export function JourneyBoards({ study }) {
               <span className="md:hidden">scroll →</span>
             </p>
           </div>
-          <JourneyBoard board={b} tint={study.tint} />
+          <JourneyBoard board={b} tint="var(--tint)" />
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-white/65">{b.caption}</p>
         </FadeUp>
       ))}

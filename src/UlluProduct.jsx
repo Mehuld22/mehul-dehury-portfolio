@@ -201,7 +201,7 @@ export default function UlluProduct() {
               {p.badge.toUpperCase()}
             </span>
           )}
-          <span className="absolute bottom-4 text-[11px] tracking-[0.14em] text-black/45">DRAG TO TILT</span>
+          <span className="absolute bottom-4 text-[11px] tracking-[0.14em] text-black/65">DRAG TO TILT</span>
         </div>
 
         {/* the details */}
@@ -253,7 +253,7 @@ export default function UlluProduct() {
                   aria-pressed={size === s}
                   className={clsx('border bg-white px-3 py-2.5 text-left transition-colors', size === s ? 'border-[#141414] ring-1 ring-[#141414]' : 'border-black/12 hover:border-black/40')}>
                   <span className="block text-[12.5px] font-semibold">{s.label}</span>
-                  <span className="text-[11px] text-black/50">{rupees(s.price)}</span>
+                  <span className="text-[11px] text-black/65">{rupees(s.price)}</span>
                 </button>
               ))}
             </div>
@@ -286,7 +286,7 @@ export default function UlluProduct() {
               aria-label="day of the dosage ladder"
               className="mt-3 w-full accent-white"
             />
-            <div className="mt-1 grid grid-cols-4 text-[10.5px] text-white/50">
+            <div className="mt-1 grid grid-cols-4 text-[10.5px] text-white/70">
               {LADDER.map((l, k) => (
                 <button key={l.days} type="button" onClick={() => setRung(k)} className={clsx('text-left', k === rung && 'text-white')}>
                   {l.days}
@@ -305,7 +305,7 @@ export default function UlluProduct() {
             </span>
             <span className="flex-1 text-[13px]">
               <b>Subscribe &amp; save 10%</b> — every 30 days
-              <span className="block text-[11px] text-black/50">skip, pause or cancel anytime</span>
+              <span className="block text-[11px] text-black/65">skip, pause or cancel anytime</span>
             </span>
           </button>
 
@@ -331,7 +331,7 @@ export default function UlluProduct() {
               <span className="tabular-nums tracking-normal">{rupees(unit * qty)}</span>
             </button>
           </div>
-          <p className="-mt-2 text-[11px] text-black/45">a live concept of the product page — the bag fills, but nothing here can be bought.</p>
+          <p className="-mt-2 text-[11px] text-black/65">a live concept of the product page — the bag fills, but nothing here can be bought.</p>
 
           <div className="grid grid-cols-3 gap-2 text-[11.5px]">
             {[
@@ -342,7 +342,7 @@ export default function UlluProduct() {
               <div key={a} className="border border-black/10 bg-white p-3">
                 <Icon className="size-3.5" style={{ color: FOREST }} />
                 <p className="mt-2 font-semibold">{a}</p>
-                <p className="text-black/50">{b}</p>
+                <p className="text-black/65">{b}</p>
               </div>
             ))}
           </div>
@@ -355,11 +355,11 @@ export default function UlluProduct() {
           <p className="text-[clamp(1.5rem,2.4vw,2rem)] leading-none tracking-[-0.02em]" style={{ fontFamily: serif }}>
             What’s in the bottle.
           </p>
-          <p className="text-[10.5px] tracking-[0.16em] text-black/50">LAB REPORT{p.key === 'relief' ? ' · BATCH UL-2611' : ''}</p>
+          <p className="text-[10.5px] tracking-[0.16em] text-black/65">LAB REPORT{p.key === 'relief' ? ' · BATCH UL-2611' : ''}</p>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-[12.5px]">
-            <thead className="text-[10px] tracking-[0.16em] text-black/50">
+            <thead className="text-[10px] tracking-[0.16em] text-black/65">
               <tr className="border-b border-black/10">
                 <th className="py-2 font-normal">COMPOUND</th>
                 <th className="py-2 font-normal">PER ML</th>

@@ -674,7 +674,7 @@ export function ShowReel({ study }) {
         <div className="min-w-0 lg:col-span-5 lg:py-4">
           <FadeUp>
             <p className="flex items-center gap-2.5 font-mono text-[12.5px] text-white/55">
-              <Sparkles className="size-4" style={{ color: study.tint }} />
+              <Sparkles className="size-4" style={{ color: 'var(--tint)' }} />
               interactive demo · {scenes.length} {web ? 'pages' : 'screens'}
             </p>
             <h2 className="mt-4 font-display text-[clamp(2.2rem,4.4vw,3.8rem)] leading-[1]">{reel.heading}</h2>
@@ -714,7 +714,7 @@ export function ShowReel({ study }) {
                         on
                           ? { background: study.tint, borderColor: study.tint, color: '#111' }
                           : seen
-                            ? { borderColor: study.tint, color: study.tint }
+                            ? { borderColor: study.tint, color: 'var(--tint)' }
                             : { borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.5)' }
                       }
                     >
@@ -734,7 +734,7 @@ export function ShowReel({ study }) {
                             <span className="block pt-1">{s[3]}</span>
                             <span className="mt-1.5 block space-y-0.5 pb-1">
                               {[...(ACTS[study.slug]?.[i] ?? []).map((x) => x.label), s[2]].map((l, j) => (
-                                <span key={l} className={clsx('flex items-center gap-1.5 font-mono text-[11.5px] transition', j < step ? 'text-white/40 line-through' : '')} style={j < step ? undefined : { color: study.tint, opacity: j === step ? 1 : 0.55 }}>
+                                <span key={l} className={clsx('flex items-center gap-1.5 font-mono text-[11.5px] transition', j < step ? 'text-white/40 line-through' : '')} style={j < step ? undefined : { color: 'var(--tint)', opacity: j === step ? 1 : 0.55 }}>
                                   {j < step ? <Check className="size-3" /> : <ArrowRight className="size-3" />} {l}
                                 </span>
                               ))}
@@ -817,7 +817,7 @@ export function ShowReel({ study }) {
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.35, ease: EASE }}
                 >
-                  <p className="font-mono text-[11px]" style={{ color: study.tint }}>
+                  <p className="font-mono text-[11px]" style={{ color: 'var(--tint)' }}>
                     {String(index + 1).padStart(2, '0')} · {scene[1]}
                   </p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[13.5px] text-white">

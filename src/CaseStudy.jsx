@@ -407,7 +407,7 @@ function Glance({ study, onJump, firstKey }) {
                 className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full blur-3xl"
                 style={{ background: `${study.tint}2e` }}
               />
-              <p className="relative text-[12.5px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+              <p className="relative text-[12.5px] uppercase tracking-[0.25em]" style={{ color: 'var(--tint)' }}>
                 <TriangleAlert aria-hidden className="mr-2 inline-block size-3.5 -translate-y-px align-middle" strokeWidth={1.75} />
                 the problem
               </p>
@@ -426,7 +426,7 @@ function Glance({ study, onJump, firstKey }) {
             {g.stats.map((s, i) => (
               <FadeUp key={s.label} delay={0.1 + i * 0.08} className="h-full min-w-0">
                 <div className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-ink-3 p-6">
-                  <span className="font-display text-[clamp(2.4rem,4vw,3.2rem)] leading-none tabular-nums" style={{ color: study.tint }}>
+                  <span className="font-display text-[clamp(2.4rem,4vw,3.2rem)] leading-none tabular-nums" style={{ color: 'var(--tint)' }}>
                     {statText(s)}
                   </span>
                   <span className="text-sm leading-snug text-white/70">{s.label}</span>
@@ -440,7 +440,7 @@ function Glance({ study, onJump, firstKey }) {
               style={{ background: `linear-gradient(120deg, ${study.tint}2b, ${study.tint}0a)`, boxShadow: `inset 0 0 0 1px ${study.tint}45` }}
             >
               <div className="max-w-3xl">
-                <p className="text-[12.5px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+                <p className="text-[12.5px] uppercase tracking-[0.25em]" style={{ color: 'var(--tint)' }}>
                   <Sparkles aria-hidden className="mr-2 inline-block size-3.5 -translate-y-px align-middle" strokeWidth={1.75} />
                   what changed
                 </p>
@@ -477,7 +477,7 @@ function Process({ study, onJump, labelOf }) {
           {stages.map((s, i) => (
             <span key={s.stage}>
               {i > 0 && <span className="text-white/30"> → </span>}
-              <span style={s.core ? { color: study.tint } : undefined}>{s.title ?? s.stage}</span>
+              <span style={s.core ? { color: 'var(--tint)' } : undefined}>{s.title ?? s.stage}</span>
             </span>
           ))}
         </h2>
@@ -502,17 +502,17 @@ function Process({ study, onJump, labelOf }) {
                       className="relative grid size-11 shrink-0 place-items-center rounded-full"
                       style={{ background: `color-mix(in srgb, ${study.tint} 18%, var(--color-ink-3))`, boxShadow: `inset 0 0 0 1px ${study.tint}66` }}
                     >
-                      <Icon aria-hidden className="size-5" style={{ color: study.tint }} strokeWidth={1.75} />
+                      <Icon aria-hidden className="size-5" style={{ color: 'var(--tint)' }} strokeWidth={1.75} />
                     </span>
                     <div className="min-w-0">
-                      <p className="font-mono text-[11.5px] uppercase tracking-[0.2em]" style={{ color: study.tint }}>
+                      <p className="font-mono text-[11.5px] uppercase tracking-[0.2em]" style={{ color: 'var(--tint)' }}>
                         {String(i + 1).padStart(2, '0')} · {s.stage}
                       </p>
                       <h3 className="mt-1 font-display text-2xl leading-tight">{s.title ?? s.stage}</h3>
                     </div>
                   </div>
                   {s.core && (
-                    <p className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-black" style={{ background: study.tint }}>
+                    <p className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-black" style={{ background: 'var(--tint)' }}>
                       <Sparkles aria-hidden className="size-3" strokeWidth={2} />
                       core of this study
                     </p>
@@ -621,7 +621,7 @@ function ChapterBreak({ chapter, n, total, items, study, onJump }) {
         <div className="flex items-center justify-between border-b border-white/15 pb-4 font-mono text-[12.5px] text-white/60">
           <span className="flex items-center gap-2">
             {Icon && <Icon aria-hidden className="size-3.5" strokeWidth={1.75} />}
-            chapter {n} <span className="text-white/35">/ {total}</span>
+            chapter {n} <span className="text-white/60">/ {total}</span>
           </span>
           <span className="flex items-center gap-2">
             <span className="size-2 rounded-full" style={{ background: study.tint }} />
@@ -656,7 +656,7 @@ function ChapterBreak({ chapter, n, total, items, study, onJump }) {
                   onClick={() => onJump(it.key)}
                   className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 font-mono text-[12.5px] text-white/85 transition-colors hover:border-white hover:bg-white hover:text-black"
                 >
-                  <span className="tabular-nums opacity-50">{it.n}</span>
+                  <span className="tabular-nums opacity-75">{it.n}</span>
                   {it.label}
                 </button>
               </li>
@@ -738,7 +738,7 @@ function Goals({ study, n }) {
           <li key={item.title} className={clsx(i < 2 ? 'md:col-span-3' : 'md:col-span-2')}>
             <FadeUp delay={(i % 3) * 0.1} className="h-full">
               <TiltCard className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
-                <span className="text-[13px] uppercase tracking-[0.3em]" style={{ color: study.tint }}>
+                <span className="text-[13px] uppercase tracking-[0.3em]" style={{ color: 'var(--tint)' }}>
                   <Target aria-hidden className="mr-2 inline-block size-3.5 -translate-y-px align-middle" strokeWidth={1.75} />
                   goal {String(i + 1).padStart(2, '0')}
                 </span>
@@ -768,7 +768,7 @@ function Method({ study, n }) {
             {m.questions.map((q, i) => (
               <FadeUp key={q} delay={i * 0.08}>
                 <li className="flex gap-4 border-t border-white/10 pt-4">
-                  <span className="font-display text-lg tabular-nums" style={{ color: study.tint }}>
+                  <span className="font-display text-lg tabular-nums" style={{ color: 'var(--tint)' }}>
                     q{i + 1}
                   </span>
                   <span className="text-white/85">{q}</span>
@@ -919,7 +919,7 @@ function Insights({ study, n }) {
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.9, ease: EASE_OUT, delay: (i % 2) * 0.05 }}
           >
-            <span className="font-display text-5xl leading-none transition-transform duration-500 group-hover:-translate-y-1" style={{ color: study.tint }}>
+            <span className="font-display text-5xl leading-none transition-transform duration-500 group-hover:-translate-y-1" style={{ color: 'var(--tint)' }}>
               {r.stat}
             </span>
             <p className="font-display text-xl leading-snug md:text-2xl">{r.finding}</p>
@@ -947,7 +947,7 @@ function Archetypes({ study, n }) {
         {a.items.map((p, i) => (
           <FadeUp key={p.name} delay={i * 0.12} className="h-full">
             <TiltCard className="flex h-full flex-col rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
-              <span className="font-display text-6xl leading-none tabular-nums" style={{ color: tonesOf(study)[i] }}>
+              <span className="font-display text-6xl leading-none tabular-nums" style={{ color: deepTone(tonesOf(study)[i], 0.32) }}>
                 {String(i + 1).padStart(2, '0')}
               </span>
               <h3 className="mt-8 font-display text-3xl">{p.name}</h3>
@@ -959,7 +959,7 @@ function Archetypes({ study, n }) {
                   [a.answerLabel ?? 'how the app answers', p.answer, CircleCheck],
                 ].map(([k, v, I]) => (
                   <div key={k}>
-                    <dt className="flex items-center gap-1.5 text-[12.5px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+                    <dt className="flex items-center gap-1.5 text-[12.5px] uppercase tracking-[0.25em]" style={{ color: 'var(--tint)' }}>
                       <I aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
                       {k}
                     </dt>
@@ -1032,7 +1032,7 @@ function Flow({ study, n }) {
             >
                 <span
                   className="absolute -left-10 top-1 grid size-6 place-items-center rounded-full border text-[10px] tabular-nums md:-left-14 md:size-8 md:text-xs"
-                  style={{ borderColor: study.tint, background: 'var(--color-ink-2)', color: study.tint }}
+                  style={{ borderColor: study.tint, background: 'var(--color-ink-2)', color: 'var(--tint)' }}
                 >
                   {i + 1}
                 </span>
@@ -1081,7 +1081,7 @@ function SpecDisclosure({ study, summary, children }) {
           <span className="block font-display text-xl md:text-2xl">{open ? 'hide the full specification' : 'see the full specification'}</span>
           <span className="mt-1 block text-sm text-white/55">{summary}</span>
         </span>
-        <span className="grid size-10 shrink-0 place-items-center rounded-full border border-white/20 transition-transform duration-500" style={{ color: study.tint, transform: open ? 'rotate(180deg)' : 'none' }}>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full border border-white/20 transition-transform duration-500" style={{ color: 'var(--tint)', transform: open ? 'rotate(180deg)' : 'none' }}>
           <ArrowDown className="size-4" />
         </span>
       </button>
@@ -1124,7 +1124,7 @@ function System({ study, n }) {
                 <span
                   aria-hidden
                   className="shrink-0 text-[clamp(3.6rem,11vw,6rem)] leading-none"
-                  style={{ ...asDesigned, fontFamily: f.family, fontWeight: f.weight, fontStyle: f.italic ? 'italic' : 'normal', color: study.tint }}
+                  style={{ ...asDesigned, fontFamily: f.family, fontWeight: f.weight, fontStyle: f.italic ? 'italic' : 'normal', color: 'var(--tint)' }}
                 >
                   {f.sample ?? 'Aa'}
                 </span>
@@ -1480,10 +1480,10 @@ function Landscape({ study, n }) {
             viewport={{ once: true, amount: 0.5 }}
             transition={{ duration: 0.9, ease: EASE_OUT, delay: i * 0.1 }}
           >
-            <span className="relative grid size-11 place-items-center rounded-full border text-xs tabular-nums" style={{ borderColor: study.tint, color: study.tint, background: 'var(--color-ink-2)' }}>
+            <span className="relative grid size-11 place-items-center rounded-full border text-xs tabular-nums" style={{ borderColor: study.tint, color: 'var(--tint)', background: 'var(--color-ink-2)' }}>
               {String(i + 1).padStart(2, '0')}
             </span>
-            <p className="mt-6 font-display text-5xl leading-none" style={{ color: study.tint }}>
+            <p className="mt-6 font-display text-5xl leading-none" style={{ color: 'var(--tint)' }}>
               {it.year}
             </p>
             <h3 className="mt-4 font-display text-2xl">{it.title}</h3>
@@ -1503,7 +1503,7 @@ function Canvas({ study, n }) {
     const b = c.blocks[key]
     return (
       <div className={clsx('rounded-xl border border-white/10 bg-ink-3 p-5 md:p-6', cls)}>
-        <p className="text-[12.5px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+        <p className="text-[12.5px] uppercase tracking-[0.25em]" style={{ color: 'var(--tint)' }}>
           {b.title}
         </p>
         <ul className="mt-4 space-y-2 text-sm leading-relaxed text-white/75">
@@ -1553,7 +1553,7 @@ function InfoArch({ study, n }) {
         <FadeUp className="relative flex justify-center">
           <div className="rounded-lg border px-6 py-4 text-center" style={{ borderColor: study.tint, background: `${study.tint}14` }}>
             <p className="text-[11.5px] uppercase tracking-[0.3em] text-white/50">app root</p>
-            <p className="mt-1 font-display text-xl md:text-2xl" style={{ color: study.tint }}>
+            <p className="mt-1 font-display text-xl md:text-2xl" style={{ color: 'var(--tint)' }}>
               {a.root}
             </p>
           </div>
@@ -1581,7 +1581,7 @@ function InfoArch({ study, n }) {
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] tabular-nums text-white/45">{String(i + 1).padStart(2, '0')}</span>
                     {s.tab && (
-                      <span className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ color: c, background: `${c}1f` }}>
+                      <span className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ color: c.startsWith('#') ? deepTone(c, 0.32) : c, background: `${c}1f` }}>
                         → {s.tab}
                       </span>
                     )}
@@ -1615,7 +1615,7 @@ function InfoArch({ study, n }) {
         {a.global && (
           <FadeUp className="relative mt-10">
            <div className="rounded-lg border border-dashed p-5" style={{ borderColor: `${study.tint}66` }}>
-            <p className="text-[11.5px] uppercase tracking-[0.3em]" style={{ color: study.tint }}>
+            <p className="text-[11.5px] uppercase tracking-[0.3em]" style={{ color: 'var(--tint)' }}>
               {a.global.label}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -1641,7 +1641,7 @@ function InfoArch({ study, n }) {
                 <div key={t.title} className="flex flex-col rounded-lg p-5" style={{ background: `${t.color}10`, boxShadow: `inset 0 0 0 1px ${t.color}33` }}>
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full" style={{ background: t.color }} />
-                    <p className="font-display text-xl" style={{ color: t.color }}>
+                    <p className="font-display text-xl" style={{ color: deepTone(t.color, 0.32) }}>
                       {t.title}
                     </p>
                   </div>
@@ -1654,7 +1654,7 @@ function InfoArch({ study, n }) {
                         </span>
                       ))
                     ) : (
-                      <span className="rounded-full px-2.5 py-1 text-[11px] font-medium" style={{ color: t.color, background: `${t.color}1f` }}>
+                      <span className="rounded-full px-2.5 py-1 text-[11px] font-medium" style={{ color: deepTone(t.color, 0.32), background: `${t.color}1f` }}>
                         {t.note}
                       </span>
                     )}
@@ -1671,8 +1671,8 @@ function InfoArch({ study, n }) {
 
 /* ============================== user flows ============================== */
 
-const FLOW_GREEN = '#9fdcb0'
-const FLOW_RED = '#ef8a7f'
+const FLOW_GREEN = '#25633a'
+const FLOW_RED = '#9a382f'
 
 function FlowArrow({ h = 'h-8' }) {
   return (
@@ -1688,7 +1688,7 @@ function FlowTerminal({ text, tag, study, end }) {
       className="mx-auto max-w-sm rounded-full border px-6 py-3 text-center"
       style={end ? { borderColor: study.tint, background: `${study.tint}1a` } : { borderColor: 'rgba(255,255,255,0.3)' }}
     >
-      <p className="text-[11.5px] uppercase tracking-[0.3em]" style={{ color: end ? study.tint : 'rgba(255,255,255,0.5)' }}>
+      <p className="text-[11.5px] uppercase tracking-[0.3em]" style={{ color: end ? 'var(--tint)' : 'color-mix(in srgb, var(--color-white) 64%, transparent)' }}>
         {tag}
       </p>
       <p className="mt-1 text-sm leading-snug text-white/90">{text}</p>
@@ -1704,7 +1704,7 @@ function FlowBox({ node, study, small }) {
       className={clsx('mx-auto w-full rounded-lg border text-center', small ? 'flex-1 p-3' : 'max-w-sm p-4', system ? 'border-dashed border-white/30 bg-transparent' : 'border-white/10 bg-ink-3')}
       style={outcome ? { borderColor: study.tint, background: `${study.tint}14` } : node.end ? { borderRadius: 999, borderStyle: 'dashed', borderColor: 'rgba(239,138,127,0.5)', background: 'transparent' } : undefined}
     >
-      {node.end && <p className="mb-1 text-[11.5px] uppercase tracking-[0.25em] text-[#ef8a7f]">exit</p>}
+      {node.end && <p className="mb-1 text-[11.5px] uppercase tracking-[0.25em] text-[#9a382f]">exit</p>}
       {system && <p className="mb-1 text-[11.5px] uppercase tracking-[0.25em] text-white/45">system</p>}
       <p className={clsx('font-display leading-snug', small ? 'text-base' : 'text-lg')}>{node.title}</p>
       {node.body && <p className={clsx('mt-1 leading-relaxed text-white/60', small ? 'text-xs' : 'text-sm')}>{node.body}</p>}
@@ -1722,9 +1722,9 @@ function FlowDecision({ step, study }) {
       {/* diamond */}
       <div className="relative mx-auto grid h-28 w-64 place-items-center">
         <svg aria-hidden viewBox="0 0 256 112" className="absolute inset-0 size-full" preserveAspectRatio="none">
-          <polygon points="128,2 254,56 128,110 2,56" fill={`${study.tint}14`} stroke={study.tint} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <polygon points="128,2 254,56 128,110 2,56" fill={`${study.tint}14`} stroke="var(--tint)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
         </svg>
-        <p className="relative px-14 text-center font-display text-base leading-tight" style={{ color: study.tint }}>
+        <p className="relative px-14 text-center font-display text-base leading-tight" style={{ color: 'var(--tint)' }}>
           {step.title}
         </p>
       </div>
@@ -1779,7 +1779,7 @@ function UserFlows({ study, n }) {
                   style={i === active ? { background: `${study.tint}1a`, boxShadow: `inset 0 0 0 1px ${study.tint}66` } : undefined}
                 >
                   <div className="flex items-baseline gap-3">
-                    <span className="text-xs tabular-nums" style={{ color: i === active ? study.tint : 'rgba(255,255,255,0.4)' }}>
+                    <span className="text-xs tabular-nums" style={{ color: i === active ? 'var(--tint)' : 'color-mix(in srgb, var(--color-white) 62%, transparent)' }}>
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <span className={clsx('font-display text-lg', i === active ? 'text-white' : 'text-white/70')}>{it.title}</span>
@@ -1968,9 +1968,9 @@ function Compare({ study, n }) {
 /* ============================== cognitive walkthrough ============================== */
 
 const MARK = {
-  pass: { sym: '✓', label: 'yes', bg: 'rgba(143,214,160,0.16)', fg: '#9fdcb0' },
-  risk: { sym: '?', label: 'at risk', bg: 'rgba(244,210,122,0.16)', fg: '#f4d27a' },
-  fail: { sym: '✕', label: 'no', bg: 'rgba(224,118,107,0.18)', fg: '#ef8a7f' },
+  pass: { sym: '✓', label: 'yes', bg: 'rgba(143,214,160,0.16)', fg: '#25633a' },
+  risk: { sym: '?', label: 'at risk', bg: 'rgba(244,210,122,0.16)', fg: '#8a6414' },
+  fail: { sym: '✕', label: 'no', bg: 'rgba(224,118,107,0.18)', fg: '#9a382f' },
 }
 
 function Marks({ marks, questions }) {
@@ -2009,7 +2009,7 @@ function Walkthrough({ study, n }) {
       <div className="mt-14 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <FadeUp className="h-full">
           <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
-            <p className="text-[12.5px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+            <p className="text-[12.5px] uppercase tracking-[0.25em]" style={{ color: 'var(--tint)' }}>
               the user
             </p>
             <p className="mt-4 font-display text-2xl leading-snug md:text-3xl">{w.persona}</p>
@@ -2058,7 +2058,7 @@ function Walkthrough({ study, n }) {
               i === active ? 'border-white bg-white text-black' : 'border-white/15 text-white/75 hover:border-white/50 hover:text-white',
             )}
           >
-            <span className="mr-2 tabular-nums opacity-60">task {i + 1}</span>
+            <span className="mr-2 tabular-nums opacity-80">task {i + 1}</span>
             {t.title}
           </button>
         ))}
@@ -2090,7 +2090,7 @@ function Walkthrough({ study, n }) {
         </div>
 
         <div>
-          <p className="text-[12.5px] uppercase tracking-[0.25em]" style={{ color: study.tint }}>
+          <p className="text-[12.5px] uppercase tracking-[0.25em]" style={{ color: 'var(--tint)' }}>
             task {active + 1} · goal
           </p>
           <p className="mt-2 font-display text-2xl leading-snug md:text-3xl">{task.goal}</p>
@@ -2128,7 +2128,7 @@ function Walkthrough({ study, n }) {
             ))}
           </ol>
           <p className="mt-6 text-sm text-white/60">
-            this task: <span className="text-white">{countPass(task.steps, 'old')}</span> → <span style={{ color: study.tint }}>{countPass(task.steps, 'new')}</span> of {task.steps.length * w.questions.length} checks answered “yes”.
+            this task: <span className="text-white">{countPass(task.steps, 'old')}</span> → <span style={{ color: 'var(--tint)' }}>{countPass(task.steps, 'new')}</span> of {task.steps.length * w.questions.length} checks answered “yes”.
           </p>
         </div>
       </motion.div>
@@ -2152,7 +2152,7 @@ function Reflection({ study, n }) {
           {r.next.map((n, i) => (
             <FadeUp key={n.title} delay={(i % 2) * 0.1} className="h-full">
               <li className="h-full rounded-xl border border-white/10 bg-ink-3 p-6">
-                <span className="text-[13px] uppercase tracking-[0.3em]" style={{ color: study.tint }}>
+                <span className="text-[13px] uppercase tracking-[0.3em]" style={{ color: 'var(--tint)' }}>
                   <CircleCheck aria-hidden className="mr-2 inline-block size-3.5 -translate-y-px align-middle" strokeWidth={1.75} />
                   next {String(i + 1).padStart(2, '0')}
                 </span>
@@ -2389,7 +2389,7 @@ function CaseIndex({ items, tint }) {
                 <ol>
                   {items.map((it, i) => (
                     <li key={it.id}>
-                      {opensChapter(i) && <p className="px-3 pb-1 pt-3 text-[11.5px] uppercase tracking-[0.25em] text-white/35">{it.chapter}</p>}
+                      {opensChapter(i) && <p className="px-3 pb-1 pt-3 text-[11.5px] uppercase tracking-[0.25em] text-white/55">{it.chapter}</p>}
                       <button
                         type="button"
                         onClick={() => go(i)}
@@ -2510,7 +2510,7 @@ export default function CaseStudy({ study, index, total }) {
   )
   const jump = (key) => scrollToTarget(document.getElementById(`cs-${key}`), HEADER_OFFSET)
   const t = study.theme ?? { ink: '#0d0d0d', ink2: '#121212', ink3: '#171717', line: study.tint }
-  const accent = deepTone(study.tint, 0.36)
+  const accent = deepTone(study.tint, 0.3)
   // the dark sheets (screens, the demo, chapter breaks) keep the project's own night palette;
   // everything else sits on the home page's paper, with the project colour deepened for contrast
   const themeVars = {
@@ -2526,6 +2526,7 @@ export default function CaseStudy({ study, index, total }) {
     '--color-black': '#eeece6',
     '--color-frost': '#141414',
     '--color-lamp': accent,
+    '--tint': accent,
     '--pattern': patternFor(study.slug, `${accent}`),
   }
   return (

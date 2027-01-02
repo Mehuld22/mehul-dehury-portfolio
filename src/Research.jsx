@@ -32,7 +32,7 @@ export function Answers({ study }) {
           <li key={it.q} className="border-t border-white/10 py-7 md:py-9">
             <FadeUp>
               <div className="grid gap-3 md:grid-cols-[3rem_1fr_1.4fr] md:gap-8">
-                <span className="font-display text-lg" style={{ color: study.tint }}>
+                <span className="font-display text-lg" style={{ color: 'var(--tint)' }}>
                   q{i + 1}
                 </span>
                 <p className="leading-relaxed text-white/65">{it.q}</p>
@@ -54,7 +54,7 @@ export function Answers({ study }) {
           <dl className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2">
             {a.sources.map((s) => (
               <div key={s.title}>
-                <dt style={{ color: study.tint }}>{s.title}</dt>
+                <dt style={{ color: 'var(--tint)' }}>{s.title}</dt>
                 <dd className="mt-1 text-sm leading-relaxed text-white/70">{s.body}</dd>
               </div>
             ))}
@@ -108,7 +108,7 @@ export function JourneyMap({ study }) {
           <span aria-hidden />
           {phases.map((p, i) => (
             <p role="columnheader" key={p.step} className="px-3 py-6 font-display text-lg leading-tight">
-              <Mono className="mb-1 block" style={{ color: study.tint }}>
+              <Mono className="mb-1 block" style={{ color: 'var(--tint)' }}>
                 {two(i)}
               </Mono>
               {p.step}
@@ -125,7 +125,7 @@ export function JourneyMap({ study }) {
               <motion.path
                 d={line}
                 fill="none"
-                stroke={study.tint}
+                stroke="var(--tint)"
                 strokeWidth="2"
                 vectorEffect="non-scaling-stroke"
                 initial={{ opacity: 0 }}
@@ -156,7 +156,7 @@ export function JourneyMap({ study }) {
           <li key={p.step} className="rounded-xl border border-white/10 bg-ink-3 p-5">
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="font-display text-xl">
-                <Mono className="mr-2" style={{ color: study.tint }}>
+                <Mono className="mr-2" style={{ color: 'var(--tint)' }}>
                   {two(i)}
                 </Mono>
                 {p.step}
@@ -173,7 +173,7 @@ export function JourneyMap({ study }) {
             <p className="mt-3 text-sm leading-relaxed text-white/85">{p.doing}</p>
             <p className="mt-1 text-sm leading-relaxed text-white/60">{p.pain}</p>
             <p className="mt-3 flex gap-2 text-sm leading-relaxed text-white">
-              <ArrowRight aria-hidden className="mt-1 size-3.5 shrink-0" style={{ color: study.tint }} />
+              <ArrowRight aria-hidden className="mt-1 size-3.5 shrink-0" style={{ color: 'var(--tint)' }} />
               {p.opening}
             </p>
           </li>
@@ -193,7 +193,7 @@ export function Tension({ study }) {
     <div className={clsx(right && 'text-right')}>
       <h3 className="font-display text-xl md:text-3xl">{side.title}</h3>
       <p className={clsx('mt-2 max-w-[17rem] text-sm leading-relaxed text-white/70 md:text-base', right && 'ml-auto')}>{side.body}</p>
-      <Mono className="mt-3 block" style={{ color: study.tint }}>
+      <Mono className="mt-3 block" style={{ color: 'var(--tint)' }}>
         {side.who}
       </Mono>
     </div>
@@ -205,7 +205,7 @@ export function Tension({ study }) {
       </FadeUp>
       <FadeUp>
         <div className="mt-12 rounded-2xl border border-white/10 bg-ink-3 p-5 md:p-12">
-          <p className="mx-auto w-fit rounded-xl px-5 py-3 text-center font-display text-lg text-black md:text-2xl" style={{ background: study.tint }}>
+          <p className="mx-auto w-fit rounded-xl px-5 py-3 text-center font-display text-lg text-black md:text-2xl" style={{ background: 'var(--tint)' }}>
             {t.answer}
           </p>
           <span aria-hidden className="mx-auto block h-10 w-px" style={{ background: study.tint }} />
@@ -234,7 +234,7 @@ export function Pains({ study }) {
         <li key={p.title}>
           <FadeUp delay={i * 0.1}>
             <div className="border-t-2 pt-6" style={{ borderColor: study.tint }}>
-              <span className="flex items-center gap-2" style={{ color: study.tint }}>
+              <span className="flex items-center gap-2" style={{ color: 'var(--tint)' }}>
                 <TriangleAlert aria-hidden className="size-4" strokeWidth={1.75} />
                 <Mono>p{i + 1}</Mono>
               </span>
@@ -274,7 +274,7 @@ export function Principles({ study }) {
       <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="hidden size-full lg:block">
         {p.items.flatMap((it, i) =>
           it.from.map((id) => (
-            <path key={id + i} d={`M 0 ${ly(id)} C 50 ${ly(id)} 50 ${ry(i)} 100 ${ry(i)}`} fill="none" stroke={study.tint} strokeOpacity="0.75" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <path key={id + i} d={`M 0 ${ly(id)} C 50 ${ly(id)} 50 ${ry(i)} 100 ${ry(i)}`} fill="none" stroke="var(--tint)" strokeOpacity="0.75" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           )),
         )}
       </svg>
@@ -305,7 +305,7 @@ export function Coverage({ study, onJump, labelOf }) {
           </h3>
           <p className="leading-relaxed text-white/75">{it.answer}</p>
           <div className="flex items-start justify-between gap-3 md:flex-col md:items-end">
-            <Status open={it.open} tint={study.tint} />
+            <Status open={it.open} tint="var(--tint)" />
             {study[it.key] && (
               <button
                 type="button"
@@ -329,14 +329,14 @@ export function Impact({ study }) {
         <li key={it.who}>
           <FadeUp delay={i * 0.1} className="h-full">
             <div className="flex h-full flex-col rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
-              <h3 className="text-sm" style={{ color: study.tint }}>
+              <h3 className="text-sm" style={{ color: 'var(--tint)' }}>
                 {it.who}
               </h3>
               <p className="mt-5 leading-relaxed text-white/60">
                 <span className="sr-only">today: </span>
                 {it.from}
               </p>
-              <ArrowDown aria-hidden className="my-4 size-5" style={{ color: study.tint }} strokeWidth={1.75} />
+              <ArrowDown aria-hidden className="my-4 size-5" style={{ color: 'var(--tint)' }} strokeWidth={1.75} />
               <p className="font-display text-xl leading-snug md:text-2xl">
                 <span className="sr-only">with the design: </span>
                 {it.to}
@@ -383,7 +383,7 @@ export function Boards({ study, boardKey }) {
                 />
               </a>
               <figcaption className="mt-4 flex gap-3 text-sm leading-relaxed text-white/70">
-                <Mono className="pt-0.5" style={{ color: study.tint }}>
+                <Mono className="pt-0.5" style={{ color: 'var(--tint)' }}>
                   {two(i)}
                 </Mono>
                 <span>{it.caption}</span>
@@ -403,7 +403,7 @@ export function Existing({ study }) {
       {study.existing.items.map((it, i) => (
         <li key={it.name} className="grid gap-8 border-t border-white/10 pt-8 md:grid-cols-[1fr_1.5fr] md:gap-12">
           <FadeUp>
-            <Mono style={{ color: study.tint }}>
+            <Mono style={{ color: 'var(--tint)' }}>
               {two(i)} · {it.kind}
             </Mono>
             <h3 className="mt-3 font-display text-3xl md:text-4xl">{it.name}</h3>
@@ -416,7 +416,7 @@ export function Existing({ study }) {
                   list.length > 0 && (
                     <div key={k}>
                       <dt className="flex items-center gap-1.5 text-white/55">
-                        <I aria-hidden className="size-3.5" strokeWidth={1.75} style={{ color: study.tint }} />
+                        <I aria-hidden className="size-3.5" strokeWidth={1.75} style={{ color: 'var(--tint)' }} />
                         {k}
                       </dt>
                       {list.map((x) => (
@@ -458,7 +458,7 @@ export function Notes({ study, noteKey }) {
         <li key={it.title}>
           <FadeUp delay={i * 0.1} className="h-full">
             <div className="h-full rounded-xl border border-white/10 bg-ink-3 p-6 md:p-8">
-              <span className="font-display text-5xl leading-none" style={{ color: study.tint }}>
+              <span className="font-display text-5xl leading-none" style={{ color: 'var(--tint)' }}>
                 {two(i)}
               </span>
               <h3 className="mt-8 font-display text-2xl">{it.title}</h3>

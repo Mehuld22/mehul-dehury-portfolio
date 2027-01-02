@@ -178,8 +178,28 @@ html.has-custom-cursor * {
   --color-black: #000;
   --color-frost: #fff;
   --pattern: var(--dark-pattern);
+  --tint: var(--dark-lamp);
   color: #fff;
 }
+/* on paper, faint greys are lifted so small text keeps at least 4.5:1 against the sand */
+.paper-body .text-white\/25:not(.keep-dark *),
+.paper-body .text-char\/25:not(.keep-dark *) { color: rgb(20 20 20 / .5); }
+.paper-body .text-white\/30:not(.keep-dark *),
+.paper-body .text-char\/30:not(.keep-dark *) { color: rgb(20 20 20 / .62); }
+.paper-body .text-white\/35:not(.keep-dark *),
+.paper-body .text-char\/35:not(.keep-dark *) { color: rgb(20 20 20 / .64); }
+.paper-body .text-white\/40:not(.keep-dark *),
+.paper-body .text-char\/40:not(.keep-dark *) { color: rgb(20 20 20 / .66); }
+.paper-body .text-white\/45:not(.keep-dark *),
+.paper-body .text-char\/45:not(.keep-dark *) { color: rgb(20 20 20 / .68); }
+.paper-body .text-white\/50:not(.keep-dark *),
+.paper-body .text-char\/50:not(.keep-dark *) { color: rgb(20 20 20 / .7); }
+.paper-body .text-white\/55:not(.keep-dark *),
+.paper-body .text-char\/55:not(.keep-dark *) { color: rgb(20 20 20 / .72); }
+.paper-body .text-white\/60:not(.keep-dark *),
+.paper-body .text-char\/60:not(.keep-dark *) { color: rgb(20 20 20 / .74); }
+.paper-body .text-white\/65:not(.keep-dark *),
+.paper-body .text-char\/65:not(.keep-dark *) { color: rgb(20 20 20 / .76); }
 
 /* phone logo strip: drifts left forever, edges fade into the paper */
 @keyframes logo-drift { to { transform: translateX(-50%); } }
